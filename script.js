@@ -1418,11 +1418,30 @@ function getRanks(model) {
 // условными трейтами (например Contractor: "may treat its rank as Leader").
 // Не используется для отображения официального ранга на карточке.
 function getHireableRanks(model) {
-  const ranks = getRanks(model);
+  let ranks = getRanks(model);
   if (model.traits && model.traits.includes("Contractor") && !ranks.includes("Leader")) {
-    return [...ranks, "Leader"];
+    ranks = [...ranks, "Leader"];
+  }
+  // Affinity (X): "This model may treat its rank as Free Agent for the purposes
+  // of forming the crew" — при цели в отряде. Без этого Leader-модели вроде
+  // Commissioner Gordon (Affinity (Batman)) или Poison Ivy (1997) нельзя было
+  // взять к уже нанятому лидеру: единственный их ранг Leader был занят.
+  if (!ranks.includes("Free Agent") && affinityTargetInCrew(model)) {
+    ranks = [...ranks, "Free Agent"];
   }
   return ranks;
+}
+
+// Есть ли в отряде (кроме самой модели) цель одного из её Affinity (X).
+// "Recruiting this model does not allow a further use of the trait" — модель,
+// сама нанятая через Affinity, не открывает Affinity дальше по цепочке.
+function affinityTargetInCrew(model) {
+  if (typeof crew === "undefined") return false;
+  return (model.traits || []).some(tr => {
+    const m = tr.match(/^Affinity \((.+)\)$/);
+    return m && crew.some(cm => cm !== model && !sameModel(cm, model) &&
+      cm.hireException !== "Affinity" && modelMatchesCharacter(cm, m[1].trim()));
+  });
 }
 
 // Получить список аффилиаций модели
@@ -2088,6 +2107,9 @@ function revalidateCrew() {
     }
     const dep = crew.find(x => getUnmetDependency(x));
     if (dep) { drop(dep); changed = true; continue; }
+    // Ранг, доступный только условно (Free Agent по Affinity), пропал вместе с целью
+    const badRank = crew.find(x => x !== BMG_BOSS && x.rankUsed && !getHireableRanks(x).includes(x.rankUsed));
+    if (badRank) { drop(badRank); changed = true; continue; }
     if (!BMG_BOSS) continue;
     crew.forEach(m => { delete m.hireException; });
     for (const m of crew.slice().reverse()) {
@@ -3430,11 +3452,7 @@ function bmgHireException(model, rank) {
   }
   // Affinity (X): "may be hired ... even if they would not ordinarily be
   // permitted to join that crew".
-  const affinity = model.traits.filter(tr => /^Affinity \(.+\)$/.test(tr));
-  for (const tr of affinity) {
-    const target = tr.slice("Affinity (".length, -1).trim();
-    if (crew.some(cm => cm !== model && modelMatchesCharacter(cm, target))) return "Affinity";
-  }
+  if (affinityTargetInCrew(model)) return "Affinity";
   return null;
 }
 
