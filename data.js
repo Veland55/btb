@@ -14738,6 +14738,41 @@ const models = [
 //Scarecrow
 //---------------------------------------------------------------------------------------------------------// 
 {
+  "name": "Scarecrow (Absolute)",
+  "realname": "Jonathan Crane",
+  "base": "40mm",
+  "rep": 70,
+  "funding": 0,
+  "rank": ["Leader"],
+  "faction": ["Scarecrow"],
+  "img": "img/ScarecrowAbsolute.webp",
+  "stats": {
+    "Attack": 3,
+    "Defense": 3,
+    "Strength": "4+",
+    "Movement": 8,
+    "Willpower": 8,
+    "Endurance": 6
+  },
+  "traits": ["Casting Fears", "Charm", "Control Through Fear", "Dread", "Inspire Fear", "Scientific", "The Fear Master"],
+  "weapons": [
+    {
+      "name": "BAT-SYMBOL",
+      "damage": "🩸★",
+      "rof": "-",
+      "ammo": "-",
+      "traits": "Heavy / Handy / Concealed"
+    },
+    {
+      "name": "TRUE FEAR SPRAY",
+      "damage": "🩸",
+      "rof": 1,
+      "ammo": 3,
+      "traits": "True Fear / Mechanical / Gas / Expansive"
+    }
+  ]
+},
+{
   "name": "Scarecrow (The Worst Nightmare)",
   "realname": "Jonathan Crane",
   "base": "60mm",
