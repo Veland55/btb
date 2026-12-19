@@ -9538,6 +9538,34 @@ const models = [
     ]
   },
   {
+    "name": "Joker (Absolute)",
+    "realname": "Unknown",
+    "base": "60mm",
+    "rep": 110,
+    "funding": 0,
+    "rank": ["Leader"],
+    "faction": ["Joker"],
+    "img": "img/JokerAbsolute.webp",
+    "stats": {
+      "Attack": 4,
+      "Defense": 3,
+      "Strength": "2+",
+      "Movement": 10,
+      "Willpower": 8,
+      "Endurance": 10
+    },
+    "traits": ["Corrupt", "Immortal", "Juggernaut", "Like Flies to Me", "Master Fighter", "Martial Artist", "Millionaire", "Order", "Order Agent", "Really Huge", "Sturdy"],
+    "weapons": [
+      {
+        "name": "MASSIVE CLAWS",
+        "damage": "🩸★",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Bleed (2) / Reach (2) / Devastating / Crushing"
+      }
+    ]
+  },
+  {
     "name": "Joker",
     "realname": "Unknown",
     "base": "40mm / 60mm",

@@ -844,6 +844,7 @@ const traitDescriptions = {
     "Only 20% of Taxes! {SPECIAL_ICON}": "Target a model within 8\" and LoS. Make an opposed Willpower roll, if successful, choose 1 of the target's traits. Until this model makes this trait again, or is removed from the game, that model cannot benefit from that trait.",
     "Only the Result Matters": "Model gains the Expendable trait. ",
     "Order {SPECIAL_ICON}": "Target another friendly model within line of sight. The chosen model can immediately place a Suspect marker.",
+    "Order Agent": "When a friendly card forces you to discard a card, you can instead ignore the effect and remove 1 Damage from a model within 8\" and LoS to this model.",
     "Order in the Court": "Friendly models affected by this model's Inspire rule gain the following based on which Coin card is in play.\r\n-Twisted Coin: Gain 1 free Effort when Attacking.\r\n-Good Coin: Gain 1 free Effort when Defending.",
     "Ostentatious Clothing": "Model gains the Goad trait.",
     "Outlaw Field Commander {SPECIAL_ICON}": "Choose another friendly model within 4” and line of sight. That model gains +2 {+ATT_ICON} or {+DEF_ICON}.",
