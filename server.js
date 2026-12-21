@@ -41,11 +41,10 @@ const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;   // сессии — 30 дней
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;       // код восстановления пароля — 15 минут
 const RESET_MAX_ATTEMPTS = 5;                   // попыток ввода кода, дальше нужен новый
 const RESET_MIN_INTERVAL_MS = 60 * 1000;        // не чаще одного запроса кода в минуту
-const STATS_TTL_MS = 60 * 1000;                 // публичная статистика кэшируется на минуту
 const MAX_LIVE_GAMES = 10;                      // созданных за сутки игровых комнат на игрока
 const MAX_TRACK_JSON = 20000;                   // лимит общего состояния партии (счётчики)
 
-let statsCache = { at: 0, body: null };
+let statsCache = null;
 
 // Каталог из data.js — для публичной статистики: имена моделей и фракций в
 // сохранениях присылает клиент, и без сверки с каталогом в «Самые популярные
@@ -103,11 +102,8 @@ db.exec(`
     data TEXT NOT NULL
   );
   -- Личная коллекция моделей (раздел "Карточки" → отметить понравившуюся
-  -- модель у себя, посмотреть/убрать в профиле). model_id — не имя модели
-  -- (некоторые имена в data.js встречаются дважды у разных вариантов с
-  -- разной стоимостью/фракцией), а составной ключ, который клиент считает
-  -- сам из полей модели (см. modelCollectionKey в auth.js) — сервер его не
-  -- разбирает, хранит как непрозрачную строку.
+  -- модель у себя, посмотреть/убрать в профиле). model_id — непрозрачная
+  -- строка: старый составной ключ или id:<номер>. Разбор — на клиенте.
   CREATE TABLE IF NOT EXISTS collection (
     user     TEXT NOT NULL,
     model_id TEXT NOT NULL,
@@ -176,6 +172,7 @@ db.exec(`
   );
   -- Индексы под горячие выборки: список турниров у организатора, лента по дате,
   -- рейтинг победителей в /api/stats и разбор результатов игр
+  CREATE INDEX IF NOT EXISTS idx_player_user_tid ON tournament_players (user, tid);
   CREATE INDEX IF NOT EXISTS idx_tn_organizer ON tournaments (organizer);
   CREATE INDEX IF NOT EXISTS idx_tn_created   ON tournaments (created DESC);
   CREATE INDEX IF NOT EXISTS idx_tn_winner    ON tournaments (winner);
@@ -264,6 +261,28 @@ db.prepare = sql => {
   if (!st) { st = _rawPrepare(sql); _stmtCache.set(sql, st); }
   return st;
 };
+
+// Версии меняются в той же транзакции, что и исходные данные. TEMP не
+// меняет формат пользовательских записей. data_version учитывает другие подключения.
+db.exec('CREATE TEMP TABLE revisions (feed INTEGER, stats INTEGER); INSERT INTO revisions VALUES (0,0)');
+for (const table of ['tournaments', 'tournament_players', 'users', 'results', 'counters', 'saves']) {
+  for (const event of ['INSERT', 'DELETE', 'UPDATE']) {
+    // Ход тура влияет на ленту. Статистика использует только адрес и победителя.
+    const feedOnly = table === 'tournament_players' || (table === 'tournaments' && event === 'UPDATE');
+    const fields = feedOnly ? 'feed = feed + 1'
+      : table === 'tournaments' ? 'feed = feed + 1, stats = stats + 1' : 'stats = stats + 1';
+    const columns = event === 'UPDATE' && table === 'users' ? ' OF country' : '';
+    db.exec(`CREATE TEMP TRIGGER rev_${table}_${event} AFTER ${event}${columns} ON main.${table}
+             BEGIN UPDATE revisions SET ${fields}; END`);
+  }
+}
+db.exec(`CREATE TEMP TRIGGER rev_winners AFTER UPDATE OF winner, address ON main.tournaments
+         BEGIN UPDATE revisions SET stats = stats + 1; END`);
+const bootId = crypto.randomUUID();
+function revision(key) {
+  const external = db.prepare('PRAGMA data_version').get().data_version;
+  return bootId + '.' + external + '.' + db.prepare('SELECT feed, stats FROM revisions').get()[key];
+}
 
 // node:sqlite бросает обычный Error с текстом SQLite на UNIQUE-конфликт —
 // используется там, где между проверкой "занято ли имя" и INSERT есть await
@@ -746,20 +765,26 @@ function newCode(table, col) {
 }
 const newGameCode = () => newCode('games', 'code');
 
-function gameToJSON(g) {
+function gameChanges(g) {
   let track = null;
   try { track = g.track ? JSON.parse(g.track) : null; } catch (e) { track = null; }
   // Состояние, записанное старыми клиентами, могло содержать колоду и руку
   // игрока (ключ deck) — сопернику её отдавать нельзя
   if (track && typeof track === 'object') delete track.deck;
   return {
-    code: g.code,
-    conditions: g.conditions ? JSON.parse(g.conditions) : null,
     result: g.result ? JSON.parse(g.result) : null,
-    host: { name: g.host_user, roster: JSON.parse(g.host_roster) },
-    guest: g.guest_user ? { name: g.guest_user, roster: JSON.parse(g.guest_roster) } : null,
     track,
     trackUpdated: g.track_updated || 0
+  };
+}
+
+function gameToJSON(g) {
+  return {
+    code: g.code,
+    conditions: g.conditions ? JSON.parse(g.conditions) : null,
+    ...gameChanges(g),
+    host: { name: g.host_user, roster: JSON.parse(g.host_roster) },
+    guest: g.guest_user ? { name: g.guest_user, roster: JSON.parse(g.guest_roster) } : null
   };
 }
 
@@ -885,10 +910,9 @@ function roundComplete(round) {
 
 // Таблица: победы, суммарные VP, сыграно туров.
 // Тай-брейк: победы → Бухгольц (сумма побед всех соперников) → VP → имя.
-function tournamentStandings(tn, playerNames) {
+function tournamentStandings(tn, playerNames, rounds = tnRounds(tn)) {
   const table = new Map(playerNames.map(n => [n, { name: n, wins: 0, vp: 0, played: 0, buchholz: 0 }]));
   const opponents = new Map(playerNames.map(n => [n, []]));
-  const rounds = tnRounds(tn);
   for (const r of rounds) {
     for (const [name, res] of Object.entries(r.results || {})) {
       const row = table.get(name);
@@ -911,8 +935,7 @@ function tournamentStandings(tn, playerNames) {
 
 // Пары следующего тура (швейцарская система «лайт»): по текущей таблице,
 // сосед сверху вниз, избегая повторных встреч; 1-й тур — случайный порядок
-function makePairings(tn, playerNames) {
-  const rounds = tnRounds(tn);
+function makePairings(tn, playerNames, rounds = tnRounds(tn)) {
   let pool;
   if (!rounds.length) {
     pool = playerNames.slice();
@@ -921,7 +944,7 @@ function makePairings(tn, playerNames) {
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
   } else {
-    pool = tournamentStandings(tn, playerNames).map(s => s.name).filter(n => playerNames.includes(n));
+    pool = tournamentStandings(tn, playerNames, rounds).map(s => s.name);
   }
   const played = new Set();
   const byes = new Set();
@@ -940,15 +963,37 @@ function makePairings(tn, playerNames) {
     byePlayer = pool.splice(bi, 1)[0];
   }
 
+  // Сначала ближайшие по таблице. Если в конце остаётся реванш,
+  // меняем предыдущие пары. Ограничиваем работу синхронного обработчика.
   const pairs = [];
-  let fallback = 0;                             // ротация, чтобы реванши не повторялись один в один
-  while (pool.length > 1) {
-    const a = pool.shift();
-    let idx = pool.findIndex(b => !played.has(a + '|' + b));
-    if (idx === -1) idx = Math.min(fallback++, pool.length - 1); // со всеми уже сыграно
-    pairs.push([a, pool.splice(idx, 1)[0]]);
+  const used = new Uint8Array(pool.length);
+  let budget = 12000;
+  function pairNext(i) {
+    while (used[i]) i++;
+    if (i === pool.length) return true;
+    used[i] = 1;
+    for (let j = i + 1; j < pool.length && budget > 0; j++) {
+      budget--;
+      if (used[j] || played.has(pool[i] + '|' + pool[j])) continue;
+      used[j] = 1;
+      pairs.push([pool[i], pool[j]]);
+      if (pairNext(i + 1)) return true;
+      pairs.pop();
+      used[j] = 0;
+    }
+    used[i] = 0;
+    return false;
   }
-  if (pool.length) pairs.push([pool[0], null]); // подстраховка на нечётность
+  if (!pairNext(0)) {
+    // Полный круг уже сыгран или исчерпан бюджет. Никто не пропускает тур.
+    let fallback = 0;
+    while (pool.length > 1) {
+      const a = pool.shift();
+      const idx = pool.findIndex(b => !played.has(a + '|' + b));
+      const next = idx < 0 ? Math.min(fallback++, pool.length - 1) : idx;
+      pairs.push([a, pool.splice(next, 1)[0]]);
+    }
+  }
   if (byePlayer) pairs.push([byePlayer, null]);
   return pairs;
 }
@@ -956,7 +1001,7 @@ function makePairings(tn, playerNames) {
 // Новый тур: пары + автоматическая победа за бай
 function pushRound(tn, playerNames) {
   const rounds = tnRounds(tn);
-  const pairs = makePairings(tn, playerNames);
+  const pairs = makePairings(tn, playerNames, rounds);
   const results = {};
   pairs.forEach(([a, b]) => { if (!b) results[a] = { win: 1, vp: 0, bye: true }; });
   rounds.push({ pairs, results, claims: {}, disputes: {} });
@@ -994,7 +1039,8 @@ const tournamentTableNames = (tid, maxPlayers, rows) => tournamentSeated(tid, ma
 function tournamentPlayersByTid(tids) {
   const byTid = new Map(tids.map(id => [id, []]));
   if (!tids.length) return byTid;
-  const rows = db.prepare(`SELECT * FROM tournament_players WHERE tid IN (SELECT value FROM json_each(?))
+  const rows = db.prepare(`SELECT tid, user, seat, dropped, (roster1 IS NOT NULL AND roster2 IS NOT NULL) AS ready
+                           FROM tournament_players WHERE tid IN (SELECT value FROM json_each(?))
                            ORDER BY joined`).all(JSON.stringify(tids));
   for (const r of rows) byTid.get(r.tid).push(r);
   return byTid;
@@ -1007,8 +1053,9 @@ function tournamentToJSON(tn, user, opts, playerRows) {
   const players = playerRows
     || db.prepare('SELECT * FROM tournament_players WHERE tid = ? ORDER BY joined').all(tn.id);
   const isOrganizer = tn.organizer === user;
-  const names = tournamentEntrants(tn.id, tn.max_players, players);
+  const rounds = tnRounds(tn);
   const tableNames = tournamentTableNames(tn.id, tn.max_players, players);
+  const dropped = new Set(players.filter(p => p.dropped).map(p => p.user));
   // Списком турниров ростеры не отдаём: на каждый опрос это мегабайты чужого JSON
   const withRosters = !opts || opts.rosters !== false;
   return {
@@ -1028,17 +1075,17 @@ function tournamentToJSON(tn, user, opts, playerRows) {
     winner: tn.winner || null,
     rosterLockDays: tn.roster_lock_days || 0,
     rostersLocked: rostersLocked(tn),
-    rounds: tnRounds(tn),
-    standings: tn.status !== 'open' ? tournamentStandings(tn, tableNames) : [],
+    rounds,
+    standings: tn.status !== 'open' ? tournamentStandings(tn, tableNames, rounds) : [],
     isOrganizer,
-    maxRounds: maxRounds(names.length),
+    maxRounds: maxRounds(tableNames.filter(name => !dropped.has(name)).length),
     players: players.map((pl, i) => {
       const mine = pl.user === user;
       const row = {
         name: pl.user,
         isReserve: pl.seat != null ? false : i >= tn.max_players, // сверх лимита — резерв
         dropped: !!pl.dropped,
-        hasRosters: !!(pl.roster1 && pl.roster2)
+        hasRosters: withRosters ? !!(pl.roster1 && pl.roster2) : !!pl.ready
       };
       if ((mine || isOrganizer) && withRosters) {
         row.roster1 = pl.roster1 ? JSON.parse(pl.roster1) : null;
@@ -1233,13 +1280,10 @@ async function handleApi(req, res, url) {
   }
 
   // --- Публичная статистика (агрегаты без личных данных, см. stats.js) ---
-  // Считается полным перебором всех сохранений — на тысячах пользователей это
-  // сотни миллисекунд заблокированного цикла событий. Ответ одинаков для всех
-  // и не обязан быть секундной свежести, поэтому держим минутный кэш.
+  // Не сканируем сохранения повторно, пока исходные данные не изменились.
   if (p === '/api/stats' && req.method === 'GET') {
-    if (statsCache.body && Date.now() - statsCache.at < STATS_TTL_MS) {
-      return send(res, 200, statsCache.body);
-    }
+    const version = revision('stats');
+    if (statsCache?.version === version) return send(res, 200, statsCache.body);
     const usersTotal = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
     const countries = db.prepare(
       "SELECT country, COUNT(*) AS c FROM users WHERE country IS NOT NULL AND country != '' GROUP BY country ORDER BY c DESC, country LIMIT 10"
@@ -1312,7 +1356,7 @@ async function handleApi(req, res, url) {
       locations,
       countries
     };
-    statsCache = { at: Date.now(), body: payload };
+    statsCache = { version, body: payload };
     return send(res, 200, payload);
   }
 
@@ -1500,10 +1544,22 @@ async function handleApi(req, res, url) {
 
   const gameMatch = /^\/api\/games\/([A-Z0-9]{6})$/i.exec(p);
   if (gameMatch && req.method === 'GET') {
-    const g = db.prepare('SELECT * FROM games WHERE code = ?').get(gameMatch[1].toUpperCase());
+    const code = gameMatch[1].toUpperCase();
+    const since = url.searchParams.get('since');
+    const g = since === null ? db.prepare('SELECT * FROM games WHERE code = ?').get(code)
+      : db.prepare(`SELECT created, host_user, guest_user, result, track_updated,
+                    CASE WHEN track_updated > ? THEN track END AS track FROM games WHERE code = ?`)
+          .get(Number(since) || 0, code);
     if (!g || g.created < Date.now() - GAME_TTL_MS) return send(res, 404, { error: 'notfound' });
     // Ростеры видят только участники
     if (g.host_user !== user && g.guest_user !== user) return send(res, 403, { error: 'auth' });
+    if (since !== null) {
+      if (url.searchParams.has('wait') && g.guest_user) {
+        return send(res, 200, gameToJSON(db.prepare('SELECT * FROM games WHERE code = ?').get(code)));
+      }
+      if (!g.result && !g.track) return send(res, 200, { unchanged: true });
+      return send(res, 200, gameChanges(g));
+    }
     return send(res, 200, gameToJSON(g));
   }
 
@@ -1608,6 +1664,28 @@ async function handleApi(req, res, url) {
   }
 
   // --- Турниры ---
+  // Одна лента для клиента. Старые запросы с пагинацией остаются доступны.
+  if (p === '/api/tournaments/feed' && req.method === 'GET') {
+    const version = revision('feed');
+    if (url.searchParams.get('version') === version) return send(res, 200, { unchanged: true });
+    const rows = db.prepare(`WITH recent AS (SELECT id FROM tournaments ORDER BY created DESC LIMIT 50),
+      mine AS (SELECT id FROM tournaments WHERE organizer = ? OR id IN
+        (SELECT tid FROM tournament_players WHERE user = ?) ORDER BY created DESC LIMIT 100)
+      SELECT * FROM tournaments WHERE id IN (SELECT id FROM recent UNION SELECT id FROM mine)
+      ORDER BY created DESC`).all(user, user);
+    const players = tournamentPlayersByTid(rows.map(t => t.id));
+    // Блокировка наступает и без записи в БД. Клиент обновит ленту в этот момент.
+    const now = Date.now();
+    let refreshIn = Infinity;
+    for (const tn of rows) {
+      if (!tn.roster_lock_days) continue;
+      const delay = tournamentStartMs(tn) - tn.roster_lock_days * 86400000 - now;
+      if (delay > 0) refreshIn = Math.min(refreshIn, delay);
+    }
+    return send(res, 200, { version, refreshIn: Number.isFinite(refreshIn) ? refreshIn : null,
+      tournaments: rows.map(t => tournamentToJSON(t, user, { rosters: false }, players.get(t.id))) });
+  }
+
   // Лента турниров. ?scope=mine — свои (организатор + участие), тоже постранично
   // (у постоянного организатора клуба со временем накапливаются сотни турниров —
   // без лимита весь список улетал клиенту целиком при каждом открытии вкладки);
@@ -1905,7 +1983,7 @@ const MIME = {
 };
 
 // Что не отдаём наружу никогда
-const DENY = [/^\/data(\/|$)/i, /^\/server\.js$/i, /^\/\.git(\/|$)/i, /\.db(-|$)/i, /^\/node_modules(\/|$)/i, /^\/\.env$/i];
+const DENY = [/^\/tests(\/|$)/i, /^\/data(\/|$)/i, /^\/server\.js$/i, /^\/\.git(\/|$)/i, /\.db(-|$)/i, /^\/node_modules(\/|$)/i, /^\/\.env$/i];
 
 // Текстовый ответ об ошибке статики — с теми же security-заголовками, что и
 // у обычных ответов (раньше отдавались вообще без Content-Type/nosniff)
@@ -2002,7 +2080,7 @@ function serveStatic(req, res, url) {
     // Ссылки на код и стили в index.html versioned (?v=...), поэтому их можно
     // кэшировать намертво: смена версии сама ломает кэш. Без ?v — только ревалидация.
     const cache = isImage ? 'public, max-age=604800'
-                : url.search ? 'public, max-age=31536000, immutable'
+                : (['.css', '.js'].includes(ext) && url.searchParams.get('v')) ? 'public, max-age=31536000, immutable'
                 : 'no-cache';
 
     // Сжимаем только текст: картинки уже сжаты, повторный проход — трата CPU.
@@ -2092,10 +2170,14 @@ server.maxRequestsPerSocket = 1000;
 server.on('clientError', (e, socket) => {
   if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
 });
-process.on('unhandledRejection', e => console.error('unhandledRejection:', e));
-process.on('uncaughtException', e => console.error('uncaughtException:', e));
+if (require.main === module) {
+  process.on('unhandledRejection', e => console.error('unhandledRejection:', e));
+  process.on('uncaughtException', e => console.error('uncaughtException:', e));
 
-server.listen(PORT, () => {
-  console.log(`BMG Crew Builder: http://localhost:${PORT}`);
-  console.log(`База данных: ${path.join(DATA_DIR, 'bmg.db')}`);
-});
+  server.listen(PORT, () => {
+    console.log(`BMG Crew Builder: http://localhost:${PORT}`);
+    console.log(`База данных: ${path.join(DATA_DIR, 'bmg.db')}`);
+  });
+} else {
+  module.exports = { server, db, createSession };
+}

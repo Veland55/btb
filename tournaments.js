@@ -25,14 +25,10 @@ let tournamentList = [];          // кэш списка турниров с с�
 let tnDetails = {};               // id -> полная карточка с ростерами, тянется по требованию
 let tnRostersOpenId = null;       // турнир с раскрытой формой подачи ростеров
 let tnReportEditId = null;        // турнир, где игрок исправляет записанный результат тура
-let tnPollTimer = null;           // поллинг: старт туров и чужие результаты видны без перезахода
-let tnAutoRoleDone = false;       // автозаход организатора — один раз за визит в раздел
-let tnPollBackoff = 0;            // подряд упавших опросов — интервал растёт, сервер не долбим
-let tnBusy = new Set();           // операции в полёте: защита от двойного клика
-
-function stopTnPolling() {
-  if (tnPollTimer) { clearTimeout(tnPollTimer); tnPollTimer = null; }
-}
+const tnPoll = createPoller();
+const stopTnPolling = tnPoll.stop;
+let tnAutoRoleDone = false;
+let tnBusy = new Set();
 
 // Полный сброс состояния раздела — вызывается при выходе из аккаунта,
 // иначе поллинг продолжал бы стучаться мёртвым токеном, а на экране
@@ -45,19 +41,7 @@ function resetTournamentsState() {
   tnRostersOpenId = null;
   tnReportEditId = null;
   tnAutoRoleDone = false;
-  tnPollBackoff = 0;
   tnBusy.clear();
-}
-
-// Сигнатура «хода» турниров: перерисовываем список только при реальных изменениях
-// (статус, тур, состав, результаты и споры) — не сбрасывая формы зря
-function tnListSignature(list) {
-  // hasRosters — иначе организатор не видел через поллинг, что участник подал листы
-  return JSON.stringify(list.map(tn => [tn.id, tn.status, tn.round, tn.players.length,
-    tn.players.map(pl => (pl.hasRosters ? 1 : 0)).join(''),
-    (tn.rounds || []).map(r => [Object.keys(r.results || {}).length,
-                                Object.keys(r.claims || {}).length,
-                                Object.keys(r.disputes || {}).length])]));
 }
 
 // Обёртка мутирующих действий: блокирует повтор до ответа сервера и гасит
@@ -81,8 +65,11 @@ async function tnRun(key, fn) {
 // Полная карточка турнира (с ростерами) — в списке их больше нет
 async function tnLoadDetails(id) {
   try {
-    tnDetails[id] = await api('/api/tournaments/' + id);
-  } catch (e) { /* карточка останется без ростеров, форма покажет заглушку */ }
+    const user = currentUser;
+    const detail = await api('/api/tournaments/' + id);
+    if (user !== currentUser) return;
+    tnDetails[id] = detail;
+  } catch (e) { showErrorToast(apiErrorText(e)); return; }
   return tnDetails[id];
 }
 
@@ -124,6 +111,9 @@ function tournamentsBackToRoles() {
 
 // ======================== РЕНДЕР ========================
 async function renderTournaments() {
+  const current = stopTnPolling();
+  if (currentMode !== 'tournaments') return;
+  let version, refreshAt;
   const box = $('tournamentsContent');
   if (!box) return;
 
@@ -139,8 +129,13 @@ async function renderTournaments() {
 
   box.innerHTML = `<p class="stats-loading">${t('stats_loading')}</p>`;
   try {
-    tournamentList = await fetchTournamentList();
+    const feed = await api('/api/tournaments/feed');
+    if (!current()) return;
+    tournamentList = feed.tournaments;
+    version = feed.version;
+    refreshAt = feed.refreshIn == null ? Infinity : Date.now() + feed.refreshIn;
   } catch (e) {
+    if (!current()) return;
     stopTnPolling();
     box.innerHTML = `<div class="game-panel game-center"><p class="game-note">${apiErrorText(e)}</p></div>`;
     return;
@@ -174,45 +169,16 @@ async function renderTournaments() {
   }
 
   renderTournamentsView();
-  tnPollBackoff = 0;
-  scheduleTnPoll();
-}
-
-// Поллинг: участники видят старт турнира/тура и чужие результаты без перезахода.
-// setTimeout, а не setInterval: при ошибке интервал удваивается (до 2 минут),
-// чтобы упавший сервер не получал запрос каждые 8 секунд от каждой вкладки.
-function scheduleTnPoll() {
-  stopTnPolling();
-  const delay = Math.min(8000 * Math.pow(2, tnPollBackoff), 120000);
-  tnPollTimer = setTimeout(async () => {
-    if (currentMode !== 'tournaments' || !tournamentRole || !currentUser) { stopTnPolling(); return; }
-    if (document.hidden) { scheduleTnPoll(); return; }   // вкладка в фоне — не тратим запрос
-    try {
-      const fresh = await fetchTournamentList();
-      tnPollBackoff = 0;
-      if (tnListSignature(fresh) !== tnListSignature(tournamentList)) {
-        tournamentList = fresh;
-        renderTournamentsViewKeepingForms();
-      }
-    } catch (e) {
-      tnPollBackoff = Math.min(tnPollBackoff + 1, 4);    // сервер мог мигнуть — экран не трогаем
-    }
-    if (currentMode === 'tournaments' && tournamentRole) scheduleTnPoll();
-  }, delay);
-}
-
-// Лента турниров: общая страница (последние 50 по всей системе) плюс "мои"
-// (организатор/участник). Раньше бралась только общая страница, и свои
-// турниры старше 50 последних пропадали и из вида организатора, и из списка
-// регистраций. Сервер отдаёт их по scope=mine.
-async function fetchTournamentList() {
-  const [all, mine] = await Promise.all([
-    api('/api/tournaments'),
-    api('/api/tournaments?scope=mine&limit=100')
-  ]);
-  const byId = new Map();
-  [...(mine.tournaments || []), ...(all.tournaments || [])].forEach(tn => byId.set(tn.id, tn));
-  return [...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0));
+  tnPoll.start(8000, 120000, () => {
+    const query = Date.now() < refreshAt ? '?version=' + encodeURIComponent(version) : '';
+    return api('/api/tournaments/feed' + query);
+  }, feed => {
+    if (feed.unchanged) return;
+    version = feed.version;
+    refreshAt = feed.refreshIn == null ? Infinity : Date.now() + feed.refreshIn;
+    tournamentList = feed.tournaments;
+    renderTournamentsViewKeepingForms();
+  });
 }
 
 // Перерисовка по опросу, не теряя введённого: раньше смена списка (кто-то
@@ -328,13 +294,13 @@ async function deleteTournament(id) {
 // Список турниров ростеров не содержит (это мегабайты на каждый опрос) —
 // подтягиваем карточку целиком по требованию.
 async function showTournamentPlayerRosters(tnId, playerName) {
-  const tn = tnDetails[tnId] || await tnLoadDetails(tnId);
+  const tn = await tnLoadDetails(tnId);
   const pl = tn && (tn.players || []).find(x => x.name === playerName);
   if (!pl) return;
   const rosterBlock = (s, num) => {
     if (!s) return `<p>${t('tn_list')} ${num}: ${t('tn_rosters_missing')}</p>`;
     const st = tournamentRosterStats(s);
-    const rows = s.m.map(e => `• ${tnEsc(e[0])} (${tnEsc(e[1])})${e[2] && e[2].length ? ' — ' + tnEsc(savedEquipment(e, s.f).map(x => x.name).join(', ')) : ''}`).join('<br>');
+    const rows = s.m.map(e => `• ${tnEsc(e[0])} (${tnEsc(e[1])})${e[2] && e[2].length ? ' — ' + tnEsc(savedEquipment(e, equipmentPoolFor(s.f)).map(x => x.name).join(', ')) : ''}`).join('<br>');
     return `<p><b>${t('tn_list')} ${num}: ${tnEsc(s.n)}</b><br>
       ${tnEsc(s.f)} • ${st.rep} Rep • $${st.funding} • ${st.cards} ${t('tn_cards_word')}<br>${rows}</p>`;
   };
@@ -667,18 +633,18 @@ async function leaveTournament(id) {
 
 async function toggleTnRosters(id) {
   if (tnRostersOpenId === id) { tnRostersOpenId = null; renderTournamentsView(); return; }
-  await tnLoadDetails(id);          // нужны уже поданные листы для предвыбора в селектах
+  if (!await tnLoadDetails(id)) return;
   tnRostersOpenId = id;
   renderTournamentsView();
 }
 
 // ======================== ПОДАЧА ТУРНИРНЫХ РОСТЕРОВ ========================
-// Фактические Rep / Funding / размер колоды сохранённого ростера — по data.js
-// Общая реализация с профилем и ИГРОЙ (rosterTotals в auth.js): модель по _id,
-// снаряжение в обоих форматах. Здесь раньше снаряжение формата [имя, $, rep]
-// не находилось вовсе и считалось бесплатным — чек-лист пропускал перебор лимита
 function tournamentRosterStats(save) {
-  return rosterTotals(save);
+  const st = rosterTotals(save);
+  const rules = TOURNAMENT_RULES;
+  const fundingLimit = rules.fundingLimit + st.extraFunding;
+  return { ...st, fundingLimit, repOK: st.rep <= rules.repLimit,
+    fundingOK: st.funding <= fundingLimit, cardsOK: st.cards === rules.objectiveCards };
 }
 
 // Чек-лист соответствия правилам турнира для выбранной пары сохранений
@@ -690,9 +656,9 @@ function tnChecklistHTML(s1, s2) {
   [[s1, 1], [s2, 2]].forEach(([s, num]) => {
     if (!s) return;
     const st = tournamentRosterStats(s);
-    checks.push({ ok: st.rep <= R.repLimit, label: `${t('tn_list')} ${num}: ${st.rep} / ${R.repLimit} Rep` });
-    checks.push({ ok: st.funding <= R.fundingLimit, label: `${t('tn_list')} ${num}: $${st.funding} / $${R.fundingLimit}` });
-    checks.push({ ok: st.cards === R.objectiveCards, label: `${t('tn_list')} ${num}: ${st.cards} / ${R.objectiveCards} ${t('tn_cards_word')}` });
+    checks.push({ ok: st.repOK, label: `${t('tn_list')} ${num}: ${st.rep} / ${R.repLimit} Rep` });
+    checks.push({ ok: st.fundingOK, label: `${t('tn_list')} ${num}: $${st.funding} / $${st.fundingLimit}` });
+    checks.push({ ok: st.cardsOK, label: `${t('tn_list')} ${num}: ${st.cards} / ${R.objectiveCards} ${t('tn_cards_word')}` });
   });
   return checks.map(c => `<div class="tn-check ${c.ok ? 'is-ok' : 'is-bad'}">${c.ok ? '✓' : '✗'} ${c.label}</div>`).join('');
 }
@@ -753,9 +719,8 @@ async function submitTournamentRosters(id) {
 
   // Мягкая проверка остальных правил: недоборы (например, неполная колода)
   // можно описать в заметках — организатор увидит их и чек-лист
-  const R = TOURNAMENT_RULES;
   const stats = [tournamentRosterStats(s1), tournamentRosterStats(s2)];
-  const legal = stats.every(st => st.rep <= R.repLimit && st.funding <= R.fundingLimit && st.cards === R.objectiveCards);
+  const legal = stats.every(st => st.repOK && st.fundingOK && st.cardsOK);
   if (!legal && !(await appConfirm(t('tn_confirm_illegal')))) return;
 
   const notes = ($(`tnNotes-${id}`).value || '').trim() || null;

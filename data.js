@@ -552,8 +552,12 @@ function equipmentPoolFor(faction) {
   return [...(equipmentByFaction[faction] || []), ...personalEquipment];
 }
 
+// id — постоянный номер для сохранений и коллекции. Новым моделям выдавать следующий
+// свободный номер (>10678), не менять и не переиспользовать. legacyIndices — позиции
+// одноимённых вариантов в старых версиях каталога до d7c29ea включительно.
 const models = [
   {
+    "id": 10001,
     "name": "Batman (Bushi)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -595,6 +599,7 @@ const models = [
 //New Models 18.05
 
   {
+    "id": 10002,
     "name": "The Penguin (Crime Lord Rising)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "40mm",
@@ -643,6 +648,7 @@ const models = [
 //New Models 20.04
 
   {
+    "id": 10003,
     "name": "Harley Quinn (Arkham Knight)",
     "eternal": true,
     "realname": "Dr. Harleen Frances Quinzel",
@@ -690,6 +696,7 @@ const models = [
   
   
   {
+    "id": 10004,
     "name": "Warden Sharp",
     "realname": "Quincy Ulysses Sharp",
     "base": "30mm",
@@ -718,6 +725,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10005,
     "name": "Damien Darhk",
     "eternal": true,
     "realname": "Damien Darhk",
@@ -766,6 +774,7 @@ const models = [
   },
  
   {
+    "id": 10006,
     "name": "Jokermobile (Arkham Knight)",
     "realname": "Unknown",
     "base": "90mm",
@@ -811,6 +820,7 @@ const models = [
   },
 
   {
+    "id": 10007,
     "name": "Harley Quinn Gatling Brute",
     "eternal": true,
     "realname": "Unknown",
@@ -855,6 +865,7 @@ const models = [
     ]
   },
   {
+    "id": 10008,
     "name": "Nightwing (Arkham Knight)",
     "eternal": true,
     "realname": "Dick Grayson",
@@ -904,6 +915,7 @@ const models = [
   
 
   {
+    "id": 10009,
     "name": "Poison Ivy (Arkham City)",
     "realname": "Dr. Pamela Lillian Isley",
     "base": "30mm",
@@ -932,6 +944,7 @@ const models = [
     ]
   },
   {
+    "id": 10010,
     "name": "Batman (Dark Knight Rises)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -974,6 +987,7 @@ const models = [
   
   
   {
+    "id": 10011,
     "name": "Harley Thug 1",
     "eternal": true,
     "realname": "Punker",
@@ -1008,6 +1022,7 @@ const models = [
     ]
   },
     {
+    "id": 10012,
     "name": "Harley Thug 2",
     "eternal": true,
     "realname": "Bragg",
@@ -1041,6 +1056,7 @@ const models = [
   },
   
     {
+    "id": 10013,
     "name": "Harley Thug 3",
     "eternal": true,
     "realname": "Worker",
@@ -1074,6 +1090,7 @@ const models = [
   },
   
     {
+    "id": 10014,
     "name": "Harley Thug 4",
     "eternal": true,
     "realname": "Unknown",
@@ -1107,6 +1124,7 @@ const models = [
   },
   
   {
+    "id": 10015,
     "name": "Harley Thug 5",
     "eternal": true,
     "realname": "Unknown",
@@ -1139,6 +1157,7 @@ const models = [
     ]
   },
     {
+    "id": 10016,
     "name": "Harley Thug 6",
     "eternal": true,
     "realname": "Chencho",
@@ -1173,6 +1192,7 @@ const models = [
     ]
   },
   {
+    "id": 10017,
     "name": "Harley Thug 7",
     "eternal": true,
     "realname": "Lumberjack",
@@ -1206,6 +1226,7 @@ const models = [
   },
   
   {
+    "id": 10018,
     "name": "Batmobile (Arkham Knight)",
     "realname": "Bruce Wayne",
     "base": "90mm",
@@ -1251,6 +1272,7 @@ const models = [
   },
   
   {
+    "id": 10019,
     "name": "Catwoman (Dark Knight Rises)",
     "realname": "Selina Kyle",
     "base": "30mm",
@@ -1296,6 +1318,7 @@ const models = [
     ]
   },
   {
+    "id": 10020,
     "name": "Batman (Arkham Knight)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -1344,6 +1367,7 @@ const models = [
     ]
   },
   {
+    "id": 10021,
     "name": "Batman (Arkham City)",
     "realname": "Bruce Wayne",
     "base": "60mm",
@@ -1392,6 +1416,7 @@ const models = [
     ]
   },
   {
+    "id": 10022,
     "name": "Miranda Tate",
     "realname": "Tala Al Ghul",
     "base": "30mm",
@@ -1429,6 +1454,7 @@ const models = [
   },
   
   {
+    "id": 10023,
     "name": "Green Arrow (Arrow)",
     "realname": "Oliver Queen",
     "base": "30mm",
@@ -1476,6 +1502,7 @@ const models = [
   },
 
   {
+    "id": 10024,
     "name": "Arkham Knight",
     "eternal": true,
     "realname": "Jason Todd",
@@ -1522,6 +1549,7 @@ const models = [
     ]
   },
   {
+    "id": 10025,
     "name": "Mad Hatter (Arkham Knight)",
     "realname": "Jervis Tech",
     "base": "30mm",
@@ -1562,6 +1590,7 @@ const models = [
 //New Models
 
 {
+  "id": 10026,
   "name": "Rebel Armored Assassin",
   "realname": "Unknown",
   "base": "30mm",
@@ -1604,6 +1633,7 @@ const models = [
   ]
 },
 {
+  "id": 10027,
   "name": "Rebel Masked Assassin 2",
   "realname": "Unknown",
   "base": "30mm",
@@ -1638,6 +1668,7 @@ const models = [
   ]
 },
 {
+  "id": 10028,
   "name": "Rebel Monk",
   "realname": "Unknown",
   "base": "40mm",
@@ -1673,6 +1704,7 @@ const models = [
   ]
 },
 {
+  "id": 10029,
   "name": "Rebel Masked Assassin 1",
   "realname": "Unknown",
   "base": "30mm",
@@ -1714,6 +1746,7 @@ const models = [
   ]
 },
 {
+  "id": 10030,
   "name": "Shadow Armored Assassin",
   "realname": "Unknown",
   "base": "30mm",
@@ -1749,6 +1782,7 @@ const models = [
   ]
 },
 {
+  "id": 10031,
   "name": "Armored Assassin",
   "realname": "Unknown",
   "base": "30mm",
@@ -1790,6 +1824,7 @@ const models = [
   ]
 },
 {
+  "id": 10032,
   "name": "Guardian Monk",
   "realname": "Unknown",
   "base": "40mm",
@@ -1826,6 +1861,7 @@ const models = [
   ]
 },
 {
+  "id": 10033,
   "name": "Nyssa al Ghul (Arkham Knight)",
   "realname": "Nyssa Raatko",
   "base": "40mm",
@@ -1873,6 +1909,7 @@ const models = [
 },
 
   {
+    "id": 10034,
     "name": "Henry Ducard",
     "realname": "Unknown",
     "base": "30mm",
@@ -1916,6 +1953,7 @@ const models = [
   },
 
     {
+    "id": 10035,
     "name": "Raven (Trigon's Daughter)",
     "realname": "Rachel Roth",
     "base": "60mm",
@@ -1961,6 +1999,7 @@ const models = [
   },
   
    {
+    "id": 10036,
     "name": "Ra's al Ghul (Decoy)",
     "realname": "Unknown",
     "base": "30mm",
@@ -1997,6 +2036,7 @@ const models = [
   },
 
   {
+  "id": 10037,
   "name": "League of Shadows Ninja 1",
   "realname": "Unknown",
   "base": "30mm",
@@ -2037,6 +2077,7 @@ const models = [
   ]
 },
 {
+  "id": 10038,
   "name": "League of Shadows Ninja 3",
   "realname": "Unknown",
   "base": "30mm",
@@ -2078,6 +2119,7 @@ const models = [
   ]
 },
 {
+  "id": 10039,
   "name": "Bruce (Batman Begins)",
   "realname": "Bruce Wayne",
   "base": "30mm",
@@ -2115,6 +2157,7 @@ const models = [
   }
 },
 {
+  "id": 10040,
   "name": "Gordon (Infiltrate)",
   "realname": "James W. Gordon",
   "base": "30mm",
@@ -2156,6 +2199,7 @@ const models = [
   }
 },
 {
+  "id": 10041,
   "name": "League of Shadows Ninja 2",
   "realname": "Unknown",
   "base": "30mm",
@@ -2194,6 +2238,7 @@ const models = [
   //---------------------------------------------------------------------------//
 
   {
+    "id": 10042,
     "name": "The Drifter (Robert Pattinson)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2225,6 +2270,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10043,
     "name": "Batman (Year One)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2271,6 +2317,7 @@ const models = [
     ]
   },
   {
+    "id": 10044,
     "name": "Batman (Robert Pattinson)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2317,6 +2364,7 @@ const models = [
     ]
   },
   {
+    "id": 10045,
     "name": "Batman on Bike (Robert Pattinson)",
     "realname": "Bruce Wayne",
     "base": "42x75mm",
@@ -2357,6 +2405,7 @@ const models = [
     ]
   },
   {
+    "id": 10046,
     "name": "Batman (1997)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2402,6 +2451,7 @@ const models = [
     ]
   },
   {
+    "id": 10047,
     "name": "Batman (Michael Keaton)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2448,6 +2498,7 @@ const models = [
     ]
   },
   {
+    "id": 10048,
     "name": "Batman (Red Rain)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2488,6 +2539,7 @@ const models = [
     ]
   },
   {
+    "id": 10049,
     "name": "Batman (Adam West)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -2532,6 +2584,7 @@ const models = [
     ]
   },
   {
+    "id": 10050,
     "name": "The White Knight",
     "realname": "Harvey Dent",
     "base": "30mm",
@@ -2559,6 +2612,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10051,
     "name": "Aaron Cash",
     "realname": "Aaron Cash",
     "base": "30mm",
@@ -2603,6 +2657,7 @@ const models = [
     ]
   },
   {
+    "id": 10052,
     "name": "Green Arrow (Rebirth)",
     "realname": "Oliver Queen",
     "base": "40mm",
@@ -2640,6 +2695,7 @@ const models = [
     ]
   },
   {
+    "id": 10053,
     "name": "Batman (Gaslight)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2681,6 +2737,8 @@ const models = [
   },
 
   {
+    "id": 10054,
+    "legacyIndices": [53],
     "name": "Commissioner Gordon",
     "realname": "James W. Gordon",
     "base": "40mm / 60mm",
@@ -2721,6 +2779,7 @@ const models = [
     ]
   },
   {
+    "id": 10055,
     "name": "Robin (Burt Ward)",
     "realname": "Dick Grayson",
     "base": "30mm",
@@ -2759,6 +2818,7 @@ const models = [
   },
 
   {
+    "id": 10056,
     "name": "Batman on Batpod (Dark Knight Rises)",
     "realname": "Bruce Wayne",
     "base": "42x75mm",
@@ -2804,6 +2864,7 @@ const models = [
     ]
   },
   {
+    "id": 10057,
     "name": "Chief Mackenzie",
     "realname": "Mackenzie Bock",
     "base": "30mm",
@@ -2838,6 +2899,7 @@ const models = [
     ]
   },
   {
+    "id": 10058,
     "name": "Robin (1997)",
     "realname": "Dick Grayson",
     "base": "40mm",
@@ -2878,6 +2940,7 @@ const models = [
   },
  
   {
+    "id": 10059,
     "name": "Batman (Multiverse)",
     "realname": "Bruce Wayne",
     "base": "60mm",
@@ -2916,6 +2979,7 @@ const models = [
     ]
   },
   {
+    "id": 10060,
     "name": "Batman (Viking)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2954,6 +3018,7 @@ const models = [
     ]
   },
   {
+    "id": 10061,
     "name": "Batman (Frank Miller on Power Armor)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -2994,6 +3059,7 @@ const models = [
     ]
   },
   {
+    "id": 10062,
     "name": "Batman (The Animated Series)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -3038,6 +3104,8 @@ const models = [
     ]
   },
   {
+    "id": 10063,
+    "legacyIndices": [62],
     "name": "Batman",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3079,6 +3147,7 @@ const models = [
     ]
   },
   {
+    "id": 10064,
     "name": "Robin (Teen Titans)",
     "realname": "Dick Grayson",
     "base": "30mm",
@@ -3124,6 +3193,7 @@ const models = [
     ]
   },
   {
+    "id": 10065,
     "name": "Batman (The Gotham City Knight)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3163,6 +3233,7 @@ const models = [
     ]
   },
   {
+    "id": 10066,
     "name": "Batman (Death Metal)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3211,6 +3282,7 @@ const models = [
     ]
   },
   {
+    "id": 10067,
     "name": "Batman (Frank Miller on Horse)",
     "realname": "Bruce Wayne",
     "base": "60mm",
@@ -3252,6 +3324,7 @@ const models = [
     ]
   },
   {
+    "id": 10068,
     "name": "Batman (Beyond)",
     "realname": "Terry McGinnis",
     "base": "40mm",
@@ -3299,6 +3372,7 @@ const models = [
     ]
   },
   {
+    "id": 10069,
     "name": "Batman (Classic)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3340,6 +3414,7 @@ const models = [
     ]
   },
   {
+    "id": 10070,
     "name": "Green Arrow DKR",
     "realname": "Oliver Queen",
     "base": "30mm",
@@ -3386,6 +3461,7 @@ const models = [
     ]
   },
   {
+    "id": 10071,
     "name": "Batman (Frank Miller)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3427,6 +3503,7 @@ const models = [
     ]
   },
   {
+    "id": 10072,
     "name": "Batwoman",
     "realname": "Kathy Kane",
     "base": "40mm",
@@ -3476,6 +3553,7 @@ const models = [
   },
   
   {
+    "id": 10073,
     "name": "Catwoman (Absolute)",
     "realname": "Selina Kyle",
     "base": "40mm",
@@ -3521,6 +3599,8 @@ const models = [
     ]
   },
   {
+    "id": 10074,
+    "legacyIndices": [72,73],
     "name": "Catwoman",
     "realname": "Selina Kyle",
     "base": "40mm",
@@ -3559,6 +3639,7 @@ const models = [
     ]
   },
   {
+    "id": 10075,
     "name": "Red Hood (Rebirth)",
     "realname": "Jason Todd",
     "base": "40mm",
@@ -3603,6 +3684,7 @@ const models = [
     ]
   },
   {
+    "id": 10076,
     "name": "Robin (Classic)",
     "realname": "Dick Grayson",
     "base": "40mm",
@@ -3642,6 +3724,7 @@ const models = [
     ]
   },
   {
+    "id": 10077,
     "name": "Robin (Jason Todd)",
     "realname": "Jason Todd",
     "base": "30mm",
@@ -3684,6 +3767,7 @@ const models = [
     ]
   },
   {
+    "id": 10078,
     "name": "Wonder Girl",
     "realname": "Donna Troy",
     "base": "30mm",
@@ -3730,6 +3814,7 @@ const models = [
     ]
   },
   {
+    "id": 10079,
     "name": "Mr. Wayne (Beyond)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -3766,6 +3851,7 @@ const models = [
     ]
   },
   {
+    "id": 10080,
     "name": "Clayface",
     "realname": "Basil Karlo",
     "base": "60mm",
@@ -3813,6 +3899,7 @@ const models = [
     ]
   },
   {
+    "id": 10081,
     "name": "Robin (Carrie Kelley)",
     "realname": "Carrie Kelley",
     "base": "30mm",
@@ -3849,6 +3936,7 @@ const models = [
     ]
   },
   {
+    "id": 10082,
     "name": "Red Hood (The Outlaw)",
     "realname": "Jason Todd",
     "base": "40mm",
@@ -3896,6 +3984,7 @@ const models = [
     ]
   },
   {
+    "id": 10083,
     "name": "Starfire (Teen Titans)",
     "realname": "Koriand'r",
     "base": "30mm",
@@ -3939,6 +4028,7 @@ const models = [
     ]
   },
   {
+    "id": 10084,
     "name": "Nightwing (Rebirth)",
     "realname": "Dick Grayson",
     "base": "40mm",
@@ -3986,6 +4076,7 @@ const models = [
     ]
   },
   {
+    "id": 10085,
     "name": "Green Arrow (The Animated Series)",
     "realname": "Oliver Queen",
     "base": "30mm",
@@ -4028,6 +4119,7 @@ const models = [
     ]
   },
   {
+    "id": 10086,
     "name": "Son of Batman 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -4056,6 +4148,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10087,
     "name": "Ace",
     "realname": "Ace",
     "base": "30mm",
@@ -4097,6 +4190,8 @@ const models = [
     ]
   },
   {
+    "id": 10088,
+    "legacyIndices": [86,87],
     "name": "Alfred Pennyworth",
     "realname": "Alfred Pennyworth",
     "base": "40mm",
@@ -4134,6 +4229,7 @@ const models = [
     ]
   },
   {
+    "id": 10089,
     "name": "Huntress (Classic)",
     "realname": "Helena Bertinelli",
     "base": "40mm",
@@ -4178,6 +4274,7 @@ const models = [
     ]
   },
   {
+    "id": 10090,
     "name": "Raven",
     "realname": "Rachel Roth",
     "base": "30mm",
@@ -4222,6 +4319,7 @@ const models = [
     ]
   },
   {
+    "id": 10091,
     "name": "Son of Batman 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -4264,6 +4362,7 @@ const models = [
     ]
   },
   {
+    "id": 10092,
     "name": "Clownhunter",
     "realname": "Bao Pham",
     "base": "40mm",
@@ -4299,6 +4398,7 @@ const models = [
     ]
   },
   {
+    "id": 10093,
     "name": "Red Robin",
     "realname": "Tim Drake",
     "base": "40mm",
@@ -4345,6 +4445,7 @@ const models = [
     ]
   },
   {
+    "id": 10094,
     "name": "Son of Batman 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -4386,6 +4487,7 @@ const models = [
     ]
   },
   {
+    "id": 10095,
     "name": "Azrael (God's Punishment)",
     "realname": "Michael Washington's Lane",
     "base": "40mm",
@@ -4432,6 +4534,7 @@ const models = [
     ]
   },
   {
+    "id": 10096,
     "name": "Robin (Tim Drake)",
     "realname": "Tim Drake",
     "base": "40mm",
@@ -4474,6 +4577,7 @@ const models = [
     ]
   },
   {
+    "id": 10097,
     "name": "Spoiler",
     "realname": "Stephanie Brown",
     "base": "40mm",
@@ -4510,6 +4614,7 @@ const models = [
     ]
   },
   {
+    "id": 10098,
     "name": "Kid Flash",
     "realname": "Wally West",
     "base": "40mm",
@@ -4555,6 +4660,7 @@ const models = [
     ]
   },
   {
+    "id": 10099,
     "name": "Batman (High Seas)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -4595,6 +4701,7 @@ const models = [
     ]
   },
   {
+    "id": 10100,
     "name": "Bruce Wayne",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -4623,6 +4730,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10101,
     "name": "Lucius Fox",
     "realname": "Lucius Fox",
     "base": "40mm",
@@ -4650,6 +4758,7 @@ const models = [
   },
 
   {
+    "id": 10102,
     "name": "Catwoman (The Animated Series)",
     "realname": "Selina Kyle",
     "base": "30mm",
@@ -4684,6 +4793,7 @@ const models = [
     ]
   },
   {
+    "id": 10103,
     "name": "Batgirl (The Animated Series)",
     "realname": "Barbara Gordon",
     "base": "30mm",
@@ -4727,6 +4837,7 @@ const models = [
     ]
   },
   {
+    "id": 10104,
     "name": "Harley Quinn (The Animated Series)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -4762,6 +4873,7 @@ const models = [
     ]
   },
   {
+    "id": 10105,
     "name": "Robin (Beyond)",
     "realname": "Matt McGinnis",
     "base": "40mm",
@@ -4805,6 +4917,7 @@ const models = [
     ]
   },
   {
+    "id": 10106,
     "name": "Ravager (Vanguard Team)",
     "realname": "Rose Wilson",
     "base": "30mm",
@@ -4839,6 +4952,7 @@ const models = [
     ]
   },
   {
+    "id": 10107,
     "name": "Black Canary (The Animated Series)",
     "realname": "Dinah Lance",
     "base": "30mm",
@@ -4879,6 +4993,7 @@ const models = [
 //-----------------------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10108,
     "name": "Renée Montoya",
     "realname": "Renée Maria Montoya",
     "base": "30mm",
@@ -4921,6 +5036,7 @@ const models = [
     ]
   },
   {
+    "id": 10109,
     "name": "Homicide Detective",
     "realname": "Unknown",
     "base": "30mm",
@@ -4955,6 +5071,7 @@ const models = [
     ]
   },
   {
+    "id": 10110,
     "name": "GCPD Mounted Cop",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -4989,6 +5106,7 @@ const models = [
     ]
   },
   {
+    "id": 10111,
     "name": "SWAT QRT 3",
     "realname": "QRT 3",
     "base": "30mm",
@@ -5030,6 +5148,7 @@ const models = [
     ]
   },
   {
+    "id": 10112,
     "name": "Officer Martinez",
     "realname": "Martinez",
     "base": "30mm",
@@ -5063,6 +5182,7 @@ const models = [
     ]
   },
   {
+    "id": 10113,
     "name": "SWAT QRT 2",
     "realname": "QRT 2",
     "base": "30mm",
@@ -5104,6 +5224,7 @@ const models = [
     ]
   },
   {
+    "id": 10114,
     "name": "Reinforcement Cop",
     "realname": "Unknown",
     "base": "30mm",
@@ -5137,6 +5258,7 @@ const models = [
     ]
   },
   {
+    "id": 10115,
     "name": "GCPD Officer 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -5170,6 +5292,7 @@ const models = [
     ]
   },
   {
+    "id": 10116,
     "name": "Gilda Dent",
     "realname": "Gilda Dent",
     "base": "40mm",
@@ -5195,6 +5318,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10117,
     "name": "SWAT QRT 1",
     "realname": "QRT 1",
     "base": "30mm",
@@ -5235,6 +5359,7 @@ const models = [
     ]
   },
   {
+    "id": 10118,
     "name": "GCPD Officer 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -5259,6 +5384,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10119,
     "name": "Beat Cop",
     "realname": "Unknown",
     "base": "30mm",
@@ -5293,6 +5419,7 @@ const models = [
     ]
   },
   {
+    "id": 10120,
     "name": "Sgt. Harvey Bullock",
     "realname": "Harvey Bullock",
     "base": "30mm",
@@ -5328,6 +5455,7 @@ const models = [
     ]
   },
   {
+    "id": 10121,
     "name": "GCPD Detective",
     "realname": "Unknown",
     "base": "30mm",
@@ -5361,6 +5489,7 @@ const models = [
     ]
   },
   {
+    "id": 10122,
     "name": "Sierra",
     "realname": "Sierra",
     "base": "30mm",
@@ -5395,6 +5524,7 @@ const models = [
     ]
   },
   {
+    "id": 10123,
     "name": "GCPD Cop 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -5427,6 +5557,7 @@ const models = [
     ]
   },
   {
+    "id": 10124,
     "name": "Lieutenant Gordon (Year One)",
     "realname": "James W. Gordon",
     "base": "30mm",
@@ -5470,6 +5601,7 @@ const models = [
     ]
   },
   {
+    "id": 10125,
     "name": "GCPD Cop 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -5501,6 +5633,7 @@ const models = [
     ]
   },
   {
+    "id": 10126,
     "name": "Lt. Gordon (Jeffrey Wright)",
     "realname": "James W. Gordon",
     "base": "40mm",
@@ -5538,6 +5671,7 @@ const models = [
     ]
   },
   {
+    "id": 10127,
     "name": "Agent 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -5577,6 +5711,7 @@ const models = [
     ]
   },
   {
+    "id": 10128,
     "name": "Officer Merkel",
     "realname": "Stanley Merkel",
     "base": "30mm",
@@ -5609,6 +5744,7 @@ const models = [
     ]
   },
   {
+    "id": 10129,
     "name": "Agent 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -5647,6 +5783,7 @@ const models = [
     ]
   },
   {
+    "id": 10130,
     "name": "Agent 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -5679,6 +5816,7 @@ const models = [
     ]
   },
   {
+    "id": 10131,
     "name": "Detective Flass (Year One)",
     "realname": "Arnold Flass",
     "base": "30mm",
@@ -5721,6 +5859,7 @@ const models = [
     ]
   },
   {
+    "id": 10132,
     "name": "Lerida",
     "realname": "Lerida",
     "base": "30mm",
@@ -5754,6 +5893,7 @@ const models = [
     ]
   },
   {
+    "id": 10133,
     "name": "Foxtrot",
     "realname": "Foxtrot",
     "base": "30mm",
@@ -5796,6 +5936,7 @@ const models = [
     ]
   },
   {
+    "id": 10134,
     "name": "Attorney Harvey Dent",
     "realname": "Harvey Dent",
     "base": "40mm",
@@ -5836,6 +5977,7 @@ const models = [
 //Organized Crime
 //-------------------------------------------------------------------------------------------------------------------------------------
   {
+    "id": 10135,
     "name": "Iceman",
     "realname": "Rosco Versace",
     "base": "30mm",
@@ -5867,6 +6009,7 @@ const models = [
     ]
   },
   {
+    "id": 10136,
     "name": "Bouncer 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -5899,6 +6042,7 @@ const models = [
     ]
   },
   {
+    "id": 10137,
     "name": "Bouncer 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -5931,6 +6075,7 @@ const models = [
     ]
   },
   {
+    "id": 10138,
     "name": "Bouncer 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -5963,6 +6108,7 @@ const models = [
     ]
   },
   {
+    "id": 10139,
     "name": "Black Mask Thug 6",
     "realname": "Vladimir Sokolov",
     "base": "30mm",
@@ -6002,6 +6148,7 @@ const models = [
     ]
   },
   {
+    "id": 10140,
     "name": "The Twin 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -6036,6 +6183,7 @@ const models = [
     ]
   },
   {
+    "id": 10141,
     "name": "The Twin 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -6070,6 +6218,8 @@ const models = [
     ]
   },
   {
+    "id": 10142,
+    "legacyIndices": [135,136,139,140,141],
     "name": "Killer Croc (Thug)",
     "realname": "Waylon Jones",
     "base": "40mm",
@@ -6106,6 +6256,7 @@ const models = [
     ]
   },
   {
+    "id": 10143,
     "name": "Detective Kenzie",
     "realname": "William Kenzie",
     "base": "30mm",
@@ -6148,6 +6299,7 @@ const models = [
     ]
   },
   {
+    "id": 10144,
     "name": "The Fixer",
     "realname": "Yelena Vólkov",
     "base": "30mm",
@@ -6190,6 +6342,7 @@ const models = [
     ]
   },
   {
+    "id": 10145,
     "name": "Black Mask Thug 7",
     "realname": "Yuri Ivanov",
     "base": "30mm",
@@ -6222,6 +6375,7 @@ const models = [
     ]
   },
   {
+    "id": 10146,
     "name": "Mafia Thug",
     "realname": "Unknown",
     "base": "30mm",
@@ -6263,6 +6417,7 @@ const models = [
     ]
   },
   {
+    "id": 10147,
     "name": "Black Mask Thug 4",
     "realname": "Koulikov Khrushchev",
     "base": "30mm",
@@ -6295,6 +6450,7 @@ const models = [
     ]
   },
   {
+    "id": 10148,
     "name": "Black Mask Thug 2",
     "realname": "Vassili Danilov",
     "base": "30mm",
@@ -6327,6 +6483,7 @@ const models = [
     ]
   },
   {
+    "id": 10149,
     "name": "The Tailor",
     "realname": "Alan Il'Gordo",
     "base": "30mm",
@@ -6353,6 +6510,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10150,
     "name": "Black Mask Thug 1",
     "realname": "Vigo Stoniskov",
     "base": "30mm",
@@ -6386,6 +6544,7 @@ const models = [
     ]
   },
   {
+    "id": 10151,
     "name": "Malatesta",
     "realname": "Hugo Testa",
     "base": "30mm",
@@ -6425,6 +6584,7 @@ const models = [
     ]
   },
   {
+    "id": 10152,
     "name": "Troy Sins",
     "realname": "Troy Santino",
     "base": "30mm",
@@ -6456,6 +6616,7 @@ const models = [
     ]
   },
   {
+    "id": 10153,
     "name": "Black Mask Thug 5",
     "realname": "Volodya Smirnov",
     "base": "30mm",
@@ -6489,6 +6650,7 @@ const models = [
     ]
   },
   {
+    "id": 10154,
     "name": "Black Mask Thug 3",
     "realname": "Nikita Filipov",
     "base": "30mm",
@@ -6521,6 +6683,7 @@ const models = [
     ]
   },
   {
+    "id": 10155,
     "name": "The Bull",
     "realname": "Luigi Lombardo",
     "base": "30mm",
@@ -6545,6 +6708,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10156,
     "name": "Showtime",
     "realname": "Tony Gianni",
     "base": "30mm",
@@ -6577,6 +6741,7 @@ const models = [
     ]
   },
   {
+    "id": 10157,
     "name": "Vipera",
     "realname": "Samuel Hill",
     "base": "30mm",
@@ -6609,6 +6774,8 @@ const models = [
     ]
   },
   {
+    "id": 10158,
+    "legacyIndices": [151,152,155,156,157],
     "name": "Black Mask",
     "realname": "Roman Sionis",
     "base": "40mm/60mm",
@@ -6653,6 +6820,7 @@ const models = [
     ]
   },
   {
+    "id": 10159,
     "name": "Lex Luthor",
     "realname": "Alexander Joseph Luthor",
     "base": "30mm",
@@ -6692,6 +6860,7 @@ const models = [
     ]
   },
   {
+    "id": 10160,
     "name": "Alexandra Kosov",
     "realname": "Alexandra Kosov",
     "base": "40mm",
@@ -6735,6 +6904,7 @@ const models = [
     ]
   },
   {
+    "id": 10161,
     "name": "Sal Maroni",
     "realname": "Salvatore Maroni",
     "base": "30mm",
@@ -6771,6 +6941,7 @@ const models = [
     ]
   },
   {
+    "id": 10162,
     "name": "Fat Johnny",
     "realname": "John D'Amico",
     "base": "30mm",
@@ -6810,6 +6981,7 @@ const models = [
     ]
   },
   {
+    "id": 10163,
     "name": "Battista",
     "realname": "Andrea D'Amico",
     "base": "30mm",
@@ -6842,6 +7014,7 @@ const models = [
     ]
   },
   {
+    "id": 10164,
     "name": "The Roman",
     "realname": "Carmine Falcone",
     "base": "30mm",
@@ -6874,6 +7047,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10165,
     "name": "The Ventriloquist",
     "realname": "Arnold Wesker",
     "base": "30mm",
@@ -6911,6 +7085,7 @@ const models = [
     ]
   },
   {
+    "id": 10166,
     "name": "The Holiday Killer",
     "realname": "Alberto Falcone",
     "base": "30mm",
@@ -6947,6 +7122,7 @@ const models = [
     ]
   },
   {
+    "id": 10167,
     "name": "Carmine Falcone (John Turturro)",
     "realname": "Carmine Falcone",
     "base": "60mm",
@@ -6984,6 +7160,7 @@ const models = [
     ]
   },
   {
+    "id": 10168,
     "name": "Fright",
     "realname": "Linda Friitawa",
     "base": "40mm",
@@ -7022,6 +7199,7 @@ const models = [
     ]
   },
   {
+    "id": 10169,
     "name": "The Penguin (Colin Farrell)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "40mm",
@@ -7061,6 +7239,7 @@ const models = [
     // Pattinson). Карта цели MOTHER OF STRAYS ссылается на «Catwoman (Zoë
     // Kravitz)»: normalizeModelName убирает скобки, но НЕ диакритику, поэтому
     // «ë» в имени обязательна, иначе карта снова станет недостижимой.
+    "id": 10170,
     "name": "Catwoman (Zoë Kravitz)",
     "realname": "Selina Kyle",
     "base": "40mm",
@@ -7102,6 +7281,7 @@ const models = [
 //DOOM PATROL
 //----------------------------------------------------------------------------------------------------------------------------------
   {
+    "id": 10171,
     "name": "Beast Boy - Tiger (Teen Titans)",
     "realname": "Unknown",
     "base": "40mm",
@@ -7137,6 +7317,7 @@ const models = [
     ]
   },
   {
+    "id": 10172,
     "name": "Beast Boy - Gorilla (Teen Titans)",
     "realname": "Unknown",
     "base": "40mm",
@@ -7173,6 +7354,7 @@ const models = [
     ]
   },
   {
+    "id": 10173,
     "name": "Beast Boy - Hawk (Teen Titans)",
     "realname": "Unknown",
     "base": "40mm",
@@ -7202,6 +7384,7 @@ const models = [
   },
 
 {
+    "id": 10174,
     "name": "Beast Boy - Human (Teen Titans)",
     "rep": 50,
     "funding": 0,
@@ -7226,6 +7409,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10175,
     "name": "The Chief",
     "rep": 70,
     "funding": 200,
@@ -7262,6 +7446,7 @@ const models = [
   ]
   },
   {
+    "id": 10176,
     "name": "Elasti-Girl",
     "rep": 61,
     "funding": 0,
@@ -7288,6 +7473,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10177,
     "name": "Crazy Jane",
     "rep": 55,
     "funding": 0,
@@ -7326,6 +7512,7 @@ const models = [
   ]
   },
   {
+    "id": 10178,
     "name": "Negative Man",
     "rep": 79,
     "funding": 0,
@@ -7358,6 +7545,7 @@ const models = [
     ]
   },
   {
+    "id": 10179,
     "name": "Robotman",
     "rep": 85,
     "funding": 0,
@@ -7389,6 +7577,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10180,
     "name": "Bane (Unleashed)",
     "realname": "Unknown",
     "base": "60mm",
@@ -7429,6 +7618,8 @@ const models = [
     ]
   },
   {
+    "id": 10181,
+    "legacyIndices": [174,175,178,179,180],
     "name": "Batman",
     "realname": "Thomas Wayne",
     "base": "40mm",
@@ -7470,6 +7661,7 @@ const models = [
   },
 
   {
+    "id": 10182,
     "name": "Bane (Titan)",
     "realname": "Unknown",
     "base": "60mm",
@@ -7509,6 +7701,7 @@ const models = [
     ]
   },
   {
+    "id": 10183,
     "name": "Medic Op",
     "realname": "Dillon",
     "base": "30mm",
@@ -7541,6 +7734,7 @@ const models = [
     ]
   },
   {
+    "id": 10184,
     "name": "Bird (Classic)",
     "realname": "Angel Vallelunga",
     "base": "40mm",
@@ -7583,6 +7777,7 @@ const models = [
     ]
   },
   {
+    "id": 10185,
     "name": "Bird",
     "realname": "Angel Vallelunga",
     "base": "30mm",
@@ -7627,6 +7822,7 @@ const models = [
     ]
   },
   {
+    "id": 10186,
     "name": "Bane (Rebirth)",
     "realname": "Unknown",
     "base": "40mm",
@@ -7660,6 +7856,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10187,
     "name": "Vengeance",
     "realname": "Unknown",
     "base": "40mm",
@@ -7692,6 +7889,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10188,
     "name": "Bane (The Bat)",
     "realname": "Unknown",
     "base": "60mm",
@@ -7733,6 +7931,7 @@ const models = [
     ]
   },
   {
+    "id": 10189,
     "name": "Dreadnought Op",
     "realname": "Billy",
     "base": "30mm",
@@ -7766,6 +7965,7 @@ const models = [
     ]
   },
   {
+    "id": 10190,
     "name": "Elite Op",
     "realname": "Duke",
     "base": "30mm",
@@ -7800,6 +8000,7 @@ const models = [
     ]
   },
   {
+    "id": 10191,
     "name": "Bane (Commander)",
     "realname": "Unknown",
     "base": "40mm",
@@ -7833,6 +8034,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10192,
     "name": "Lieutenant Op",
     "realname": "Ross",
     "base": "30mm",
@@ -7873,6 +8075,7 @@ const models = [
     ]
   },
   {
+    "id": 10193,
     "name": "Cuchillo",
     "realname": "Diaz",
     "base": "30mm",
@@ -7907,6 +8110,7 @@ const models = [
     ]
   },
   {
+    "id": 10194,
     "name": "Stealth Op",
     "realname": "Kabuto",
     "base": "30mm",
@@ -7942,6 +8146,7 @@ const models = [
     ]
   },
   {
+    "id": 10195,
     "name": "Infiltrate OP",
     "realname": "Claire",
     "base": "30mm",
@@ -7976,6 +8181,7 @@ const models = [
     ]
   },
   {
+    "id": 10196,
     "name": "MacGregor",
     "realname": "Unknown",
     "base": "30mm",
@@ -8009,6 +8215,7 @@ const models = [
     ]
   },
   {
+    "id": 10197,
     "name": "Clover",
     "realname": "Sullivan",
     "base": "30mm",
@@ -8041,6 +8248,7 @@ const models = [
     ]
   },
   {
+    "id": 10198,
     "name": "Sharp Shooter",
     "realname": "Kyle Kurt",
     "base": "30mm",
@@ -8074,6 +8282,7 @@ const models = [
     ]
   },
   {
+    "id": 10199,
     "name": "Malicia",
     "realname": "Malicia",
     "base": "30mm",
@@ -8102,6 +8311,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10200,
     "name": "The Builder",
     "realname": "Adam Schnauzer",
     "base": "40mm",
@@ -8137,6 +8347,7 @@ const models = [
     ]
   },
   {
+    "id": 10201,
     "name": "Smash",
     "realname": "Unknown",
     "base": "40mm",
@@ -8178,6 +8389,7 @@ const models = [
     ]
   },
   {
+    "id": 10202,
     "name": "Ted Hunter",
     "realname": "Unknown",
     "base": "30mm",
@@ -8220,6 +8432,7 @@ const models = [
   },
  
   {
+    "id": 10203,
     "name": "Schoolboy",
     "realname": "Ike",
     "base": "30mm",
@@ -8252,6 +8465,7 @@ const models = [
     ]
   },
   {
+    "id": 10204,
     "name": "Support Op",
     "realname": "Dolph Wolf",
     "base": "30mm",
@@ -8293,6 +8507,7 @@ const models = [
   },
   
   {
+    "id": 10205,
     "name": "Red Bastard",
     "realname": "Ernesto Machado",
     "base": "40mm",
@@ -8333,6 +8548,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
   {
+    "id": 10206,
     "name": "Grumpy",
     "realname": "Unknown",
     "base": "30mm",
@@ -8367,6 +8583,7 @@ const models = [
     ]
   },
   {
+    "id": 10207,
     "name": "Happy",
     "realname": "Unknown",
     "base": "30mm",
@@ -8400,6 +8617,7 @@ const models = [
     ]
   },
   {
+    "id": 10208,
     "name": "Gaggy (Rebirth)",
     "realname": "Unknown",
     "base": "30mm",
@@ -8436,6 +8654,7 @@ const models = [
     ]
   },
   {
+    "id": 10209,
     "name": "Joker's Biker 2",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -8470,6 +8689,7 @@ const models = [
     ]
   },
   {
+    "id": 10210,
     "name": "Joker's Biker 3",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -8504,6 +8724,7 @@ const models = [
     ]
   },
   {
+    "id": 10211,
     "name": "Chuckles",
     "realname": "Unknown",
     "base": "30mm",
@@ -8537,6 +8758,7 @@ const models = [
     ]
   },
   {
+    "id": 10212,
     "name": "Rastaclown",
     "realname": "Unknown",
     "base": "30mm",
@@ -8568,6 +8790,7 @@ const models = [
     ]
   },
   {
+    "id": 10213,
     "name": "Joker's Bus Driver",
     "realname": "Unknown",
     "base": "30mm",
@@ -8602,6 +8825,7 @@ const models = [
     ]
   },
   {
+    "id": 10214,
     "name": "Joker's Para-Military 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -8643,6 +8867,7 @@ const models = [
     ]
   },
   {
+    "id": 10215,
     "name": "Joker's Para-Military 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -8684,6 +8909,7 @@ const models = [
     ]
   },
   {
+    "id": 10216,
     "name": "Joker's Para-Military 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -8718,6 +8944,7 @@ const models = [
     ]
   },
   {
+    "id": 10217,
     "name": "Blunderbuss Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -8749,6 +8976,7 @@ const models = [
     ]
   },
   {
+    "id": 10218,
     "name": "Joker's Victim 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -8783,6 +9011,7 @@ const models = [
     ]
   },
   {
+    "id": 10219,
     "name": "Joker's Victim 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -8817,6 +9046,7 @@ const models = [
     ]
   },
   {
+    "id": 10220,
     "name": "Street Jester 2",
     "realname": "Unknown Jester",
     "base": "30mm",
@@ -8849,6 +9079,7 @@ const models = [
     ]
   },
   {
+    "id": 10221,
     "name": "Street Jester 3",
     "realname": "Unknown Jester",
     "base": "30mm",
@@ -8881,6 +9112,7 @@ const models = [
     ]
   },
   {
+    "id": 10222,
     "name": "Axe Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -8912,6 +9144,7 @@ const models = [
     ]
   },
   {
+    "id": 10223,
     "name": "Barrel Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -8944,6 +9177,7 @@ const models = [
     ]
   },
   {
+    "id": 10224,
     "name": "Street Jester 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -8977,6 +9211,7 @@ const models = [
     ]
   },
   {
+    "id": 10225,
     "name": "Chainsaw Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -9008,6 +9243,7 @@ const models = [
     ]
   },
   {
+    "id": 10226,
     "name": "Street Jester 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -9043,6 +9279,7 @@ const models = [
     ]
   },
   {
+    "id": 10227,
     "name": "Thorgon",
     "realname": "Unknown",
     "base": "40mm",
@@ -9080,6 +9317,7 @@ const models = [
     ]
   },
   {
+    "id": 10228,
     "name": "Joker's Victim 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -9114,6 +9352,7 @@ const models = [
     ]
   },
   {
+    "id": 10229,
     "name": "Dynamite",
     "realname": "Unknown",
     "base": "30mm",
@@ -9146,6 +9385,7 @@ const models = [
     ]
   },
   {
+    "id": 10230,
     "name": "Gas Puppet 3",
     "realname": "Unknown Puppet",
     "base": "30mm",
@@ -9181,6 +9421,7 @@ const models = [
     ]
   },
   {
+    "id": 10231,
     "name": "Gas Puppet 1",
     "realname": "Unknown Puppet",
     "base": "30mm",
@@ -9216,6 +9457,7 @@ const models = [
     ]
   },
   {
+    "id": 10232,
     "name": "Joker's Biker 1",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -9250,6 +9492,7 @@ const models = [
     ]
   },
   {
+    "id": 10233,
     "name": "Bouffon",
     "realname": "Unknown",
     "base": "30mm",
@@ -9281,6 +9524,7 @@ const models = [
     ]
   },
   {
+    "id": 10234,
     "name": "White-Face",
     "realname": "Unknown",
     "base": "30mm",
@@ -9319,6 +9563,7 @@ const models = [
     ]
   },
   {
+    "id": 10235,
     "name": "Gas Puppet 2",
     "realname": "Unknown Puppet",
     "base": "30mm",
@@ -9354,6 +9599,7 @@ const models = [
     ]
   },
   {
+    "id": 10236,
     "name": "Borgon the Cursed",
     "realname": "Unknown",
     "base": "40mm",
@@ -9390,6 +9636,7 @@ const models = [
     ]
   },
   {
+    "id": 10237,
     "name": "Hobo Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -9421,6 +9668,8 @@ const models = [
     ]
   },
   {
+    "id": 10238,
+    "legacyIndices": [230,231,236,237,238],
     "name": "Ace of Spades",
     "realname": "Unknown",
     "base": "30mm",
@@ -9453,6 +9702,7 @@ const models = [
     ]
   },
   {
+    "id": 10239,
     "name": "Slingy Clown",
     "realname": "Unknown",
     "base": "30mm",
@@ -9485,6 +9735,7 @@ const models = [
   },
 
   {
+    "id": 10240,
     "name": "Joker (Arkham Asylum)",
     "realname": "Unknown",
     "base": "30mm",
@@ -9520,6 +9771,7 @@ const models = [
     ]
   },
   {
+    "id": 10241,
     "name": "Joker (Dark Knight Rises)",
     "realname": "Unknown",
     "base": "30mm",
@@ -9555,6 +9807,7 @@ const models = [
     ]
   },
   {
+    "id": 10242,
     "name": "Joker (Red Hood)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9583,6 +9836,7 @@ const models = [
     ]
   },
   {
+    "id": 10243,
     "name": "Joker (Absolute)",
     "realname": "Unknown",
     "base": "60mm",
@@ -9611,6 +9865,8 @@ const models = [
     ]
   },
   {
+    "id": 10244,
+    "legacyIndices": [235,236,241,242,243],
     "name": "Joker",
     "realname": "Unknown",
     "base": "40mm / 60mm",
@@ -9646,6 +9902,7 @@ const models = [
     ]
   },
   {
+    "id": 10245,
     "name": "Joker (Cesar Romero)",
     "realname": "Unknown",
     "base": "30mm",
@@ -9674,6 +9931,7 @@ const models = [
     ]
   },
   {
+    "id": 10246,
     "name": "Joker (The Criminal)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9709,6 +9967,7 @@ const models = [
     ]
   },
   {
+    "id": 10247,
     "name": "Joker (The Clown)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9744,6 +10003,7 @@ const models = [
     ]
   },
   {
+    "id": 10248,
     "name": "Joker (The Comedian)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9779,6 +10039,7 @@ const models = [
     ]
   },
   {
+    "id": 10249,
     "name": "Joker (Titan)",
     "realname": "Unknown",
     "base": "60mm",
@@ -9807,6 +10068,7 @@ const models = [
     ]
   },
   {
+    "id": 10250,
     "name": "Joker (Christmas)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9842,6 +10104,7 @@ const models = [
     ]
   },
   {
+    "id": 10251,
     "name": "Joker (Having Fun)",
     "realname": "Unknown",
     "base": "30mm",
@@ -9877,6 +10140,7 @@ const models = [
     ]
   },
   {
+    "id": 10252,
     "name": "Joker (Explosive Arrival)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9912,6 +10176,7 @@ const models = [
     ]
   },
   {
+    "id": 10253,
     "name": "Joker (Bat-Armor)",
     "realname": "Unknown",
     "base": "40mm",
@@ -9947,6 +10212,7 @@ const models = [
     ]
   },
   {
+    "id": 10254,
     "name": "Gaggy",
     "realname": "Unknown",
     "base": "30mm",
@@ -9976,6 +10242,7 @@ const models = [
   },
   
     {
+    "id": 10255,
     "name": "Archie",
     "realname": "Unknown",
     "base": "30mm",
@@ -9996,6 +10263,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10256,
     "name": "Harley Quinn (BTG)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "40mm",
@@ -10024,6 +10292,7 @@ const models = [
     ]
   },
   {
+    "id": 10257,
     "name": "Punchline",
     "realname": "Alexis Kaye",
     "base": "40mm",
@@ -10059,6 +10328,7 @@ const models = [
     ]
   },
   {
+    "id": 10258,
     "name": "Harley Quinn (Arkham Asylum)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -10087,6 +10357,7 @@ const models = [
     ]
   },
   {
+    "id": 10259,
     "name": "Harley Quinn (& the Boys)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "40mm",
@@ -10122,6 +10393,7 @@ const models = [
     ]
   },
   {
+    "id": 10260,
     "name": "Two-Face (Dark Knight)",
     "realname": "Harvey Dent",
     "base": "30mm",
@@ -10150,6 +10422,7 @@ const models = [
     ]
   },
   {
+    "id": 10261,
     "name": "The Riddler (Frank Gorshin)",
     "realname": "Edward Nigma",
     "base": "30mm",
@@ -10185,6 +10458,7 @@ const models = [
     ]
   },
   {
+    "id": 10262,
     "name": "The Penguin (Burgess Meredith)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "30mm",
@@ -10227,6 +10501,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
   {
+    "id": 10263,
     "name": "Mr. Freeze (1997)",
     "realname": "Victor Fries",
     "base": "40mm",
@@ -10274,6 +10549,7 @@ const models = [
     ]
   },
   {
+    "id": 10264,
     "name": "Freeze Thug 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -10307,6 +10583,7 @@ const models = [
     ]
   },
   {
+    "id": 10265,
     "name": "Freeze Thug 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -10340,6 +10617,7 @@ const models = [
     ]
   },
   {
+    "id": 10266,
     "name": "Freeze Engineer",
     "realname": "Unknown",
     "base": "30mm",
@@ -10375,6 +10653,7 @@ const models = [
     ]
   },
   {
+    "id": 10267,
     "name": "Freeze Thug 5",
     "realname": "Seamus O'Farrell",
     "base": "40mm",
@@ -10414,6 +10693,7 @@ const models = [
     ]
   },
   {
+    "id": 10268,
     "name": "Combat Polar Bear",
     "realname": "Unknown",
     "base": "60mm",
@@ -10454,6 +10734,7 @@ const models = [
   },
 
   {
+    "id": 10269,
     "name": "Freeze Thug 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -10488,6 +10769,7 @@ const models = [
     ]
   },
   {
+    "id": 10270,
     "name": "Freeze Thug 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -10521,6 +10803,7 @@ const models = [
     ]
   },
   {
+    "id": 10271,
     "name": "Mr. Freeze (Cryo-Armor)",
     "realname": "Victor Fries",
     "base": "40mm/60mm",
@@ -10561,6 +10844,7 @@ const models = [
     ]
   },
   {
+    "id": 10272,
     "name": "Mrs. Freeze",
     "realname": "Nora Fries",
     "base": "40mm",
@@ -10604,6 +10888,7 @@ const models = [
     ]
   },
   {
+    "id": 10273,
     "name": "Ranged Polar Bear",
     "realname": "Unknown",
     "base": "60mm",
@@ -10643,6 +10928,8 @@ const models = [
   },
   
 {
+    "id": 10274,
+    "legacyIndices": [265,266,271,272,273],
     "name": "Killer Frost (Rebirth)",
     "realname": "Caitlin Snow",
     "base": "40mm",
@@ -10686,6 +10973,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
   
   {
+    "id": 10275,
     "name": "Quiz 5",
     "realname": "Francoise Moreau",
     "base": "30mm",
@@ -10719,6 +11007,7 @@ const models = [
     ]
   },
   {
+    "id": 10276,
     "name": "Quiz 7",
     "realname": "Alex Orange",
     "base": "30mm",
@@ -10751,6 +11040,7 @@ const models = [
     ]
   },
   {
+    "id": 10277,
     "name": "Echo",
     "realname": "Unknown",
     "base": "30mm",
@@ -10779,6 +11069,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10278,
     "name": "Quiz 8",
     "realname": "Finn O'Farrell",
     "base": "40mm",
@@ -10808,6 +11099,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10279,
     "name": "The Riddler (Paul Dano)",
     "realname": "Paul Dano Edward Nigma",
     "base": "40mm",
@@ -10847,6 +11139,8 @@ const models = [
     ]
   },
   {
+    "id": 10280,
+    "legacyIndices": [271,272,277,278,279],
     "name": "The Riddler",
     "realname": "Edward Nigma",
     "base": "60mm",
@@ -10885,6 +11179,7 @@ const models = [
     ]
   },
   {
+    "id": 10281,
     "name": "The Riddler's Follower 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -10917,6 +11212,7 @@ const models = [
     ]
   },
   {
+    "id": 10282,
     "name": "Quiz 4",
     "realname": "Finn O'Farrell",
     "base": "40mm",
@@ -10953,6 +11249,7 @@ const models = [
     ]
   },
   {
+    "id": 10283,
     "name": "Query",
     "realname": "Unknown",
     "base": "30mm",
@@ -10987,6 +11284,7 @@ const models = [
     ]
   },
   {
+    "id": 10284,
     "name": "Quiz 2",
     "realname": "Igor",
     "base": "30mm",
@@ -11019,6 +11317,8 @@ const models = [
     ]
   },
   {
+    "id": 10285,
+    "legacyIndices": [276,277,282,283,284],
     "name": "The Riddler (Modern Age)",
     "realname": "Edward Nigma",
     "base": "30mm",
@@ -11056,6 +11356,7 @@ const models = [
     ]
   },
   {
+    "id": 10286,
     "name": "Quiz 6",
     "realname": "Charlie C.",
     "base": "30mm",
@@ -11087,6 +11388,7 @@ const models = [
     ]
   },
   {
+    "id": 10287,
     "name": "The Riddler's Follower 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -11119,6 +11421,7 @@ const models = [
     ]
   },
   {
+    "id": 10288,
     "name": "Two-Face (Batman Forever)",
     "realname": "Tommy Lee Jones Harvey Dent",
     "base": "40mm",
@@ -11157,6 +11460,7 @@ const models = [
     ]
   },
   {
+    "id": 10289,
     "name": "Quiz 3",
     "realname": "John Carrie",
     "base": "30mm",
@@ -11188,6 +11492,7 @@ const models = [
     ]
   },
   {
+    "id": 10290,
     "name": "The Riddler (Jim Carrey)",
     "realname": "Jim Carrey Edward Nigma",
     "base": "40mm",
@@ -11225,6 +11530,7 @@ const models = [
     ]
   },
   {
+    "id": 10291,
     "name": "Quelle",
     "realname": "Josette",
     "base": "30mm",
@@ -11262,6 +11568,7 @@ const models = [
     ]
   },
   {
+    "id": 10292,
     "name": "Quiz 1",
     "realname": "Alexander",
     "base": "30mm",
@@ -11300,6 +11607,7 @@ const models = [
     ]
   },
   {
+    "id": 10293,
     "name": "The Riddler's Follower 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -11338,6 +11646,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
   {
+    "id": 10294,
     "name": "Catwoman (Michelle Pfeiffer)",
     "realname": "Selina Kyle",
     "base": "40mm",
@@ -11384,6 +11693,7 @@ const models = [
     ]
   },
   {
+    "id": 10295,
     "name": "Penguin Thug 1",
     "realname": "Shane",
     "base": "30mm",
@@ -11416,6 +11726,7 @@ const models = [
     ]
   },
   {
+    "id": 10296,
     "name": "The Penguin (Danny DeVito)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "40mm",
@@ -11460,6 +11771,7 @@ const models = [
     ]
   },
   {
+    "id": 10297,
     "name": "The Penguin (New 52)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "30mm",
@@ -11505,6 +11817,7 @@ const models = [
     ]
   },
   {
+    "id": 10298,
     "name": "Lark",
     "realname": "Unknown",
     "base": "30mm",
@@ -11539,6 +11852,7 @@ const models = [
     ]
   },
   {
+    "id": 10299,
     "name": "The Penguin (Arkham City)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "30mm",
@@ -11583,6 +11897,7 @@ const models = [
     ]
   },
   {
+    "id": 10300,
     "name": "Rocket Launcher Penguin",
     "realname": "Unknown",
     "base": "30mm",
@@ -11616,6 +11931,7 @@ const models = [
     ]
   },
   {
+    "id": 10301,
     "name": "Street Demonz Biker 1",
     "realname": "Joe \"Viking\" Thompson",
     "base": "42x75mm",
@@ -11652,6 +11968,7 @@ const models = [
     ]
   },
   {
+    "id": 10302,
     "name": "Loose Lips",
     "realname": "Ricky LeBlanc",
     "base": "30mm",
@@ -11695,6 +12012,7 @@ const models = [
     ]
   },
   {
+    "id": 10303,
     "name": "Emperor Penguin (Unchained)",
     "realname": "Ignatius Ogilvy",
     "base": "40mm",
@@ -11735,6 +12053,7 @@ const models = [
     ]
   },
   {
+    "id": 10304,
     "name": "Penguin Elite Thug",
     "realname": "Mason",
     "base": "30mm",
@@ -11768,6 +12087,7 @@ const models = [
     ]
   },
   {
+    "id": 10305,
     "name": "Minigun Penguin",
     "realname": "Unknown",
     "base": "30mm",
@@ -11802,6 +12122,7 @@ const models = [
     ]
   },
   {
+    "id": 10306,
     "name": "Explosive Penguin",
     "realname": "Unknown",
     "base": "30mm",
@@ -11829,6 +12150,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10307,
     "name": "Penguin Lieutenant",
     "realname": "Big A",
     "base": "40mm",
@@ -11857,6 +12179,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10308,
     "name": "Mr. Toxic",
     "realname": "Hugh Marder",
     "base": "30mm",
@@ -11892,6 +12215,7 @@ const models = [
     ]
   },
   {
+    "id": 10309,
     "name": "Penguin Thug 2",
     "realname": "Tanner",
     "base": "30mm",
@@ -11924,6 +12248,7 @@ const models = [
     ]
   },
   {
+    "id": 10310,
     "name": "The Penguin (Penguin's Duck)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "60mm",
@@ -11970,6 +12295,7 @@ const models = [
     ]
   },
   {
+    "id": 10311,
     "name": "The Penguin (Arkham Knight)",
     "realname": "Oswald Chesterfield Cobblepot",
     "base": "30mm",
@@ -12017,6 +12343,7 @@ const models = [
   },
 
   {
+    "id": 10312,
     "name": "Street Demonz 4",
     "realname": "Aaron \"Durum Killer\" Taylor",
     "base": "40mm",
@@ -12058,6 +12385,7 @@ const models = [
     ]
   },
   {
+    "id": 10313,
     "name": "Mr. Combustible",
     "realname": "Unknown",
     "base": "30mm",
@@ -12091,6 +12419,7 @@ const models = [
     ]
   },
   {
+    "id": 10314,
     "name": "Hypnotic",
     "realname": "Unknown",
     "base": "30mm",
@@ -12116,6 +12445,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10315,
     "name": "Street Demonz 1",
     "realname": "Grumble",
     "base": "30mm",
@@ -12155,6 +12485,7 @@ const models = [
     ]
   },
   {
+    "id": 10316,
     "name": "Street Demonz Biker 2",
     "realname": "Jackson \"Fat\" Smith",
     "base": "42x75mm",
@@ -12191,6 +12522,7 @@ const models = [
     ]
   },
   {
+    "id": 10317,
     "name": "Street Demonz Biker 3",
     "realname": "Serge \"Darky\" Powers",
     "base": "42x75mm",
@@ -12227,6 +12559,7 @@ const models = [
     ]
   },
   {
+    "id": 10318,
     "name": "Street Demonz 3",
     "realname": "Reaver",
     "base": "30mm",
@@ -12259,6 +12592,7 @@ const models = [
     ]
   },
   {
+    "id": 10319,
     "name": "Street Demonz 2",
     "realname": "Simmons",
     "base": "30mm",
@@ -12292,6 +12626,7 @@ const models = [
     ]
   },
   {
+    "id": 10320,
     "name": "Imperceptible Man",
     "realname": "Unknown",
     "base": "30mm",
@@ -12324,6 +12659,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
   {
+    "id": 10321,
     "name": "League Acolyte 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -12356,6 +12692,7 @@ const models = [
     ]
   },
   {
+    "id": 10322,
     "name": "Mercenary 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -12388,6 +12725,7 @@ const models = [
     ]
   },
   {
+    "id": 10323,
     "name": "Mercenary 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -12422,6 +12760,7 @@ const models = [
     ]
   },
   {
+    "id": 10324,
     "name": "League Acolyte 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -12461,6 +12800,7 @@ const models = [
     ]
   },
   {
+    "id": 10325,
     "name": "Ubu",
     "realname": "Unknown",
     "base": "40mm",
@@ -12496,6 +12836,7 @@ const models = [
     ]
   },
   {
+    "id": 10326,
     "name": "Hassassin 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -12536,6 +12877,7 @@ const models = [
   },
 
   {
+    "id": 10327,
     "name": "Goliath",
     "realname": "Goliath",
     "base": "60mm",
@@ -12575,6 +12917,7 @@ const models = [
     ]
   },
   {
+    "id": 10328,
     "name": "Hassassin 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -12606,6 +12949,7 @@ const models = [
     ]
   },
   {
+    "id": 10329,
     "name": "Talia (Rebirth)",
     "realname": "Talia al Ghul",
     "base": "40mm",
@@ -12645,6 +12989,7 @@ const models = [
     ]
   },
   {
+    "id": 10330,
     "name": "The Heretic",
     "realname": "Damian Wayne Clone",
     "base": "40mm",
@@ -12682,6 +13027,7 @@ const models = [
     ]
   },
   {
+    "id": 10331,
     "name": "League Acolyte 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -12721,6 +13067,7 @@ const models = [
     ]
   },
   {
+    "id": 10332,
     "name": "League Acolyte 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -12760,6 +13107,7 @@ const models = [
     ]
   },
   {
+    "id": 10333,
     "name": "Hassassin 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -12798,6 +13146,7 @@ const models = [
     ]
   },
   {
+    "id": 10334,
     "name": "Cheshire",
     "realname": "Jade Nguyen",
     "base": "30mm",
@@ -12841,6 +13190,7 @@ const models = [
     ]
   },
   {
+    "id": 10335,
     "name": "Hassassin 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -12873,6 +13223,7 @@ const models = [
     ]
   },
   {
+    "id": 10336,
     "name": "Bane (Dark Knight Rises)",
     "realname": "Bane",
     "base": "30mm",
@@ -12903,6 +13254,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10337,
     "name": "Ra's Al Ghul",
     "realname": "Ra's al Ghul",
     "base": "40mm / 60mm",
@@ -12944,6 +13296,7 @@ const models = [
     ]
   },
   {
+    "id": 10338,
     "name": "Barsad",
     "realname": "Unknown",
     "base": "30mm",
@@ -12982,6 +13335,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
   {
+    "id": 10339,
     "name": "Gangster 1",
     "realname": "Tommy",
     "base": "30mm",
@@ -13016,6 +13370,7 @@ const models = [
     ]
   },
   {
+    "id": 10340,
     "name": "Gangster 3",
     "realname": "Wallace",
     "base": "30mm",
@@ -13051,6 +13406,7 @@ const models = [
     ]
   },
   {
+    "id": 10341,
     "name": "Sugar",
     "realname": "Unknown",
     "base": "40mm",
@@ -13089,6 +13445,7 @@ const models = [
     ]
   },
   {
+    "id": 10342,
     "name": "Two-Face (Tommy Lee Jones)",
     "realname": "Harvey Dent",
     "base": "40mm",
@@ -13127,6 +13484,7 @@ const models = [
     ]
   },
   {
+    "id": 10343,
     "name": "Gangster 5",
     "realname": "Stone",
     "base": "30mm",
@@ -13162,6 +13520,8 @@ const models = [
     ]
   },
   {
+    "id": 10344,
+    "legacyIndices": [335,336,341,342,343],
     "name": "Two-Face",
     "realname": "Harvey Dent",
     "base": "40mm / 60mm",
@@ -13203,6 +13563,7 @@ const models = [
     ]
   },
   {
+    "id": 10345,
     "name": "Spice",
     "realname": "Unknown",
     "base": "40mm",
@@ -13248,6 +13609,7 @@ const models = [
     ]
   },
   {
+    "id": 10346,
     "name": "The Hitman",
     "realname": "Maguire",
     "base": "30mm",
@@ -13290,6 +13652,7 @@ const models = [
     ]
   },
   {
+    "id": 10347,
     "name": "Gangster 7",
     "realname": "Sergio",
     "base": "30mm",
@@ -13324,6 +13687,7 @@ const models = [
     ]
   },
   {
+    "id": 10348,
     "name": "Gangster 6",
     "realname": "Luigi",
     "base": "30mm",
@@ -13358,6 +13722,7 @@ const models = [
     ]
   },
   {
+    "id": 10349,
     "name": "Gangster 2",
     "realname": "Malone",
     "base": "30mm",
@@ -13392,6 +13757,7 @@ const models = [
     ]
   },
   {
+    "id": 10350,
     "name": "Gangster 4",
     "realname": "Giuseppe",
     "base": "30mm",
@@ -13426,6 +13792,7 @@ const models = [
     ]
   },
   {
+    "id": 10351,
     "name": "Two-Face (Arkham City)",
     "realname": "Harvey Dent",
     "base": "30mm",
@@ -13464,6 +13831,8 @@ const models = [
     ]
   },
   {
+    "id": 10352,
+    "legacyIndices": [343,344,349,350,351],
     "name": "Killer Croc (Thug)",
     "realname": "Waylon Jones",
     "base": "40mm",
@@ -13500,6 +13869,7 @@ const models = [
     ]
   },
   {
+    "id": 10353,
     "name": "Big John",
     "realname": "Jonathan Miers",
     "base": "30mm",
@@ -13540,6 +13910,7 @@ const models = [
 //---------------------------------------------------------------------------------------------------------// 
 
 {
+  "id": 10354,
   "name": "Poison Ivy (1997)",
   "realname": "Dr. Pamela Lillian Isley",
   "base": "40mm",
@@ -13586,6 +13957,7 @@ const models = [
 },
 
 {
+  "id": 10355,
   "name": "Harley Quinn (Roller Derby)",
   "realname": "Dr. Harleen Frances Quinzel",
   "base": "40mm",
@@ -13624,6 +13996,7 @@ const models = [
 },
 
 {
+  "id": 10356,
   "name": "Harley Quinn (KaBoom!)",
   "realname": "Dr. Harleen Frances Quinzel",
   "base": "60mm",
@@ -13662,6 +14035,8 @@ const models = [
 },
 
 {
+  "id": 10357,
+  "legacyIndices": [348,349,354,355,356],
   "name": "Poison Ivy",
   "realname": "Dr. Pamela Lillian Isley",
   "base": "40mm / 60mm",
@@ -13709,6 +14084,7 @@ const models = [
 },
 
 {
+  "id": 10358,
   "name": "Black Canary (Rebirth)",
   "realname": "Dinah Lance",
   "base": "40mm",
@@ -13748,6 +14124,8 @@ const models = [
 },
 
 {
+  "id": 10359,
+  "legacyIndices": [350,351,356,357,358],
   "name": "Harley Quinn",
   "realname": "Dr. Harleen Frances Quinzel",
   "base": "30mm",
@@ -13785,6 +14163,7 @@ const models = [
 },
 
 {
+  "id": 10360,
   "name": "Katana (Rebirth)",
   "realname": "Tatsu Yamashiro",
   "base": "40mm",
@@ -13829,6 +14208,7 @@ const models = [
 },
 
 {
+  "id": 10361,
   "name": "Black Canary",
   "realname": "Dinah Lance",
   "base": "30mm",
@@ -13872,6 +14252,7 @@ const models = [
 },
 
 {
+  "id": 10362,
   "name": "Lady Shiva",
   "realname": "Sandra Wu-San",
   "base": "40mm",
@@ -13904,6 +14285,7 @@ const models = [
 },
 
 {
+  "id": 10363,
   "name": "Oracle",
   "realname": "Barbara Gordon",
   "base": "40mm",
@@ -13939,6 +14321,7 @@ const models = [
 },
 
 {
+  "id": 10364,
   "name": "Floronic Man",
   "realname": "Jason Woodrue",
   "base": "40mm",
@@ -13977,6 +14360,8 @@ const models = [
 },
 
 {
+  "id": 10365,
+  "legacyIndices": [356,357,362,363,364],
   "name": "Killer Frost (Rebirth)",
   "realname": "Caitlin Snow",
   "base": "40mm",
@@ -14012,6 +14397,7 @@ const models = [
   ]
 },
 {
+  "id": 10366,
   "name": "Rabid Plant 1",
   "realname": "Unknown",
   "base": "40mm",
@@ -14046,6 +14432,7 @@ const models = [
   ]
 },
 {
+  "id": 10367,
   "name": "Roller Derby Thug 4",
   "realname": "Unknown",
   "base": "30mm",
@@ -14080,6 +14467,7 @@ const models = [
 },
 
 {
+  "id": 10368,
   "name": "Roller Derby Thug 1",
   "realname": "Unknown",
   "base": "40mm",
@@ -14120,6 +14508,7 @@ const models = [
 },
 
 {
+  "id": 10369,
   "name": "Roller Derby Thug 2",
   "realname": "Unknown",
   "base": "30mm",
@@ -14154,6 +14543,7 @@ const models = [
   ]
 },
 {
+  "id": 10370,
   "name": "Rabid Plant 2",
   "realname": "Unknown",
   "base": "40mm",
@@ -14188,6 +14578,8 @@ const models = [
   ]
 },
 {
+  "id": 10371,
+  "legacyIndices": [362,363,368,369,370],
   "name": "Huntress",
   "realname": "Helena Bertinelli",
   "base": "30mm",
@@ -14223,6 +14615,7 @@ const models = [
   ]
 },
 {
+  "id": 10372,
   "name": "Roller Derby Thug 3",
   "realname": "Unknown",
   "base": "30mm",
@@ -14265,6 +14658,7 @@ const models = [
 },
 
   {
+    "id": 10373,
     "name": "Hawk",
     "realname": "Hank Hall",
     "base": "30mm",
@@ -14303,6 +14697,7 @@ const models = [
   },
 
   {
+    "id": 10374,
     "name": "Dove",
     "realname": "Dawn Granger",
     "base": "30mm",
@@ -14340,6 +14735,7 @@ const models = [
   },
 
   {
+    "id": 10375,
     "name": "Lou",
     "realname": "Unknown",
     "base": "30mm",
@@ -14369,6 +14765,7 @@ const models = [
   },
 
   {
+    "id": 10376,
     "name": "Bud",
     "realname": "Unknown",
     "base": "30mm",
@@ -14398,6 +14795,7 @@ const models = [
   },
 
   {
+    "id": 10377,
     "name": "Bruce the Hyena",
     "realname": "Unknown",
     "base": "30mm",
@@ -14427,6 +14825,7 @@ const models = [
   },
 
   {
+    "id": 10378,
     "name": "Mutated Plant 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -14461,6 +14860,7 @@ const models = [
   },
   
   {
+    "id": 10379,
     "name": "Unknown",
     "realname": "Cassandra Cain",
     "base": "30mm",
@@ -14488,6 +14888,7 @@ const models = [
   },
 
   {
+    "id": 10380,
     "name": "Batgirl (Rebirth)",
     "realname": "Barbara Gordon",
     "base": "30mm",
@@ -14526,6 +14927,7 @@ const models = [
   },
 
   {
+    "id": 10381,
     "name": "Batgirl (Vampire Queen)",
     "realname": "Barbara Gordon",
     "base": "40mm",
@@ -14575,6 +14977,7 @@ const models = [
   },
 
   {
+    "id": 10382,
     "name": "Mutated Plant 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -14609,6 +15012,7 @@ const models = [
   },
 
   {
+    "id": 10383,
     "name": "Frank the Plant",
     "realname": "Frank",
     "base": "60mm",
@@ -14645,6 +15049,7 @@ const models = [
   },
 
   {
+    "id": 10384,
     "name": "Detective Montoya",
     "realname": "Renée Maria Montoya",
     "base": "30mm",
@@ -14688,6 +15093,7 @@ const models = [
   },
 
   {
+    "id": 10385,
     "name": "Batgirl (Classic Costume)",
     "realname": "Barbara Gordon",
     "base": "40mm",
@@ -14730,6 +15136,7 @@ const models = [
   },
 
   {
+    "id": 10386,
     "name": "Strix",
     "realname": "Mary Turner",
     "base": "30mm",
@@ -14774,6 +15181,7 @@ const models = [
   },
 
   {
+    "id": 10387,
     "name": "Mutated Plant 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -14811,6 +15219,7 @@ const models = [
 //Scarecrow
 //---------------------------------------------------------------------------------------------------------// 
 {
+  "id": 10388,
   "name": "Scarecrow (Absolute)",
   "realname": "Jonathan Crane",
   "base": "40mm",
@@ -14846,6 +15255,7 @@ const models = [
   ]
 },
 {
+  "id": 10389,
   "name": "Scarecrow (The Worst Nightmare)",
   "realname": "Jonathan Crane",
   "base": "60mm",
@@ -14881,6 +15291,7 @@ const models = [
   ]
 },
 {
+  "id": 10390,
   "name": "Dr. Friitawa",
   "realname": "Linda Friitawa",
   "base": "40mm",
@@ -14909,6 +15320,7 @@ const models = [
   ]
 },
 {
+  "id": 10391,
   "name": "Nightmare of Fear",
   "realname": "Unknown",
   "base": "30mm",
@@ -14937,6 +15349,7 @@ const models = [
   ]
 },
 {
+  "id": 10392,
   "name": "Nightmare of Demotivation",
   "realname": "Unknown",
   "base": "30mm",
@@ -14965,6 +15378,7 @@ const models = [
   ]
 },
 {
+  "id": 10393,
   "name": "Nightmare of Anger",
   "realname": "Unknown",
   "base": "30mm",
@@ -14993,6 +15407,7 @@ const models = [
   ]
 },
 {
+  "id": 10394,
   "name": "Nightmare of Insignificance",
   "realname": "Unknown",
   "base": "30mm",
@@ -15021,6 +15436,7 @@ const models = [
   ]
 },
 {
+  "id": 10395,
   "name": "Fearbeast Nightmare",
   "realname": "Unknown",
   "base": "60mm",
@@ -15049,6 +15465,7 @@ const models = [
   ]
 },
 {
+  "id": 10396,
   "name": "Little Nightmare",
   "realname": "Unknown",
   "base": "30mm",
@@ -15081,6 +15498,7 @@ const models = [
 //Court of Owls
 //--------------------------------------------------------------------------------------------------------------------
   {
+    "id": 10397,
     "name": "Henry Ballard",
     "realname": "Henry Ballard",
     "base": "30mm",
@@ -15115,6 +15533,7 @@ const models = [
     ]
   },
   {
+    "id": 10398,
     "name": "The Court",
     "realname": "Unknown",
     "base": "60mm",
@@ -15152,6 +15571,7 @@ const models = [
     ]
   },
   {
+    "id": 10399,
     "name": "1890's Talon",
     "realname": "Xiao Loong",
     "base": "30mm",
@@ -15193,6 +15613,7 @@ const models = [
     ]
   },
   {
+    "id": 10400,
     "name": "The Talon",
     "realname": "William Cobb",
     "base": "30mm",
@@ -15237,6 +15658,7 @@ const models = [
     ]
   },
   {
+    "id": 10401,
     "name": "Gotham Butcher",
     "realname": "Felix Harmon",
     "base": "60mm",
@@ -15266,6 +15688,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10402,
     "name": "Lincoln March",
     "realname": "Lincoln March",
     "base": "30mm",
@@ -15309,6 +15732,7 @@ const models = [
   // New Models 07-26 / 03-26 — Court of Owls
 
   {
+    "id": 10403,
     "name": "Police Officer Infiltrated",
     "realname": "Unknown",
     "base": "30mm",
@@ -15349,6 +15773,7 @@ const models = [
     ]
   },
   {
+    "id": 10404,
     "name": "Court's Rioter",
     "realname": "Unknown",
     "base": "30mm",
@@ -15381,6 +15806,7 @@ const models = [
     ]
   },
   {
+    "id": 10405,
     "name": "Cryogenic Boss",
     "realname": "Unknown",
     "base": "30mm",
@@ -15406,6 +15832,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10406,
     "name": "Infiltrated Organized Crime",
     "realname": "Unknown",
     "base": "30mm",
@@ -15437,6 +15864,7 @@ const models = [
     ]
   },
   {
+    "id": 10407,
     "name": "Gray Son",
     "realname": "Richard Grayson",
     "base": "40mm",
@@ -15481,6 +15909,7 @@ const models = [
   },
 
   {
+    "id": 10408,
     "name": "O'Malley's Grandfather",
     "realname": "James O'Malley",
     "base": "30mm",
@@ -15522,6 +15951,7 @@ const models = [
     ]
   },
   {
+    "id": 10409,
     "name": "Talon",
     "realname": "Calvin Rose",
     "base": "40mm",
@@ -15560,6 +15990,7 @@ const models = [
     ]
   },
   {
+    "id": 10410,
     "name": "O'Malley's Father",
     "realname": "Brandon O'Malley",
     "base": "30mm",
@@ -15602,6 +16033,7 @@ const models = [
     ]
   },
   {
+    "id": 10411,
     "name": "Dementor",
     "realname": "Unknown",
     "base": "40mm",
@@ -15646,6 +16078,7 @@ const models = [
     ]
   },
   {
+    "id": 10412,
     "name": "Raptor",
     "realname": "Richard",
     "base": "40mm",
@@ -15689,6 +16122,7 @@ const models = [
     ]
   },
   {
+    "id": 10413,
     "name": "1880's Talon",
     "realname": "Unknown",
     "base": "30mm",
@@ -15723,6 +16157,7 @@ const models = [
     ]
   },
     {
+    "id": 10414,
     "name": "Robin",
     "realname": "Damian Wayne",
     "base": "30mm",
@@ -15766,6 +16201,7 @@ const models = [
     ]
   },
   {
+    "id": 10415,
     "name": "Robin (Damian Wayne)",
     "realname": "Damian Wayne",
     "base": "30mm",
@@ -15811,6 +16247,7 @@ const models = [
     ]
   },
   {
+    "id": 10416,
     "name": "O'Malley's Son",
     "realname": "Nathaniel O'Malley",
     "base": "30mm",
@@ -15851,6 +16288,7 @@ const models = [
     ]
   },
   {
+    "id": 10417,
     "name": "Ephraim Newhouse",
     "realname": "Ephraim Newhouse",
     "base": "30mm",
@@ -15898,6 +16336,7 @@ const models = [
 //--------------------------------------------------------------------------------------------------------------------
   
   {
+    "id": 10418,
     "name": "King of Spades",
     "realname": "Joe Carny",
     "base": "40mm",
@@ -15933,6 +16372,7 @@ const models = [
     ]
   },
   {
+    "id": 10419,
     "name": "10 of Spades",
     "realname": "Wanda Wayland",
     "base": "40mm",
@@ -15973,6 +16413,7 @@ const models = [
     ]
   },
   {
+    "id": 10420,
     "name": "Jack of Spades",
     "realname": "Unknown",
     "base": "40mm",
@@ -16014,6 +16455,8 @@ const models = [
     ]
   },
   {
+    "id": 10421,
+    "legacyIndices": [405,406,413,414,417,418,419,420],
     "name": "Ace of Spades",
     "realname": "Derek Reston",
     "base": "40mm",
@@ -16048,6 +16491,7 @@ const models = [
     ]
   },
   {
+    "id": 10422,
     "name": "Queen of Spades",
     "realname": "Mona Taylor",
     "base": "40mm",
@@ -16089,6 +16533,7 @@ const models = [
     ]
   },
   {
+    "id": 10423,
     "name": "5 of Spades",
     "realname": "Unknown",
     "base": "30mm",
@@ -16133,6 +16578,7 @@ const models = [
 //--------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10424,
     "name": "Slipknot (Suicide Squad)",
     "realname": "Christopher Weiss",
     "base": "30mm",
@@ -16168,6 +16614,7 @@ const models = [
     ]
   },
   {
+    "id": 10425,
     "name": "Polka-Dot Man (The Suicide Squad)",
     "realname": "Abner Krill",
     "base": "30mm",
@@ -16202,6 +16649,7 @@ const models = [
     ]
   },
   {
+    "id": 10426,
     "name": "Weasel (The Suicide Squad)",
     "realname": "Unknown",
     "base": "30mm",
@@ -16231,6 +16679,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10427,
     "name": "Killer Moth",
     "realname": "Drury Walker",
     "base": "40mm",
@@ -16273,6 +16722,7 @@ const models = [
     ]
   },
   {
+    "id": 10428,
     "name": "John Economos",
     "realname": "John Economos",
     "base": "30mm",
@@ -16305,6 +16755,7 @@ const models = [
     ]
   },
   {
+    "id": 10429,
     "name": "Emilia Harcourt",
     "realname": "Emilia Harcourt",
     "base": "30mm",
@@ -16344,6 +16795,7 @@ const models = [
     ]
   },
   {
+    "id": 10430,
     "name": "Killer Croc (Suicide Squad)",
     "realname": "Waylon Jones",
     "base": "30mm",
@@ -16371,6 +16823,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10431,
     "name": "Polka-Dot Man",
     "realname": "Abner Krill",
     "base": "40mm",
@@ -16406,6 +16859,7 @@ const models = [
     ]
   },
   {
+    "id": 10432,
     "name": "Thinker (The Suicide Squad)",
     "realname": "Gaius Grieves",
     "base": "30mm",
@@ -16432,6 +16886,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10433,
     "name": "Diablo (Suicide Squad)",
     "realname": "Chato Santana",
     "base": "30mm",
@@ -16476,6 +16931,7 @@ const models = [
     ]
   },
   {
+    "id": 10434,
     "name": "Katana (Suicide Squad)",
     "realname": "Tatsu Yamashiro",
     "base": "30mm",
@@ -16518,6 +16974,7 @@ const models = [
     ]
   },
   {
+    "id": 10435,
     "name": "Sebastian the Rat (The Suicide Squad)",
     "realname": "Sebastian",
     "base": "30mm",
@@ -16556,6 +17013,7 @@ const models = [
     ]
   },
   {
+    "id": 10436,
     "name": "Eagly",
     "realname": "Eagly",
     "base": "40mm",
@@ -16585,6 +17043,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10437,
     "name": "King Shark (The Suicide Squad)",
     "realname": "Nanaue",
     "base": "40mm",
@@ -16625,6 +17084,8 @@ const models = [
     ]
   },
   {
+    "id": 10438,
+    "legacyIndices": [422,423,430,431,434,435,436,437],
     "name": "Poison Ivy",
     "realname": "Dr. Pamela Lillian Isley",
     "base": "40mm / 60mm",
@@ -16668,6 +17129,7 @@ const models = [
     ]
   },
   {
+    "id": 10439,
     "name": "Killer Croc (Arkham Asylum)",
     "realname": "Waylon Jones",
     "base": "60mm",
@@ -16709,6 +17171,7 @@ const models = [
     ]
   },
   {
+    "id": 10440,
     "name": "T.D.K. (The Suicide Squad)",
     "realname": "Cory Pitzner",
     "base": "30mm",
@@ -16742,6 +17205,7 @@ const models = [
     ]
   },
   {
+    "id": 10441,
     "name": "Deathstroke (Vanguard Team)",
     "realname": "Slade Wilson",
     "base": "30mm",
@@ -16787,6 +17251,8 @@ const models = [
     ]
   },
   {
+    "id": 10442,
+    "legacyIndices": [426,427,434,435,438,439,440,441],
     "name": "The Riddler (Modern Age)",
     "realname": "Edward Nigma",
     "base": "30mm",
@@ -16820,6 +17286,7 @@ const models = [
     ]
   },
   {
+    "id": 10443,
     "name": "Ratcatcher 2 (The Suicide Squad)",
     "realname": "Cleo Cazo",
     "base": "40mm",
@@ -16847,6 +17314,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10444,
     "name": "Captain Boomerang (Vanguard Team)",
     "realname": "George \"Digger\" Harkness",
     "base": "30mm",
@@ -16889,6 +17357,7 @@ const models = [
   },
 
   {
+    "id": 10445,
     "name": "Rick Flag (Infiltration)",
     "realname": "Rick Flag",
     "base": "30mm",
@@ -16933,6 +17402,8 @@ const models = [
     ]
   },
   {
+    "id": 10446,
+    "legacyIndices": [430,431,438,439,442,443,444,445],
     "name": "The Riddler",
     "realname": "Edward Nigma",
     "base": "60mm",
@@ -16969,6 +17440,7 @@ const models = [
     ]
   },
   {
+    "id": 10447,
     "name": "Vigilante",
     "realname": "Adrian Chase",
     "base": "40mm",
@@ -17012,6 +17484,7 @@ const models = [
     ]
   },
   {
+    "id": 10448,
     "name": "Captain Boomerang (Suicide Squad)",
     "realname": "George \"Digger\" Harkness",
     "base": "30mm",
@@ -17056,6 +17529,7 @@ const models = [
     ]
   },
   {
+    "id": 10449,
     "name": "KGBeast",
     "realname": "Anatoliy Knyazev",
     "base": "40mm",
@@ -17104,6 +17578,7 @@ const models = [
     ]
   },
   {
+    "id": 10450,
     "name": "Deadshot",
     "realname": "Floyd Lawton",
     "base": "40mm",
@@ -17146,6 +17621,7 @@ const models = [
     ]
   },
   {
+    "id": 10451,
     "name": "Harley Quinn (Bombshell)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -17190,6 +17666,7 @@ const models = [
     ]
   },
   {
+    "id": 10452,
     "name": "Deadshot (Suicide Squad)",
     "realname": "Floyd Lawton",
     "base": "30mm",
@@ -17234,6 +17711,7 @@ const models = [
     ]
   },
   {
+    "id": 10453,
     "name": "Deathstroke (The Terminator)",
     "realname": "Slade Wilson",
     "base": "40mm/60mm",
@@ -17268,6 +17746,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10454,
     "name": "Amanda Waller (Viola Davis)",
     "realname": "Amanda Waller",
     "base": "40mm",
@@ -17306,6 +17785,7 @@ const models = [
     ]
   },
   {
+    "id": 10455,
     "name": "Killer Croc",
     "realname": "Waylon Jones",
     "base": "60mm",
@@ -17339,6 +17819,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10456,
     "name": "Harley Quinn (The Suicide Squad)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -17384,6 +17865,7 @@ const models = [
     ]
   },
   {
+    "id": 10457,
     "name": "Peacemaker (John Cena)",
     "realname": "Christopher Smith",
     "base": "40mm",
@@ -17423,6 +17905,7 @@ const models = [
     ]
   },
   {
+    "id": 10458,
     "name": "BloodSport (The Suicide Squad)",
     "realname": "Robert DuBois",
     "base": "40mm",
@@ -17472,6 +17955,7 @@ const models = [
 //--------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10459,
     "name": "Ratface",
     "realname": "Unknown",
     "base": "40mm",
@@ -17509,6 +17993,7 @@ const models = [
     ]
   },
   {
+    "id": 10460,
     "name": "Kobra",
     "realname": "Jeffrey Franklin Burr",
     "base": "60mm",
@@ -17553,6 +18038,7 @@ const models = [
     ]
   },
   {
+    "id": 10461,
     "name": "Naga Hazard Trooper 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -17586,6 +18072,7 @@ const models = [
     ]
   },
   {
+    "id": 10462,
     "name": "The Nagas",
     "realname": "Unknown",
     "base": "30mm",
@@ -17627,6 +18114,7 @@ const models = [
     ]
   },
   {
+    "id": 10463,
     "name": "Jake",
     "realname": "Jake Baker",
     "base": "40mm",
@@ -17672,6 +18160,7 @@ const models = [
     ]
   },
   {
+    "id": 10464,
     "name": "Underworlder 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -17697,6 +18186,7 @@ const models = [
     "weapons": []
   },
     {
+    "id": 10465,
     "name": "Underworlder 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -17722,6 +18212,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10466,
     "name": "Kobra Hybrid",
     "realname": "Unknown",
     "base": "40mm",
@@ -17756,6 +18247,7 @@ const models = [
     ]
   },
   {
+    "id": 10467,
     "name": "Deacon Blackfire",
     "realname": "Joseph Blackfire",
     "base": "40mm / 60mm",
@@ -17803,6 +18295,7 @@ const models = [
     ]
   },
   {
+    "id": 10468,
     "name": "Underworlder Vagon 1",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -17830,6 +18323,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10469,
     "name": "Underworlder 2",
     "realname": "Unknown",
     "base": "40mm",
@@ -17855,6 +18349,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10470,
     "name": "Cobra Swarm",
     "realname": "Unknown",
     "base": "30mm",
@@ -17888,6 +18383,7 @@ const models = [
     ]
   },
   {
+    "id": 10471,
     "name": "Young Woman",
     "realname": "Sally",
     "base": "40mm",
@@ -17916,6 +18412,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10472,
     "name": "Lancehead 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -17948,6 +18445,7 @@ const models = [
     ]
   },
   {
+    "id": 10473,
     "name": "Lady Eve",
     "realname": "Eve",
     "base": "30mm",
@@ -17991,6 +18489,7 @@ const models = [
     ]
   },
   {
+    "id": 10474,
     "name": "Underworlder 6",
     "realname": "Unknown",
     "base": "30mm",
@@ -18024,6 +18523,7 @@ const models = [
     ]
   },
   {
+    "id": 10475,
     "name": "Underworlder 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -18057,6 +18557,7 @@ const models = [
     ]
   },
   {
+    "id": 10476,
     "name": "Batman (The Cult)",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -18097,6 +18598,7 @@ const models = [
     ]
   },
   {
+    "id": 10477,
     "name": "Kobra Bestowed",
     "realname": "Unknown",
     "base": "30mm",
@@ -18131,6 +18633,7 @@ const models = [
     ]
   },
   {
+    "id": 10478,
     "name": "Kobra Bestowed 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -18165,6 +18668,7 @@ const models = [
     ]
   },
   {
+    "id": 10479,
     "name": "Kobra Cultist 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -18196,6 +18700,7 @@ const models = [
     ]
   },
   {
+    "id": 10480,
     "name": "Kobra Cultist 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -18227,6 +18732,7 @@ const models = [
     ]
   },
   {
+    "id": 10481,
     "name": "Kobra Cultist 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -18258,6 +18764,7 @@ const models = [
     ]
   },
   {
+    "id": 10482,
     "name": "Underworlder Vagon 2",
     "realname": "Unknown",
     "base": "42x75mm",
@@ -18293,6 +18800,7 @@ const models = [
     ]
   },
   {
+    "id": 10483,
     "name": "Underworlder 5",
     "realname": "Unknown",
     "base": "30mm",
@@ -18326,6 +18834,7 @@ const models = [
     ]
   },
   {
+    "id": 10484,
     "name": "Naga Hazard Trooper 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -18366,6 +18875,7 @@ const models = [
     ]
   },
   {
+    "id": 10485,
     "name": "Lancehead Captain",
     "realname": "Unknown",
     "base": "30mm",
@@ -18398,6 +18908,7 @@ const models = [
     ]
   },
   {
+    "id": 10486,
     "name": "Lancehead 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -18430,6 +18941,7 @@ const models = [
     ]
   },
   {
+    "id": 10487,
     "name": "Lancehead Soldier",
     "realname": "Unknown",
     "base": "30mm",
@@ -18468,6 +18980,7 @@ const models = [
 //--------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10488,
     "name": "Damian Who Laughs",
     "realname": "Damian Wayne",
     "base": "30mm",
@@ -18508,6 +19021,7 @@ const models = [
     ]
   },
   {
+    "id": 10489,
     "name": "The Commissioner",
     "realname": "James Gordon",
     "base": "30mm",
@@ -18548,6 +19062,7 @@ const models = [
     ]
   },
   {
+    "id": 10490,
     "name": "The Merciless",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -18582,6 +19097,7 @@ const models = [
     ]
   },
   {
+    "id": 10491,
     "name": "Infected Who Laughs",
     "realname": "Unknown",
     "base": "30mm",
@@ -18617,6 +19133,7 @@ const models = [
     ]
   },
   {
+    "id": 10492,
     "name": "The Grim Knight",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -18662,6 +19179,8 @@ const models = [
     ]
   },
   {
+    "id": 10493,
+    "legacyIndices": [473,474,481,482,485,486,487,492],
     "name": "The Batman Who Laughs",
     "realname": "Bruce Wayne",
     "base": "60mm",
@@ -18711,6 +19230,7 @@ const models = [
     ]
   },
   {
+    "id": 10494,
     "name": "The Red Death",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -18756,6 +19276,7 @@ const models = [
     ]
   },
   {
+    "id": 10495,
     "name": "The Drowned",
     "realname": "Bryce Wayne",
     "base": "30mm",
@@ -18799,6 +19320,7 @@ const models = [
     ]
   },
   {
+    "id": 10496,
     "name": "Robin Who Laughs",
     "realname": "Unknown",
     "base": "30mm",
@@ -18841,6 +19363,7 @@ const models = [
 //Watchmen
 //--------------------------------------------------------------------------------------------------------------------
   {
+    "id": 10497,
     "name": "Silk Spectre II",
     "realname": "Laurie Juspeczyk",
     "base": "30mm",
@@ -18868,6 +19391,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10498,
     "name": "The Comedian",
     "realname": "Edward Blake",
     "base": "30mm",
@@ -18912,6 +19436,7 @@ const models = [
     ]
   },
   {
+    "id": 10499,
     "name": "Nite Owl",
     "realname": "Daniel Dreiberg",
     "base": "30mm",
@@ -18948,6 +19473,7 @@ const models = [
     ]
   },
   {
+    "id": 10500,
     "name": "Rorschach",
     "realname": "Walter Joseph Kovacs",
     "base": "30mm",
@@ -18982,6 +19508,7 @@ const models = [
     ]
   },
   {
+    "id": 10501,
     "name": "Bubastis",
     "realname": "Bubastis",
     "base": "40mm",
@@ -19009,6 +19536,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10502,
     "name": "Ozymandias",
     "realname": "Adrian Alexander Veidt",
     "base": "60mm",
@@ -19043,6 +19571,7 @@ const models = [
 //--------------------------------------------------------------------------------------------------------------------
 
   {
+    "id": 10503,
     "name": "Psycho-Pirate",
     "realname": "Roger Hayden",
     "base": "40mm",
@@ -19068,6 +19597,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10504,
     "name": "Ratcatcher",
     "realname": "Otis Flannegan",
     "base": "40mm",
@@ -19105,6 +19635,7 @@ const models = [
     ]
   },
   {
+    "id": 10505,
     "name": "Solomon Grundy",
     "realname": "Cyrus Gold",
     "base": "60mm",
@@ -19144,6 +19675,7 @@ const models = [
     ]
   },
   {
+    "id": 10506,
     "name": "Scarecrow",
     "realname": "Jonathan Crane",
     "base": "40mm",
@@ -19188,6 +19720,7 @@ const models = [
     ]
   },
   {
+    "id": 10507,
     "name": "Hush",
     "realname": "Thomas Elliot",
     "base": "40mm",
@@ -19233,6 +19766,7 @@ const models = [
     ]
   },
   {
+    "id": 10508,
     "name": "Clock King",
     "realname": "William Tockman",
     "base": "40mm",
@@ -19261,6 +19795,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10509,
     "name": "Gentleman Ghost",
     "realname": "Jim Craddock",
     "base": "40mm",
@@ -19303,6 +19838,7 @@ const models = [
     ]
   },
   {
+    "id": 10510,
     "name": "Mad Hatter",
     "realname": "Jervis Tetch",
     "base": "40mm",
@@ -19340,6 +19876,7 @@ const models = [
     ]
   },
   {
+    "id": 10511,
     "name": "Man-Bat",
     "realname": "Dr. Kirk Langstrom",
     "base": "60mm",
@@ -19385,6 +19922,7 @@ const models = [
     ]
   },
   {
+    "id": 10512,
     "name": "Ten-Eyed Man",
     "realname": "Philip Reardon",
     "base": "40mm",
@@ -19420,6 +19958,7 @@ const models = [
     ]
   },
   {
+    "id": 10513,
     "name": "Lobo (Paramilitary)",
     "realname": "Unknown",
     "base": "40mm",
@@ -19467,6 +20006,7 @@ const models = [
     ]
   },
   {
+    "id": 10514,
     "name": "Calculator (Classic)",
     "realname": "Noah Kuttler",
     "base": "40mm",
@@ -19501,6 +20041,7 @@ const models = [
     ]
   },
   {
+    "id": 10515,
     "name": "Catman (The Hunter)",
     "realname": "Thomas Reese Blake",
     "base": "40mm",
@@ -19543,6 +20084,7 @@ const models = [
     ]
   },
   {
+    "id": 10516,
     "name": "Thug 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -19575,6 +20117,7 @@ const models = [
   },
   
   {
+    "id": 10517,
     "name": "Harley Quinn (Bewitched)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "40mm",
@@ -19611,6 +20154,7 @@ const models = [
     ]
   },
   {
+    "id": 10518,
     "name": "Dr. Hugo Strange",
     "realname": "Hugo Strange",
     "base": "40mm",
@@ -19656,6 +20200,7 @@ const models = [
     ]
   },
   {
+    "id": 10519,
     "name": "Thug 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -19687,6 +20232,7 @@ const models = [
     ]
   },
   {
+    "id": 10520,
     "name": "Scarecrow (Arkham Asylum)",
     "realname": "Jonathan Crane",
     "base": "30mm",
@@ -19732,6 +20278,7 @@ const models = [
     ]
   },
   {
+    "id": 10521,
     "name": "Victor Zsasz",
     "realname": "Victor Zsasz",
     "base": "40mm",
@@ -19770,6 +20317,7 @@ const models = [
     ]
   },
   {
+    "id": 10522,
     "name": "Catwoman (Julie Newmar)",
     "realname": "Selina Kyle",
     "base": "30mm",
@@ -19813,6 +20361,7 @@ const models = [
     ]
   },
   {
+    "id": 10523,
     "name": "Mr. Camera",
     "realname": "Harry Simms",
     "base": "40mm",
@@ -19848,6 +20397,7 @@ const models = [
     ]
   },
   {
+    "id": 10524,
     "name": "Condiment King",
     "realname": "Mitchell Mayo",
     "base": "40mm",
@@ -19889,6 +20439,7 @@ const models = [
     ]
   },
   {
+    "id": 10525,
     "name": "Arkham Assistant 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -19932,6 +20483,7 @@ const models = [
     ]
   },
   {
+    "id": 10526,
     "name": "Thug 5",
     "realname": "Unknown",
     "base": "30mm",
@@ -19971,6 +20523,7 @@ const models = [
     ]
   },
   {
+    "id": 10527,
     "name": "Thug 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -20002,6 +20555,7 @@ const models = [
     ]
   },
   {
+    "id": 10528,
     "name": "Crazy Quilt",
     "realname": "Paul Dekker",
     "base": "40mm",
@@ -20042,6 +20596,7 @@ const models = [
     ]
   },
   {
+    "id": 10529,
     "name": "Sewer Swarm",
     "realname": "Unknown",
     "base": "30mm",
@@ -20077,6 +20632,7 @@ const models = [
     ]
   },
   {
+    "id": 10530,
     "name": "Arkham Assistant 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -20120,6 +20676,7 @@ const models = [
     ]
   },
   {
+    "id": 10531,
     "name": "Thug 6",
     "realname": "Unknown",
     "base": "30mm",
@@ -20152,6 +20709,7 @@ const models = [
     ]
   },
   {
+    "id": 10532,
     "name": "Thug 4",
     "realname": "Unknown",
     "base": "30mm",
@@ -20183,6 +20741,7 @@ const models = [
     ]
   },
   {
+    "id": 10533,
     "name": "Eraser",
     "realname": "Leonard Fiasco",
     "base": "40mm",
@@ -20218,6 +20777,7 @@ const models = [
     ]
   },
   {
+    "id": 10534,
     "name": "Kite-Man",
     "realname": "Charles Brown",
     "base": "40mm",
@@ -20246,6 +20806,7 @@ const models = [
     "weapons": []
   },
   {
+    "id": 10535,
     "name": "Signalman",
     "realname": "Phillip Cobb",
     "base": "40mm",
@@ -20288,6 +20849,8 @@ const models = [
     ]
   },
 {
+  "id": 10536,
+  "legacyIndices": [516,517,524,525,528,529,530,535],
   "name": "Calendar Man",
   "realname": "Julian Gregory Day",
   "base": "40mm",
@@ -20324,6 +20887,7 @@ const models = [
   ]
 },
 {
+  "id": 10537,
   "name": "Absolute Batman",
   "realname": "Bruce Wayne",
   "base": "40mm",
@@ -20376,6 +20940,7 @@ const models = [
   ]
 },
 {
+  "id": 10538,
   "name": "Absolute Alfred",
   "realname": "Alfred Pennyworth",
   "base": "40mm",
@@ -20427,6 +20992,7 @@ const models = [
   ]
 },
 {
+  "id": 10539,
   "name": "Sofia Gigante (The Penguin)",
   "realname": "Sofia Falcone Gigante",
   "base": "40mm",
@@ -20476,6 +21042,7 @@ const models = [
 //https://app.knightmodels.com/gamedata/ — имена, статы, трейты и оружие оттуда же.
 //----------------------------------------------------------------------------------------------------------------------------------
   {
+    "id": 10540,
     "name": "Mr. Hammer",
     "realname": "Abramovici",
     "base": "40mm",
@@ -20512,6 +21079,7 @@ const models = [
     ]
   },
   {
+    "id": 10541,
     "name": "Arsenal",
     "realname": "Roy Harper, Jr.",
     "base": "30mm",
@@ -20554,6 +21122,8 @@ const models = [
     ]
   },
   {
+    "id": 10542,
+    "legacyIndices": [521,522,529,530,531,534,535,536,541],
     "name": "Alfred Pennyworth",
     "realname": "Alfred Pennyworth",
     "base": "30mm",
@@ -20582,6 +21152,8 @@ const models = [
     ]
   },
   {
+    "id": 10543,
+    "legacyIndices": [522,523,530,531,532,535,536,537,542],
     "name": "Black Mask",
     "realname": "Roman Sionis",
     "base": "30mm",
@@ -20626,6 +21198,7 @@ const models = [
     ]
   },
   {
+    "id": 10544,
     "name": "Nyssa Al Ghul",
     "realname": "Nyssa Raatko",
     "base": "30mm",
@@ -20671,6 +21244,7 @@ const models = [
     ]
   },
   {
+    "id": 10545,
     "name": "The Riddler (Arkham Knight)",
     "realname": "Edward Nigma",
     "base": "30mm",
@@ -20710,6 +21284,7 @@ const models = [
     ]
   },
   {
+    "id": 10546,
     "name": "The Riddler's Mech",
     "realname": "Edward Nigma",
     "base": "60mm",
@@ -20756,6 +21331,7 @@ const models = [
     ]
   },
   {
+    "id": 10547,
     "name": "Arkham Guard 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -20789,6 +21365,7 @@ const models = [
     ]
   },
   {
+    "id": 10548,
     "name": "Arkham Guard 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -20821,6 +21398,7 @@ const models = [
     ]
   },
   {
+    "id": 10549,
     "name": "Arkham Guard 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -20854,6 +21432,7 @@ const models = [
     ]
   },
   {
+    "id": 10550,
     "name": "Bat-Mite",
     "realname": "Unknown",
     "base": "30mm",
@@ -20894,6 +21473,7 @@ const models = [
     ]
   },
   {
+    "id": 10551,
     "name": "Batgirl",
     "realname": "Barbara Gordon",
     "base": "30mm",
@@ -20931,6 +21511,8 @@ const models = [
     ]
   },
   {
+    "id": 10552,
+    "legacyIndices": [531,532,539,540,541,544,545,546,551],
     "name": "Batman",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -20979,6 +21561,7 @@ const models = [
     ]
   },
   {
+    "id": 10553,
     "name": "Batman (Ben Affleck)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -21017,6 +21600,7 @@ const models = [
     ]
   },
   {
+    "id": 10554,
     "name": "Batman (Flashpoint)",
     "realname": "Thomas Wayne",
     "base": "30mm",
@@ -21056,6 +21640,7 @@ const models = [
     ]
   },
   {
+    "id": 10555,
     "name": "Batman (Knightfall)",
     "realname": "Jean Paul Valley",
     "base": "30mm",
@@ -21094,6 +21679,7 @@ const models = [
     ]
   },
   {
+    "id": 10556,
     "name": "Batman (Modern Age)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -21134,6 +21720,7 @@ const models = [
     ]
   },
   {
+    "id": 10557,
     "name": "Black Manta",
     "realname": "David",
     "base": "30mm",
@@ -21181,6 +21768,7 @@ const models = [
     ]
   },
   {
+    "id": 10558,
     "name": "Bobbie",
     "realname": "Unknown",
     "base": "30mm",
@@ -21217,6 +21805,7 @@ const models = [
     ]
   },
   {
+    "id": 10559,
     "name": "Bobbie MKII",
     "realname": "Unknown",
     "base": "30mm",
@@ -21253,6 +21842,8 @@ const models = [
     ]
   },
   {
+    "id": 10560,
+    "legacyIndices": [539,540,547,548,549,552,553,554,559],
     "name": "Calendar Man",
     "realname": "Julian Gregory Day",
     "base": "30mm",
@@ -21293,6 +21884,7 @@ const models = [
     ]
   },
   {
+    "id": 10561,
     "name": "Captain Cold",
     "realname": "Leonard Snart",
     "base": "30mm",
@@ -21337,6 +21929,7 @@ const models = [
     ]
   },
   {
+    "id": 10562,
     "name": "Carnivorous Plant",
     "realname": "Unknown",
     "base": "30mm",
@@ -21370,6 +21963,7 @@ const models = [
     ]
   },
   {
+    "id": 10563,
     "name": "Coldy",
     "realname": "Unknown",
     "base": "30mm",
@@ -21401,6 +21995,8 @@ const models = [
     ]
   },
   {
+    "id": 10564,
+    "legacyIndices": [543,544,551,552,553,556,557,558,563],
     "name": "Commissioner Gordon",
     "realname": "James W. Gordon",
     "base": "30mm",
@@ -21441,6 +22037,7 @@ const models = [
     ]
   },
   {
+    "id": 10565,
     "name": "Deadshot (Classic)",
     "realname": "Floyd Lawton",
     "base": "30mm",
@@ -21486,6 +22083,7 @@ const models = [
   },
   {
     // Ранг в источнике не указан (Rep 0, приходят с Professor Pyg) — проставлен Henchman
+    "id": 10566,
     "name": "Dollotron 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -21517,6 +22115,7 @@ const models = [
   },
   {
     // Ранг в источнике не указан (Rep 0, приходят с Professor Pyg) — проставлен Henchman
+    "id": 10567,
     "name": "Dollotron 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -21548,6 +22147,7 @@ const models = [
   },
   {
     // Ранг в источнике не указан (Rep 0, приходят с Professor Pyg) — проставлен Henchman
+    "id": 10568,
     "name": "Dollotron 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -21578,6 +22178,7 @@ const models = [
     ]
   },
   {
+    "id": 10569,
     "name": "Electrocutioner",
     "realname": "Lester Buchinsky",
     "base": "30mm",
@@ -21615,6 +22216,7 @@ const models = [
     ]
   },
   {
+    "id": 10570,
     "name": "Emperor Penguin",
     "realname": "Ignatius Ogilvy",
     "base": "30mm",
@@ -21653,6 +22255,7 @@ const models = [
     ]
   },
   {
+    "id": 10571,
     "name": "Firefly",
     "realname": "Garfield Lynns",
     "base": "40mm",
@@ -21697,6 +22300,7 @@ const models = [
     ]
   },
   {
+    "id": 10572,
     "name": "Freezy",
     "realname": "Unknown",
     "base": "30mm",
@@ -21728,6 +22332,7 @@ const models = [
     ]
   },
   {
+    "id": 10573,
     "name": "Goat Head Priest",
     "realname": "Unknown",
     "base": "30mm",
@@ -21761,6 +22366,7 @@ const models = [
     ]
   },
   {
+    "id": 10574,
     "name": "Goro",
     "realname": "Unknown",
     "base": "40mm",
@@ -21796,6 +22402,7 @@ const models = [
     ]
   },
   {
+    "id": 10575,
     "name": "Harley Quinn (Rebirth)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -21833,6 +22440,7 @@ const models = [
     ]
   },
   {
+    "id": 10576,
     "name": "Harley Quinn (Suicide Squad)",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -21877,6 +22485,7 @@ const models = [
     ]
   },
   {
+    "id": 10577,
     "name": "Hawkgirl",
     "realname": "Kendra Saunders",
     "base": "30mm",
@@ -21914,6 +22523,7 @@ const models = [
     ]
   },
   {
+    "id": 10578,
     "name": "Hawkman",
     "realname": "Carter Hall",
     "base": "30mm",
@@ -21952,6 +22562,7 @@ const models = [
     ]
   },
   {
+    "id": 10579,
     "name": "Heat Wave",
     "realname": "Mick Rory",
     "base": "30mm",
@@ -21989,6 +22600,7 @@ const models = [
     ]
   },
   {
+    "id": 10580,
     "name": "High Court Lady",
     "realname": "Unknown",
     "base": "30mm",
@@ -22022,6 +22634,7 @@ const models = [
     ]
   },
   {
+    "id": 10581,
     "name": "High Court Member",
     "realname": "Unknown",
     "base": "30mm",
@@ -22057,6 +22670,7 @@ const models = [
     ]
   },
   {
+    "id": 10582,
     "name": "High Security Henchman",
     "realname": "Unknown",
     "base": "30mm",
@@ -22092,6 +22706,8 @@ const models = [
     ]
   },
   {
+    "id": 10583,
+    "legacyIndices": [562,563,570,571,572,575,576,577,582],
     "name": "Huntress",
     "realname": "Helena Bertinelli",
     "base": "30mm",
@@ -22136,6 +22752,7 @@ const models = [
     ]
   },
   {
+    "id": 10584,
     "name": "Ichi",
     "realname": "Unknown",
     "base": "30mm",
@@ -22177,6 +22794,7 @@ const models = [
     ]
   },
   {
+    "id": 10585,
     "name": "Icy",
     "realname": "Unknown",
     "base": "30mm",
@@ -22210,6 +22828,7 @@ const models = [
     ]
   },
   {
+    "id": 10586,
     "name": "Jason Blood",
     "realname": "Jason Blood",
     "base": "30mm",
@@ -22240,6 +22859,7 @@ const models = [
     ]
   },
   {
+    "id": 10587,
     "name": "John Constantine",
     "realname": "John Constantine",
     "base": "30mm",
@@ -22286,6 +22906,8 @@ const models = [
     ]
   },
   {
+    "id": 10588,
+    "legacyIndices": [567,568,575,576,577,580,581,582,587],
     "name": "Joker",
     "realname": "Unknown",
     "base": "30mm",
@@ -22329,6 +22951,7 @@ const models = [
     ]
   },
   {
+    "id": 10589,
     "name": "Joker (Jared Leto)",
     "realname": "Unknown",
     "base": "30mm",
@@ -22376,6 +22999,7 @@ const models = [
     ]
   },
   {
+    "id": 10590,
     "name": "Joker's Daughter",
     "realname": "Duela Dent",
     "base": "30mm",
@@ -22420,6 +23044,7 @@ const models = [
     ]
   },
   {
+    "id": 10591,
     "name": "Katana",
     "realname": "Tatsu Yamashiro",
     "base": "30mm",
@@ -22463,6 +23088,7 @@ const models = [
     ]
   },
   {
+    "id": 10592,
     "name": "Ki",
     "realname": "Unknown",
     "base": "30mm",
@@ -22505,6 +23131,7 @@ const models = [
     ]
   },
   {
+    "id": 10593,
     "name": "Mary",
     "realname": "Unknown",
     "base": "30mm",
@@ -22541,6 +23168,7 @@ const models = [
     ]
   },
   {
+    "id": 10594,
     "name": "Militia Soldier 1",
     "realname": "Perry",
     "base": "30mm",
@@ -22573,6 +23201,7 @@ const models = [
     ]
   },
   {
+    "id": 10595,
     "name": "Militia Soldier 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -22612,6 +23241,7 @@ const models = [
     ]
   },
   {
+    "id": 10596,
     "name": "Militia Soldier 3",
     "realname": "Scott",
     "base": "30mm",
@@ -22644,6 +23274,7 @@ const models = [
     ]
   },
   {
+    "id": 10597,
     "name": "Militia Brute",
     "realname": "Drummer",
     "base": "40mm",
@@ -22680,6 +23311,7 @@ const models = [
     ]
   },
   {
+    "id": 10598,
     "name": "Mr. Freeze (Arkham Knight)",
     "realname": "Victor Fries",
     "base": "30mm",
@@ -22719,6 +23351,7 @@ const models = [
     ]
   },
   {
+    "id": 10599,
     "name": "Mr. Grin - Black",
     "realname": "Unknown",
     "base": "30mm",
@@ -22752,6 +23385,7 @@ const models = [
     ]
   },
   {
+    "id": 10600,
     "name": "Mr. Grin - White",
     "realname": "Unknown",
     "base": "30mm",
@@ -22785,6 +23419,7 @@ const models = [
     ]
   },
   {
+    "id": 10601,
     "name": "Nen",
     "realname": "Unknown",
     "base": "30mm",
@@ -22825,6 +23460,7 @@ const models = [
     ]
   },
   {
+    "id": 10602,
     "name": "Panda Man",
     "realname": "Unknown",
     "base": "30mm",
@@ -22859,6 +23495,7 @@ const models = [
     ]
   },
   {
+    "id": 10603,
     "name": "Prisoner 04211",
     "realname": "Gustaff Gustaffson",
     "base": "30mm",
@@ -22892,6 +23529,7 @@ const models = [
     ]
   },
   {
+    "id": 10604,
     "name": "Prisoner 47905",
     "realname": "Carlo Grotti",
     "base": "30mm",
@@ -22925,6 +23563,7 @@ const models = [
     ]
   },
   {
+    "id": 10605,
     "name": "Prisoner 93432",
     "realname": "Tyrone Johnson",
     "base": "30mm",
@@ -22953,6 +23592,7 @@ const models = [
     ]
   },
   {
+    "id": 10606,
     "name": "Professor Pyg",
     "realname": "Lazlo Valentin",
     "base": "30mm",
@@ -22998,6 +23638,7 @@ const models = [
     ]
   },
   {
+    "id": 10607,
     "name": "Ra's Al Ghul (Rebirth)",
     "realname": "Unknown",
     "base": "30mm",
@@ -23038,6 +23679,7 @@ const models = [
     ]
   },
   {
+    "id": 10608,
     "name": "Reaper",
     "realname": "Benjamin Gruener",
     "base": "30mm",
@@ -23075,6 +23717,7 @@ const models = [
     ]
   },
   {
+    "id": 10609,
     "name": "Red Hood (Arkham Knight)",
     "realname": "Jason Todd",
     "base": "30mm",
@@ -23119,6 +23762,7 @@ const models = [
     ]
   },
   {
+    "id": 10610,
     "name": "Reverse Flash (TV)",
     "realname": "Eobard Thawne",
     "base": "30mm",
@@ -23151,6 +23795,7 @@ const models = [
     ]
   },
   {
+    "id": 10611,
     "name": "Rick Flag",
     "realname": "Richard Rogers Flag",
     "base": "30mm",
@@ -23195,6 +23840,7 @@ const models = [
     ]
   },
   {
+    "id": 10612,
     "name": "Robin (Boy Wonder)",
     "realname": "Dick Grayson",
     "base": "30mm",
@@ -23236,6 +23882,7 @@ const models = [
     ]
   },
   {
+    "id": 10613,
     "name": "Scarecrow (Arkham Knight)",
     "realname": "Jonathan Crane",
     "base": "30mm",
@@ -23275,6 +23922,7 @@ const models = [
     ]
   },
   {
+    "id": 10614,
     "name": "Spartan",
     "realname": "John Diggle",
     "base": "30mm",
@@ -23317,6 +23965,7 @@ const models = [
     ]
   },
   {
+    "id": 10615,
     "name": "Spikes Plant",
     "realname": "Unknown",
     "base": "30mm",
@@ -23349,6 +23998,7 @@ const models = [
     ]
   },
   {
+    "id": 10616,
     "name": "Tet",
     "realname": "Unknown",
     "base": "30mm",
@@ -23382,6 +24032,7 @@ const models = [
     ]
   },
   {
+    "id": 10617,
     "name": "The Eyeball Man",
     "realname": "Stan",
     "base": "30mm",
@@ -23416,6 +24067,7 @@ const models = [
     ]
   },
   {
+    "id": 10618,
     "name": "Vov",
     "realname": "Unknown",
     "base": "30mm",
@@ -23449,6 +24101,7 @@ const models = [
     ]
   },
   {
+    "id": 10619,
     "name": "Zatanna",
     "realname": "Zatanna Zatara",
     "base": "30mm",
@@ -23487,6 +24140,7 @@ const models = [
     ]
   },
   {
+    "id": 10620,
     "name": "The Flash",
     "realname": "Barry Allen",
     "base": "30mm",
@@ -23532,6 +24186,7 @@ const models = [
     ]
   },
   {
+    "id": 10621,
     "name": "Nightwing",
     "realname": "Dick Grayson",
     "base": "30mm",
@@ -23578,6 +24233,8 @@ const models = [
     ]
   },
   {
+    "id": 10622,
+    "legacyIndices": [601,602,609,610,611,614,615,616,621],
     "name": "Harley Quinn",
     "realname": "Dr. Harleen Frances Quinzel",
     "base": "30mm",
@@ -23623,6 +24280,8 @@ const models = [
     ]
   },
   {
+    "id": 10623,
+    "legacyIndices": [602,603,610,611,612,615,616,617,622],
     "name": "Poison Ivy",
     "realname": "Dr. Pamela Lillian Isley",
     "base": "30mm",
@@ -23663,6 +24322,8 @@ const models = [
     ]
   },
   {
+    "id": 10624,
+    "legacyIndices": [603,604,611,612,613,616,617,618,623],
     "name": "Two-Face",
     "realname": "Harvey Dent",
     "base": "30mm",
@@ -23703,6 +24364,8 @@ const models = [
     ]
   },
   {
+    "id": 10625,
+    "legacyIndices": [604,605,612,613,614,617,618,619,624],
     "name": "Green Arrow",
     "realname": "Oliver Queen",
     "base": "30mm",
@@ -23749,6 +24412,8 @@ const models = [
     ]
   },
   {
+    "id": 10626,
+    "legacyIndices": [605,606,613,614,615,618,619,620,625],
     "name": "Catwoman",
     "realname": "Selina Kyle",
     "base": "30mm",
@@ -23789,6 +24454,7 @@ const models = [
     ]
   },
   {
+    "id": 10627,
     "name": "Deathstroke (Arkham Origins)",
     "realname": "Slade Wilson",
     "base": "30mm",
@@ -23835,6 +24501,7 @@ const models = [
     ]
   },
   {
+    "id": 10628,
     "name": "Talia Al Ghul",
     "realname": "Talia Al Ghul",
     "base": "30mm",
@@ -23872,6 +24539,7 @@ const models = [
     ]
   },
   {
+    "id": 10629,
     "name": "Owlman",
     "realname": "Thomas Wayne Jr.",
     "base": "30mm",
@@ -23920,6 +24588,7 @@ const models = [
     ]
   },
   {
+    "id": 10630,
     "name": "Zur-En-Arrh Batman",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -23962,6 +24631,7 @@ const models = [
     // В официальной базе аффилиация ПУСТАЯ: амазонок связывает трейт Amazon,
     // а не банда. Unknown здесь означает «может возглавить любой отряд», после
     // чего Amazon Lineage ограничит набор моделями с трейтом Amazon.
+    "id": 10631,
     "name": "Queen Hippolita",
     "realname": "Hippolyta",
     "base": "30mm",
@@ -24003,6 +24673,7 @@ const models = [
   },
   {
     // Аффилиация в источнике пустая — набор ограничен правилом в modelDependencyRules
+    "id": 10632,
     "name": "Amazon Warrior 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -24037,6 +24708,7 @@ const models = [
   },
   {
     // Аффилиация в источнике пустая — набор ограничен правилом в modelDependencyRules
+    "id": 10633,
     "name": "Amazon Warrior 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -24072,6 +24744,7 @@ const models = [
   },
   {
     // Аффилиация в источнике пустая — набор ограничен правилом в modelDependencyRules
+    "id": 10634,
     "name": "Amazon Warrior 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -24105,6 +24778,7 @@ const models = [
     ]
   },
   {
+    "id": 10635,
     "name": "Johnny Quick",
     "realname": "Jonathan Allen",
     "base": "30mm",
@@ -24137,6 +24811,7 @@ const models = [
     ]
   },
   {
+    "id": 10636,
     "name": "Batman (Rebirth)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -24179,6 +24854,7 @@ const models = [
     ]
   },
   {
+    "id": 10637,
     "name": "Lobo",
     "realname": "Unknown",
     "base": "40mm",
@@ -24227,6 +24903,7 @@ const models = [
     ]
   },
   {
+    "id": 10638,
     "name": "Killer Frost",
     "realname": "Louise Lincoln",
     "base": "30mm",
@@ -24264,6 +24941,8 @@ const models = [
     ]
   },
   {
+    "id": 10639,
+    "legacyIndices": [618,619,626,627,628,631,632,633,638],
     "name": "The Batman Who Laughs",
     "realname": "Bruce Wayne",
     "base": "40mm",
@@ -24313,6 +24992,7 @@ const models = [
     ]
   },
   {
+    "id": 10640,
     "name": "Catwoman (Modern Age)",
     "realname": "Selina Kyle",
     "base": "30mm",
@@ -24352,6 +25032,7 @@ const models = [
     ]
   },
   {
+    "id": 10641,
     "name": "Swamp Thing",
     "realname": "Alec Holland",
     "base": "40mm",
@@ -24401,6 +25082,7 @@ const models = [
     ]
   },
   {
+    "id": 10642,
     "name": "Deadman",
     "realname": "Boston Brand",
     "base": "30mm",
@@ -24430,6 +25112,7 @@ const models = [
     ]
   },
   {
+    "id": 10643,
     "name": "Black Orchid",
     "realname": "Susan Linden",
     "base": "30mm",
@@ -24461,6 +25144,7 @@ const models = [
     ]
   },
   {
+    "id": 10644,
     "name": "Lexcorp Heavy Trooper",
     "realname": "Unknown",
     "base": "40mm",
@@ -24496,6 +25180,7 @@ const models = [
     ]
   },
   {
+    "id": 10645,
     "name": "LexCorp Trooper 1",
     "realname": "Unknown",
     "base": "30mm",
@@ -24524,6 +25209,7 @@ const models = [
     ]
   },
   {
+    "id": 10646,
     "name": "LexCorp Trooper 2",
     "realname": "Unknown",
     "base": "30mm",
@@ -24558,6 +25244,7 @@ const models = [
     ]
   },
   {
+    "id": 10647,
     "name": "LexCorp Trooper 3",
     "realname": "Unknown",
     "base": "30mm",
@@ -24591,6 +25278,7 @@ const models = [
     ]
   },
   {
+    "id": 10648,
     "name": "King Shark",
     "realname": "Shay Lamden",
     "base": "60mm",
@@ -24631,6 +25319,7 @@ const models = [
     ]
   },
   {
+    "id": 10649,
     "name": "Batman (Knightmare)",
     "realname": "Bruce Wayne",
     "base": "30mm",
@@ -24676,6 +25365,7 @@ const models = [
     ]
   },
   {
+    "id": 10650,
     "name": "Booster Gold",
     "realname": "Michael Jon Carter",
     "base": "30mm",
@@ -24715,6 +25405,7 @@ const models = [
     ]
   },
   {
+    "id": 10651,
     "name": "Blue Beetle",
     "realname": "Ted Kord",
     "base": "30mm",
@@ -24757,6 +25448,8 @@ const models = [
     ]
   },
   {
+    "id": 10652,
+    "legacyIndices": [631,632,639,640,641,644,645,646,651],
     "name": "Poison Ivy",
     "realname": "Dr. Pamela Lillian Isley",
     "base": "40mm",
@@ -24804,6 +25497,7 @@ const models = [
     ]
   },
   {
+    "id": 10653,
     "name": "The Demon",
     "realname": "Etrigan",
     "base": "40mm",
@@ -24844,6 +25538,7 @@ const models = [
     ]
   },
   {
+    "id": 10654,
     "name": "The Wizard",
     "realname": "Malcolm Merlyn",
     "base": "30mm",
@@ -24891,6 +25586,7 @@ const models = [
     ]
   },
   {
+    "id": 10655,
     "name": "The Flash (TV Show)",
     "realname": "Barry Allen",
     "base": "30mm",
@@ -24923,6 +25619,7 @@ const models = [
     ]
   },
   {
+    "id": 10656,
     "name": "Vibe",
     "realname": "Cisco Ramon",
     "base": "30mm",
@@ -24959,6 +25656,7 @@ const models = [
     ]
   },
   {
+    "id": 10657,
     "name": "Harry",
     "realname": "Harrison Wells (Earth's 2)",
     "base": "30mm",
@@ -25001,6 +25699,7 @@ const models = [
   },
   {
     // Аффилиация в источнике пустая; rivals оттуда же — как у прочих безбандных злодеев
+    "id": 10658,
     "name": "Black Flash",
     "realname": "Unknown",
     "base": "30mm",
@@ -25033,6 +25732,7 @@ const models = [
     ]
   },
   {
+    "id": 10659,
     "name": "Joker (The Killing Joke)",
     "realname": "Unknown",
     "base": "30mm",
@@ -25078,6 +25778,7 @@ const models = [
     ]
   },
   {
+    "id": 10660,
     "name": "Bronze Tiger",
     "realname": "Benjamin Turner",
     "base": "30mm",
@@ -25111,6 +25812,7 @@ const models = [
     ]
   },
   {
+    "id": 10661,
     "name": "Mahoney",
     "realname": "Unknown",
     "base": "30mm",
@@ -25146,6 +25848,7 @@ const models = [
     ]
   },
   {
+    "id": 10662,
     "name": "1 Dollar",
     "realname": "Unknown",
     "base": "30mm",
@@ -25181,6 +25884,7 @@ const models = [
     ]
   },
   {
+    "id": 10663,
     "name": "Li Holidays",
     "realname": "Unknown",
     "base": "30mm",
@@ -25225,6 +25929,7 @@ const models = [
     ]
   },
   {
+    "id": 10664,
     "name": "Tyrant",
     "realname": "Unknown",
     "base": "40mm",
@@ -25260,6 +25965,7 @@ const models = [
     ]
   },
   {
+    "id": 10665,
     "name": "Big Sidekick",
     "realname": "Unknown",
     "base": "30mm",
@@ -25304,6 +26010,7 @@ const models = [
     ]
   },
   {
+    "id": 10666,
     "name": "Hayabusa",
     "realname": "Unknown",
     "base": "30mm",
@@ -25345,6 +26052,7 @@ const models = [
     ]
   },
   {
+    "id": 10667,
     "name": "Boogeyman",
     "realname": "Johnny",
     "base": "30mm",
@@ -25388,6 +26096,7 @@ const models = [
     ]
   },
   {
+    "id": 10668,
     "name": "That",
     "realname": "Unknown",
     "base": "30mm",
@@ -25418,6 +26127,7 @@ const models = [
     ]
   },
   {
+    "id": 10669,
     "name": "Matches Malone",
     "realname": "Unknown",
     "base": "30mm",
@@ -25450,6 +26160,7 @@ const models = [
     ]
   },
   {
+    "id": 10670,
     "name": "Grifter",
     "realname": "Cole Cash",
     "base": "30mm",
@@ -25495,6 +26206,7 @@ const models = [
     ]
   },
   {
+    "id": 10671,
     "name": "Joe Chill",
     "realname": "Joseph Chilton",
     "base": "30mm",
@@ -25531,6 +26243,7 @@ const models = [
     ]
   },
   {
+    "id": 10672,
     "name": "Leonard Hofstadter",
     "realname": "Leonard Hofstadter",
     "base": "30mm",
@@ -25566,6 +26279,7 @@ const models = [
     ]
   },
   {
+    "id": 10673,
     "name": "Sheldon Cooper",
     "realname": "Sheldon Cooper",
     "base": "30mm",
@@ -25597,6 +26311,7 @@ const models = [
     ]
   },
   {
+    "id": 10674,
     "name": "Penny",
     "realname": "Penny",
     "base": "30mm",
@@ -25627,6 +26342,7 @@ const models = [
     ]
   },
   {
+    "id": 10675,
     "name": "Howard Wolowitz",
     "realname": "Howard Wolowitz",
     "base": "30mm",
@@ -25656,6 +26372,7 @@ const models = [
     ]
   },
   {
+    "id": 10676,
     "name": "Rajesh Koothrappali",
     "realname": "Rajesh Koothrappali",
     "base": "30mm",
@@ -25686,6 +26403,7 @@ const models = [
     ]
   },
   {
+    "id": 10677,
     "name": "Zack Johnson",
     "realname": "Zack Johnson",
     "base": "30mm",
@@ -25716,6 +26434,8 @@ const models = [
     ]
   },
   {
+    "id": 10678,
+    "legacyIndices": [657,658,665,666,667,670,671,672,677],
     "name": "Green Arrow",
     "realname": "Oliver Queen",
     "base": "30mm",
@@ -25769,6 +26489,8 @@ window.models = models;
 // Сохранённые ростеры хранят имя модели, поэтому старые записи ищутся
 // через эту карту (см. restoreCrewFromSave в auth.js). Не удалять.
 const MODEL_RENAMES = {
+  "Chuckcles": "Chuckles",
+  "Rastaclow": "Rastaclown",
   "Batman Bushi": "Batman (Bushi)",
   "The Penguin Crime Lord Rising": "The Penguin (Crime Lord Rising)",
   "Harley Quinn Arkham Knight": "Harley Quinn (Arkham Knight)",

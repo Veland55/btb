@@ -7,8 +7,8 @@
 // ==================================================================
 
 const GAME_CODE_KEY = 'bmg_game_code';
-let gamePollTimer = null;
-let gamePollBackoff = 0; // растёт при ошибках поллинга (см. scheduleTnPoll в tournaments.js — тот же приём)
+const gamePoll = createPoller();
+const stopGamePolling = gamePoll.stop;
 let activeGame = null; // последнее полученное состояние игры
 let gamePlayTab = 'cards'; // активная вкладка экрана партии: cards | me | opp
 
@@ -325,10 +325,6 @@ function showGame() {
   renderGame();
 }
 
-function stopGamePolling() {
-  if (gamePollTimer) { clearTimeout(gamePollTimer); gamePollTimer = null; }
-}
-
 // ======================== РЕНДЕР ========================
 // Панель условий (Event + Encounter): доступна ВСЕГДА — и без входа в профиль,
 // и без ростеров. Профиль нужен только для создания/подключения к игре.
@@ -347,7 +343,7 @@ function conditionsPanelHTML() {
 async function renderGame() {
   const box = $('gameContent');
   if (!box) return;
-  stopGamePolling();
+  const current = stopGamePolling();
 
   // Без профиля: условия игры доступны, а для создания/входа в игру — кнопка входа
   if (!currentUser) {
@@ -369,7 +365,9 @@ async function renderGame() {
     let loaded = null;
     try {
       loaded = await api('/api/games/' + savedCode);
+      if (!current()) return;
     } catch (e) {
+      if (!current()) return;
       // Сеть подвела — партия на месте: ничего не стираем (раньше любой сбой
       // удалял код и локальное состояние, вместе с колодой и тайной рукой),
       // показываем повтор
@@ -399,8 +397,10 @@ async function renderGame() {
   if (!savedCode) {
     try {
       const { code } = await api('/api/games/mine');
+      if (!current()) return;
       if (code) {
         const loaded = await api('/api/games/' + code);
+        if (!current()) return;
         localStorage.setItem(GAME_CODE_KEY, code);
         activeGame = loaded;
         renderGameState();
@@ -409,7 +409,7 @@ async function renderGame() {
     } catch (e) { /* не удалось спросить сервер — просто покажем экран настройки */ }
   }
 
-  renderGameSetup();
+  if (current()) renderGameSetup();
 }
 
 // Доступные ростеры: сохранения + текущий отряд из билдера
@@ -478,36 +478,14 @@ function renderGameWait() {
       <button class="save-btn save-btn-del" onclick="userLeaveGame()">${t('leave_game')}</button>
     </div>`;
 
-  // Поллинг: ждём присоединения оппонента.
-  // stopGamePolling обязателен: повторный вход в этот экран иначе оставлял
-  // предыдущий таймер сиротой, и опросы копились по одному на каждый вход.
-  // setTimeout с backoff и паузой на document.hidden — как scheduleTnPoll в
-  // tournaments.js: без этого свёрнутая в Telegram вкладка продолжала опрашивать
-  // сервер каждые 3с впустую, а упавший сервер получал этот же залп от каждой
-  // открытой вкладки без отката.
-  stopGamePolling();
-  gamePollBackoff = 0;
-  scheduleGameWaitPoll();
-}
-
-function scheduleGameWaitPoll() {
-  const delay = Math.min(3000 * Math.pow(2, gamePollBackoff), 60000);
-  gamePollTimer = setTimeout(async () => {
-    if (document.hidden) { scheduleGameWaitPoll(); return; }
-    try {
-      activeGame = await api('/api/games/' + activeGame.code);
-      gamePollBackoff = 0;
-      if (activeGame.guest) {
-        stopGamePolling();
-        renderGamePlay();
-        return;
-      }
-    } catch (e) {
-      if (e.status === 404) { stopGamePolling(); leaveGame(); return; } // игра истекла
-      gamePollBackoff = Math.min(gamePollBackoff + 1, 4); // сервер мог мигнуть — экран не трогаем
-    }
-    scheduleGameWaitPoll();
-  }, delay);
+  const code = activeGame.code;
+  gamePoll.start(3000, 60000, () => api('/api/games/' + code + '?since=0&wait=1'), game => {
+    if (!game.guest) return;
+    activeGame = game;
+    renderGamePlay();
+  }, error => {
+    if (error.status === 404) leaveGame();
+  });
 }
 
 // ======================== ТРЕКИНГ СОСТОЯНИЯ МОДЕЛЕЙ В ИГРЕ ========================
@@ -791,10 +769,7 @@ function trackCountersHTML(side, index, st) {
     </span>`;
 }
 
-// Элемент снаряжения в ростере — строка (имя) либо [имя, funding, rep] (см. serializeCrew в auth.js)
-const eqDisplayName = en => typeof en === 'string' ? en : (Array.isArray(en) ? (en[0] || '') : '');
-
-function trackExtrasHTML(side, index, model, st, eqNames, equipment) {
+function trackExtrasHTML(side, index, model, st, equipment) {
   const status = (field, label, title) => `
     <button class="gm-status${st[field] ? ' on' : ''}" id="gm-${side}-${index}-${field}"
             title="${title}" onclick="gmToggle('${side}',${index},'${field}')">${label}</button>`;
@@ -805,24 +780,14 @@ function trackExtrasHTML(side, index, model, st, eqNames, equipment) {
       ${status('aud', 'AUD', t('game_aud_title'))}
       ${ammoControlsHTML(side, index, model, st, equipment)}
       <span class="gm-fx-row" id="gm-fx-${side}-${index}">${gmFxRowInnerHTML(side, index)}</span>
-      ${eqNames && eqNames.length ? `<span class="game-model-eq">${eqNames.map(eqDisplayName).map(escHtml).join(', ')}</span>` : ''}
+      ${equipment.length ? `<span class="game-model-eq">${equipment.map(e => escHtml(e.name)).join(', ')}</span>` : ''}
     </div>`;
 }
 
 // ======================== ЭКРАН ИГРЫ ========================
-// Разворачивает компактный ростер в список с данными моделей из data.js
-// Модель — по _id записи (resolveSavedEntry, auth.js), а не только по имени;
-// снаряжение в обоих форматах (строка / [имя, $, rep]) — см. savedEquipment
 function resolveRoster(roster) {
-  let totalRep = 0;
-  const rows = (roster.m || []).map(entry => {
-    const model = resolveSavedEntry(entry);
-    const eq = savedEquipment(entry, roster.f);
-    const rep = (model ? (model.rep || 0) : 0) + eq.reduce((sum, e) => sum + e.rep, 0);
-    totalRep += rep;
-    return { name: entry[0], rank: CODE_TO_RANK[entry[1]] || entry[1], model, eq, eqNames: eq.map(e => e.name), rep };
-  });
-  return { rows, totalRep };
+  const rows = rosterRows(roster);
+  return { rows, totalRep: rows.reduce((sum, row) => sum + row.rep, 0) };
 }
 
 // Карточка модели из ростера ИГРЫ — со снаряжением и оружием апгрейдов этого
@@ -831,7 +796,7 @@ const gameCardRows = {};
 function gmShowCard(side, index) {
   const r = gameCardRows[side] && gameCardRows[side].rows[index];
   if (!r || !r.model) return;
-  const equipment = r.eq.map(e => ({ name: e.name, fundingCost: e.funding, repCost: e.rep, weapon: e.weapon, effects: e.effects }));
+  const equipment = r.equipment;
   showFullCard({ ...r.model, instance: { equipment, readOnly: true, faction: gameCardRows[side].faction } });
 }
 
@@ -858,7 +823,7 @@ function rosterColumnHTML(player, titleKey, side) {
               <span class="game-model-meta">${r.rank} • ${r.rep} Rep</span>
               ${trackCountersHTML(side, i, st)}
             </div>
-            ${trackExtrasHTML(side, i, r.model, st, r.eqNames, r.eq)}
+            ${trackExtrasHTML(side, i, r.model, st, r.equipment)}
           </div>
         </div>`;
       }).join('')}
@@ -977,11 +942,13 @@ async function recordGameResult(winner) {
   const loser = winner === 'host' ? 'guest' : 'host';
   const fewerVp = vpValue(winner) < vpValue(loser);
   if (!await appConfirm(fewerVp ? t('game_winner_fewer_vp') : t('confirm_winner', { name: names[winner] }))) return;
+  const game = activeGame;
   await gameRun(async () => {
     try {
-      const data = await api('/api/games/' + activeGame.code + '/result', 'POST', {
+      const data = await api('/api/games/' + game.code + '/result', 'POST', {
         winner, hostVp: vpValue('host'), guestVp: vpValue('guest')
       });
+      if (activeGame !== game) return;
       activeGame.result = data.result;
       gameResultEditing = false;
       gameFinishing = false;
@@ -1007,6 +974,8 @@ function editGameResult() {
 }
 
 function renderGamePlay() {
+  // Отложенная запись счётчиков может завершиться уже после ухода из раздела.
+  if (currentMode !== 'game' || !currentUser || !activeGame?.guest) return;
   const box = $('gameContent');
   const meIsHost = activeGame.host.name === currentUser;
   const me = meIsHost ? activeGame.host : activeGame.guest;
@@ -1052,40 +1021,22 @@ function renderGamePlay() {
   saveGameTrack(!skipNextTrackPush); // фиксируем инициализированные значения
   skipNextTrackPush = false;
 
-  // Лёгкий поллинг: подтягиваем результат и счётчики (WIL/END/KD/KO, раунд),
-  // записанные оппонентом со своего устройства. setTimeout с backoff и паузой
-  // на document.hidden — см. комментарий у scheduleGameWaitPoll выше.
-  stopGamePolling();
-  gamePollBackoff = 0;
-  scheduleGamePlayPoll();
-}
-
-function scheduleGamePlayPoll() {
-  const delay = Math.min(5000 * Math.pow(2, gamePollBackoff), 60000);
-  gamePollTimer = setTimeout(async () => {
-    if (document.hidden) { scheduleGamePlayPoll(); return; }
-    try {
-      const g = await api('/api/games/' + activeGame.code);
-      gamePollBackoff = 0;
-      const resultChanged = !gameResultEditing && JSON.stringify(g.result) !== JSON.stringify(activeGame.result);
-      const trackChanged = g.trackUpdated > lastAppliedTrackUpdated;
-      activeGame = g;
-      if (resultChanged) {
-        renderGamePlay();
-        return; // renderGamePlay уже перепланирует поллинг
-      } else if (trackChanged && !gameTrackPushing) {
-        // Во время своего пуша не применяем: ответ пуша сам вернёт слитую версию
-        const hasLocalEdits = applyServerTrack(g.track, g.trackUpdated);
-        saveGameTrack(hasLocalEdits); // свои неотправленные правки — дослать, остальное эхом не пушим
-        skipNextTrackPush = true; // и вызванный ниже рендер тоже пусть не пушит эхом
-        renderGamePlay();
-        return;
-      }
-    } catch (e) {
-      gamePollBackoff = Math.min(gamePollBackoff + 1, 4); // игра могла истечь/сервер мигнул — экран не трогаем
+  // Составы и условия зафиксированы при входе. Запрашиваем только изменения.
+  const code = activeGame.code;
+  gamePoll.start(5000, 60000, () => api('/api/games/' + code + '?since=' + lastAppliedTrackUpdated), g => {
+    if (g.unchanged) return;
+    const resultChanged = !gameResultEditing && JSON.stringify(g.result) !== JSON.stringify(activeGame.result);
+    const trackChanged = g.trackUpdated > lastAppliedTrackUpdated && !gameTrackPushing;
+    if (trackChanged) {
+      activeGame.track = g.track;
+      activeGame.trackUpdated = g.trackUpdated;
+      const hasLocalEdits = applyServerTrack(g.track, g.trackUpdated);
+      saveGameTrack(hasLocalEdits);
+      skipNextTrackPush = true;
     }
-    scheduleGamePlayPoll();
-  }, delay);
+    if (resultChanged) activeGame.result = g.result;
+    if (resultChanged || trackChanged) renderGamePlay();
+  });
 }
 
 // ======================== ДЕЙСТВИЯ ========================
@@ -1116,9 +1067,11 @@ async function createGame() {
       en: GAME_ENCOUNTERS[gameConditions.en].name
     };
   }
+  const current = stopGamePolling();
   await gameRun(async () => {
     try {
       const { code } = await api('/api/games', 'POST', { roster, conditions });
+      if (!current()) return;
       localStorage.setItem(GAME_CODE_KEY, code);
       activeGame = { code, conditions, host: { name: currentUser, roster }, guest: null };
       renderGameWait();
@@ -1136,7 +1089,10 @@ async function joinGame() {
   if (!roster) { showErrorToast(t('no_rosters')); return; }
   await gameRun(async () => {
     try {
-      activeGame = await api('/api/games/join', 'POST', { code, roster });
+      const current = stopGamePolling();
+      const game = await api('/api/games/join', 'POST', { code, roster });
+      if (!current()) return;
+      activeGame = game;
       localStorage.setItem(GAME_CODE_KEY, code);
       renderGamePlay();
     } catch (e) {

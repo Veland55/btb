@@ -64,34 +64,43 @@
        каждом изменении файла — иначе браузер год не увидит обновление. -->
   <link rel="stylesheet" href="style.css?v=3.25">
   <!-- defer: скрипты качаются параллельно с разметкой и выполняются после её разбора -->
-  <script src="data.js?v=3.24" defer></script>
-  <script src="data-traits.js?v=2.8" defer></script>
-  <script src="script.js?v=1.54" defer></script>
-  <script src="auth.js?v=2.16" defer></script>
-  <script src="data-cards.js?v=1.11" defer></script>
-  <script src="cards.js?v=1.12" defer></script>
-  <script src="stats.js?v=1.12" defer></script>
-  <!-- ИГРА и ТУРНИРЫ грузятся при первом открытии раздела: на главном меню
-       они не нужны, а это ещё ~105 КБ разбора на каждой загрузке. Оба раздела
-       ни от чего не зависят снаружи, поэтому их можно отложить безопасно. -->
+  <script src="data.js?v=3.25" defer></script>
+  <script src="translations.js?v=1.0" defer></script>
+  <script src="crew-rules.js?v=1.1" defer></script>
+  <script src="equipment.js?v=1.0" defer></script>
+  <script src="roster.js?v=1.0" defer></script>
+  <script src="script.js?v=1.56" defer></script>
+  <script src="auth.js?v=2.18" defer></script>
+  <!-- Один запрос на файл, включая общие зависимости разных разделов. -->
   <script>
     const BMG_LAZY = {
-      game: ['data-game.js?v=1.6', 'game.js?v=2.13', 'game-cards.js?v=1.10'],
-      tournaments: ['tournaments.js?v=1.15']
+      catalog: ['data-traits.js?v=2.8', 'data-cards.js?v=1.11', 'cards.js?v=1.12'],
+      stats: ['stats.js?v=1.13'],
+      game: ['data-game.js?v=1.6', 'game.js?v=2.15', 'game-cards.js?v=1.11'],
+      tournaments: ['tournaments.js?v=1.17']
     };
-    const _bmgLoading = {};
-    function bmgLoad(group) {
-      if (_bmgLoading[group]) return _bmgLoading[group];
-      // строго последовательно: game-cards.js рассчитывает на уже загруженный game.js
-      _bmgLoading[group] = BMG_LAZY[group].reduce((chain, src) => chain.then(() => new Promise((ok, fail) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = ok;
-        s.onerror = () => fail(new Error(src));
-        document.head.appendChild(s);
-      })), Promise.resolve());
-      _bmgLoading[group].catch(() => { _bmgLoading[group] = null; }); // дать повторить попытку
-      return _bmgLoading[group];
+    const loadedScripts = new Map();
+    function loadScript(src) {
+      if (!loadedScripts.has(src)) {
+        loadedScripts.set(src, new Promise((resolve, reject) => {
+          const tag = document.createElement('script');
+          tag.async = false;
+          tag.src = src;
+          tag.onload = resolve;
+          tag.onerror = () => {
+            loadedScripts.delete(src);
+            tag.remove();
+            reject(new Error(src));
+          };
+          document.head.appendChild(tag);
+        }));
+      }
+      return loadedScripts.get(src);
+    }
+    async function bmgLoad(group) {
+      if (group === 'game' || group === 'tournaments') await bmgLoad('catalog');
+      await Promise.all(BMG_LAZY[group].map(loadScript));
+      if (group === 'catalog') initCompendium();
     }
     // Имена шимов отличаются от showGame/showTournaments: после загрузки
     // настоящие функции перекрывают глобальные, и вызов уходит уже в них.
@@ -99,13 +108,15 @@
     // связи он может занять несколько секунд: крутим иконку кнопки и гасим
     // её на это время, иначе тап выглядит так, будто ничего не произошло,
     // и провоцирует повторный клик.
+    let sectionRequest = 0;
     async function bmgShowSection(group, btn, show) {
       if (btn.disabled) return;
+      const request = ++sectionRequest;
       btn.disabled = true;
       btn.classList.add('menu-btn-loading');
       try {
         await bmgLoad(group);
-        show();
+        if (request === sectionRequest && currentMode === 'menu') show();
       } catch (e) {
         const msg = typeof t === 'function' ? t('section_load_failed') : 'Не удалось загрузить раздел';
         if (typeof showErrorToast === 'function') showErrorToast(msg); else alert(msg);
@@ -141,11 +152,11 @@
         <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
       </div>
       <div class="menu-buttons">
-        <button class="menu-btn" onclick="showCards()">
+        <button class="menu-btn" onclick="bmgShowSection('catalog', this, showCards)">
           <span class="btn-icon"><svg viewBox="0 0 24 24"><path d="M4 4h9c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm2.2 3.5 4.3 2.5-4.3 2.5v-5zM17 3.3l4.1 1.1c1.06.28 1.7 1.38 1.41 2.44l-3.1 11.6-2.41-13.4V3.3z"/></svg></span>
           <span class="btn-text" data-i18n="cards">КАРТОЧКИ</span>
         </button>
-        <button class="menu-btn" onclick="showBuilder()">
+        <button class="menu-btn" onclick="bmgShowSection('catalog', this, showBuilder)">
           <span class="btn-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
           <span class="btn-text" data-i18n="crews">ОТРЯДЫ</span>
         </button>
@@ -165,7 +176,7 @@
           <span class="btn-icon"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.95V18H8v2h8v-2h-3v-2.11c1.63-.32 2.98-1.45 3.61-2.95C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span>
           <span class="btn-text" data-i18n="tournaments">ТУРНИРЫ</span>
         </button>
-        <button class="menu-btn" onclick="showStats()">
+        <button class="menu-btn" onclick="bmgShowSection('stats', this, () => showStats())">
           <span class="btn-icon"><svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg></span>
           <span class="btn-text" data-i18n="stats">СТАТИСТИКА</span>
         </button>
@@ -227,7 +238,7 @@
             <input type="text" id="cardsSearchInput" class="model-search-input" autocomplete="off"
                    data-i18n-placeholder="model_search_placeholder" placeholder="Поиск модели по имени…"
                    data-i18n-aria-label="model_search_placeholder" aria-label="Поиск модели по имени"
-                   oninput="cardsSearchQuery=this.value; renderMiniCardsView();">
+                   oninput="cardsSearchQuery=this.value; searchView();">
           </div>
           <div id="modelsGridCards" class="models-list"></div>
         </div>
@@ -309,7 +320,7 @@
             <input type="text" id="builderSearchInput" class="model-search-input" autocomplete="off"
                    data-i18n-placeholder="model_search_placeholder" placeholder="Поиск модели по имени…"
                    data-i18n-aria-label="model_search_placeholder" aria-label="Поиск модели по имени"
-                   oninput="builderSearchQuery=this.value; renderMiniCardsBuilder();">
+                   oninput="builderSearchQuery=this.value; searchBuilder();">
             <!-- Только для авторизованных — гостю нечего фильтровать (см. updateBuilderCollectionFilterVisibility) -->
             <label class="collection-filter-label" id="builderCollectionFilterWrap" style="display:none;">
               <input type="checkbox" id="builderCollectionFilterInput"

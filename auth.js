@@ -5,7 +5,7 @@
 //
 // Компактный формат сохранения (~200–400 байт на отряд):
 //   { n:имя, f:фракция, r:лимитRep, d:дата(в днях), b:индекс босса,
-//     m:[[имяМодели, кодРанга, [снаряжение...]?], ...] }
+//     m:[[имяМодели, кодРанга, [снаряжение...]?, id?], ...] }
 // Данные моделей не копируются — только имена-ссылки на data.js.
 // ==================================================================
 
@@ -78,6 +78,39 @@ async function api(pathname, method = 'GET', body) {
   return data;
 }
 
+// Один таймер на раздел. После выхода ответ уже начатого запроса устаревает
+// и не может ни изменить экран, ни запустить следующий опрос.
+function createPoller() {
+  let timer, generation = 0;
+  function stop() {
+    clearTimeout(timer);
+    const token = ++generation;
+    return () => token === generation;
+  }
+  function start(interval, limit, request, apply, onError) {
+    const current = stop();
+    let delay = interval;
+    async function tick() {
+      if (!current()) return;
+      if (!document.hidden) {
+        try {
+          const response = await request();
+          if (!current()) return;
+          delay = interval;
+          apply(response);
+        } catch (error) {
+          if (!current()) return;
+          delay = Math.min(delay * 2, limit);
+          if (onError) onError(error);
+        }
+      }
+      if (current()) timer = setTimeout(tick, delay);
+    }
+    timer = setTimeout(tick, interval);
+  }
+  return { start, stop };
+}
+
 // Человекочитаемое сообщение об ошибке API
 function apiErrorText(e) {
   const map = {
@@ -136,7 +169,7 @@ async function authRegister(name, pass, email) {
   applyAuthSession(data);
   localStorage.setItem(AUTH_TOKEN_KEY, authToken);
   mySaves = [];
-  myCollection = new Set();
+  loadCollection([]);
 }
 
 async function authLogin(name, pass) {
@@ -171,7 +204,7 @@ function authLogout() {
   currentUserCountry = null;
   currentUserEmail = null;
   mySaves = [];
-  myCollection = new Set();
+  loadCollection([]);
   localStorage.removeItem(AUTH_TOKEN_KEY);
   // Раздел турниров держит свой поллинг и кэш чужих ростеров — без сброса
   // он продолжал бы опрашивать сервер мёртвым токеном и показывать данные
@@ -281,6 +314,45 @@ async function submitChangePassword() {
 }
 
 // Страна профиля: селект в модалке профиля, учитывается в разделе СТАТИСТИКА
+// Страны профиля: ISO 3166-1 alpha-2. Названия локализуются браузером
+// (Intl.DisplayNames) — отдельные переводы списку не нужны.
+const COUNTRY_CODES = [
+  'AR','AM','AU','AT','AZ','BY','BE','BG','BR','CA','CH','CL','CN','CO','CZ',
+  'DE','DK','EE','EG','ES','FI','FR','GB','GE','GR','HR','HU','ID','IE','IL',
+  'IN','IS','IT','JP','KR','KZ','LT','LU','LV','MD','MX','MY','NL','NO','NZ',
+  'PE','PH','PL','PT','RO','RS','RU','SE','SG','SI','SK','TH','TR','TW','UA',
+  'US','UY','UZ','VN','ZA'
+];
+
+// Флаг-эмодзи из кода страны (пара региональных индикаторов)
+function countryFlag(code) {
+  return String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+}
+
+// Локализованное название страны на текущем языке интерфейса
+const countryFormatters = new Map();
+function countryName(code) {
+  try {
+    if (!countryFormatters.has(currentLang)) {
+      countryFormatters.set(currentLang, new Intl.DisplayNames([currentLang], { type: 'region' }));
+    }
+    return countryFormatters.get(currentLang).of(code) || code;
+  } catch (e) {
+    return code;
+  }
+}
+
+// Список стран для селекта профиля — отсортирован по локализованному названию
+function countryOptionsHTML(selected) {
+  const items = COUNTRY_CODES
+    .map(code => [code, countryName(code)])
+    .sort((a, b) => a[1].localeCompare(b[1], currentLang === 'ru' ? 'ru' : 'en'));
+  return [`<option value="">${t('country_not_set')}</option>`]
+    .concat(items.map(([code, name]) =>
+      `<option value="${code}" ${code === selected ? 'selected' : ''}>${countryFlag(code)} ${name}</option>`))
+    .join('');
+}
+
 async function setUserCountry(code) {
   const prev = currentUserCountry;
   currentUserCountry = code || null;
@@ -304,23 +376,33 @@ async function refreshSaves() {
 // карточке, посмотреть/убрать список — в профиле). Хранится на сервере по
 // пользователю, как и сохранения отрядов.
 //
-// Ключ модели для сервера: имени недостаточно — 18 моделей в data.js делят
-// имя с другим вариантом (разная фракция/стоимость/арт, например два разных
-// "Batman" или "The Riddler") — сервер видел бы их как одну и ту же запись.
-// Комбинация всех этих полей уникальна для каждой из 673 моделей на момент
-// написания (проверено скриптом по всему data.js); сервер ключ не разбирает,
-// хранит как непрозрачную строку.
 function modelCollectionKey(m) {
-  return [m.name, (m.faction || []).slice().sort().join(','), m.rep, m.funding, m.img].join('::');
+  return 'id:' + m.id;
 }
 
 function isInCollection(m) {
   return myCollection.has(modelCollectionKey(m));
 }
 
+// Помним исходные ключи на случай удаления. Старые записи не мигрируем на сервере.
+let collectionKeys = new Map();
+function loadCollection(keys) {
+  collectionKeys = new Map();
+  for (const raw of keys) {
+    const m = collectionModel(raw);
+    if (!m) continue;
+    const key = modelCollectionKey(m);
+    if (!collectionKeys.has(key)) collectionKeys.set(key, new Set());
+    collectionKeys.get(key).add(raw);
+  }
+  myCollection = new Set(collectionKeys.keys());
+}
+
 async function refreshCollection() {
-  if (!currentUser) { myCollection = new Set(); return; }
-  myCollection = new Set((await api('/api/collection')).modelIds || []);
+  if (!currentUser) return loadCollection([]);
+  const user = currentUser;
+  const result = await api('/api/collection');
+  if (currentUser === user) loadCollection(result.modelIds || []);
 }
 
 // Сетевые вызовы toggleCollection для ОДНОГО И ТОГО ЖЕ ключа — по очереди, не
@@ -353,17 +435,26 @@ async function toggleCollection(m) {
   if (nowIn) myCollection.add(key); else myCollection.delete(key);
   _renderCollectionUI(m.name);
 
+  const stored = collectionKeys;
   const prev = _collectionInFlight.get(key) || Promise.resolve();
   const run = prev.catch(() => {}).then(async () => {
     try {
-      if (nowIn) await api('/api/collection', 'POST', { modelId: key });
-      else await api('/api/collection', 'DELETE', { modelId: key });
+      if (stored !== collectionKeys) return;
+      if (nowIn) {
+        await api('/api/collection', 'POST', { modelId: key });
+        stored.set(key, new Set([key]));
+      } else {
+        for (const modelId of stored.get(key) || []) {
+          await api('/api/collection', 'DELETE', { modelId });
+          stored.get(key).delete(modelId);
+        }
+      }
     } catch (e) {
       // Откатываем, только если это состояние ещё актуально — пока мы ждали
       // своей очереди, могли прийти более поздние клики по той же модели,
       // откат чужого (уже неактуального) шага задвоил бы рассинхронизацию,
       // а не исправил её
-      if (myCollection.has(key) === nowIn) {
+      if (stored === collectionKeys && myCollection.has(key) === nowIn) {
         if (nowIn) myCollection.delete(key); else myCollection.add(key);
         _renderCollectionUI(m.name);
       }
@@ -372,6 +463,7 @@ async function toggleCollection(m) {
   });
   _collectionInFlight.set(key, run);
   await run;
+  if (_collectionInFlight.get(key) === run) _collectionInFlight.delete(key);
 }
 
 function openCollectionModal() {
@@ -390,8 +482,7 @@ function closeCollectionModal() {
 // молча пропускаем — это не ошибка, просто устаревшая запись.
 function collectionModels() {
   if (typeof models === 'undefined') return [];
-  const byKey = new Map(models.map(m => [modelCollectionKey(m), m]));
-  return Array.from(myCollection).map(k => byKey.get(k)).filter(Boolean)
+  return Array.from(myCollection, collectionModel).filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -422,57 +513,6 @@ function crewRepTotal(s) {
   return rosterTotals(s).rep;
 }
 
-// ======================== РАЗБОР СОХРАНЁННОГО РОСТЕРА ========================
-// Единая точка для всех, кто читает компактный ростер (профиль, ИГРА, турниры,
-// колода целей). Раньше каждый раздел делал это по-своему: часть искала модель
-// только по имени (18 имён в data.js встречаются у разных вариантов — например
-// «The Riddler» Suicide Squad 60R показывался как 80R-лидер), часть не понимала
-// снаряжение в формате [имя, $, rep] и считала его бесплатным.
-
-// Модель записи [имя, кодРанга, [снаряжение]?, _id?]: сначала по _id (если
-// имя совпадает — база могла сдвинуться), иначе по имени с учётом переименований
-function resolveSavedEntry(entry) {
-  if (!entry || typeof models === 'undefined') return null;
-  const byId = (typeof entry[3] === 'number' && models[entry[3]] && models[entry[3]].name === entry[0])
-    ? models[entry[3]] : null;
-  return byId || (typeof findModelByStoredName === 'function' ? findModelByStoredName(entry[0]) : null);
-}
-
-// Снаряжение записи: { name, funding, rep }. Массив — уплаченная цена
-// (со скидками), строка — старый формат, цена из каталога фракции
-function savedEquipment(entry, faction) {
-  const pool = typeof equipmentPoolFor === 'function' ? equipmentPoolFor(faction) : [];
-  return (entry[2] || []).map(en => {
-    // weapon/effects — из каталога: оружие апгрейда показывается на карточке в ИГРЕ
-    if (Array.isArray(en)) {
-      const eq = pool.find(e => e.name === en[0]);
-      return { name: String(en[0] || ''), funding: en[1] || 0, rep: en[2] || 0, weapon: eq && eq.weapon, effects: eq && eq.effects };
-    }
-    const eq = pool.find(e => e.name === en);
-    return { name: String(en), funding: eq ? eq.fundingCost || 0 : 0, rep: eq ? eq.repCost || 0 : 0, weapon: eq && eq.weapon, effects: eq && eq.effects };
-  });
-}
-
-// Итоги ростера: Rep и Funding (с Lieutenant и снаряжением) и размер колоды целей
-function rosterTotals(s) {
-  const entries = (s && s.m) || [];
-  const resolved = entries.map(entry => ({ entry, model: resolveSavedEntry(entry) }));
-  let rep = 0, funding = 0;
-  resolved.forEach(({ entry, model }, i) => {
-    if (model) {
-      rep += model.rep || 0;
-      // Lieutenant (X): модель бесплатна, если в отряде есть X
-      const lt = (model.traits || []).find(tr => /^Lieutenant \(.+\)$/.test(tr));
-      const freeByLieutenant = lt && typeof modelMatchesCharacter === 'function'
-        && resolved.some((o, j) => j !== i && o.model && modelMatchesCharacter(o.model, lt.slice(12, -1)));
-      if (!freeByLieutenant) funding += model.funding || 0;
-    }
-    savedEquipment(entry, s.f).forEach(eq => { rep += eq.rep; funding += eq.funding; });
-  });
-  const cards = (s && Array.isArray(s.o) ? s.o : []).reduce((a, pair) => a + ((pair && pair[1]) || 0), 0);
-  return { rep, funding, cards };
-}
-
 // ======================== СОХРАНЕНИЯ ========================
 // Компактная сериализация текущего отряда билдера
 // (o — колода карт целей: [[id, копий], ...], поле есть только если колода не пуста)
@@ -483,18 +523,14 @@ function serializeCrew(name) {
     r: BMG_REP_LIMIT,
     d: Math.floor(Date.now() / 86400000),
     b: crew.indexOf(BMG_BOSS),
-    // [имя, кодРанга, [снаряжение]?, _id?]
-    // _id — индекс модели в data.js: шесть имён там дублируются с разной
-    // стоимостью, и восстановление по одному имени подменяло модель. Поле
-    // необязательное — старые сохранения без него читаются по-прежнему.
+    // [имя, код ранга, снаряжение, постоянный id]
     m: crew.map(m => {
       const entry = [m.name, RANK_TO_CODE[m.rankUsed] || m.rankUsed];
       // цену снаряжения храним уплаченную: скидки (Smuggler, Alexandra Kosov)
       // не воспроизводятся из каталога и терялись при загрузке
       const eq = (m.equipment || []).map(e =>
         (e.fundingCost != null || e.repCost) ? [e.name, e.fundingCost || 0, e.repCost || 0] : e.name);
-      if (eq.length) entry.push(eq); else if (m._id !== undefined) entry.push([]);
-      if (m._id !== undefined) entry.push(m._id);
+      entry.push(eq, m.id);
       return entry;
     })
   };
@@ -587,27 +623,9 @@ function restoreCrewFromSave(s) {
   BMG_AFFILIATIONS = null;
 
   let skipped = 0;
-  const eqPool = equipmentPoolFor(s.f);
-  s.m.forEach((entry, i) => {
-    // по _id, а для старых сохранений — по имени с учётом переименований
-    const base = resolveSavedEntry(entry);
-    if (!base) { skipped++; return; } // модель могла исчезнуть из базы
-    const cloned = {
-      ...base,
-      rankUsed: CODE_TO_RANK[entry[1]] || entry[1],
-      uniqueId: Date.now() + Math.random(),
-      equipment: (entry[2] || [])
-        .map(en => {
-          // строка — старый формат (цена из каталога); массив — с уплаченной ценой
-          const name = Array.isArray(en) ? en[0] : en;
-          const eq = eqPool.find(e => e.name === name);
-          if (!eq) return null;
-          return Array.isArray(en)
-            ? { ...eq, fundingCost: en[1] || 0, repCost: en[2] || 0 }
-            : { ...eq };
-        })
-        .filter(Boolean)
-    };
+  rosterRows(s).forEach(({ model, rank, equipment }, i) => {
+    if (!model) { skipped++; return; }
+    const cloned = { ...model, rankUsed: rank, uniqueId: Date.now() + Math.random(), equipment };
     crew.push(cloned);
     if (i === s.b) BMG_BOSS = cloned;
   });
@@ -637,13 +655,7 @@ function restoreCrewFromSave(s) {
 
   // Колода карт целей (карты, исчезнувшие из каталога, тихо пропускаются)
   if (typeof crewCards !== 'undefined') {
-    crewCards = {};
-    (s.o || []).forEach(([id, count]) => {
-      const card = objCardById(id);
-      // тот же потолок копий, что применяет игровой режим (game-cards.js):
-      // иначе одно сохранение давало в билдере одну колоду, а в игре другую
-      if (card) crewCards[id] = Math.min(parseInt(count, 10) || 0, card.max || 1);
-    });
+    crewCards = savedDeck(s);
     updateDeckBadge();
   }
 
@@ -660,6 +672,10 @@ async function loadSavedCrew(index) {
   if (!s) return;
   // Загрузка заменяет набранный отряд — раньше он пропадал без вопроса
   if (typeof confirmDiscardCrew === 'function' && !(await confirmDiscardCrew())) return;
+  const user = currentUser;
+  try { await bmgLoad('catalog'); }
+  catch { showErrorToast(t('section_load_failed')); return; }
+  if (user !== currentUser || !document.getElementById('authModal').classList.contains('active')) return;
   closeAuthModal();
   restoreCrewFromSave(s);
 }

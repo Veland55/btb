@@ -5,45 +5,10 @@
 // общие счётчики (игроки / ростеры / игры).
 // ==================================================================
 
-// Страны профиля: ISO 3166-1 alpha-2. Названия локализуются браузером
-// (Intl.DisplayNames) — отдельные переводы списку не нужны.
-const COUNTRY_CODES = [
-  'AR','AM','AU','AT','AZ','BY','BE','BG','BR','CA','CH','CL','CN','CO','CZ',
-  'DE','DK','EE','EG','ES','FI','FR','GB','GE','GR','HR','HU','ID','IE','IL',
-  'IN','IS','IT','JP','KR','KZ','LT','LU','LV','MD','MX','MY','NL','NO','NZ',
-  'PE','PH','PL','PT','RO','RS','RU','SE','SG','SI','SK','TH','TR','TW','UA',
-  'US','UY','UZ','VN','ZA'
-];
-
 // Экранирование: в панели-рейтинги попадают строки, введённые пользователями
 // (адрес турнира, название фракции и модели из сохранённых ростеров). Без этого
 // любой посетитель раздела «Статистика» выполнил бы чужой скрипт в нашем origin.
 const sEsc = escHtml;
-
-// Флаг-эмодзи из кода страны (пара региональных индикаторов)
-function countryFlag(code) {
-  return String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
-}
-
-// Локализованное название страны на текущем языке интерфейса
-function countryName(code) {
-  try {
-    return new Intl.DisplayNames([currentLang === 'ru' ? 'ru' : 'en'], { type: 'region' }).of(code) || code;
-  } catch (e) {
-    return code;
-  }
-}
-
-// Список стран для селекта профиля — отсортирован по локализованному названию
-function countryOptionsHTML(selected) {
-  const items = COUNTRY_CODES
-    .map(code => [code, countryName(code)])
-    .sort((a, b) => a[1].localeCompare(b[1], currentLang === 'ru' ? 'ru' : 'en'));
-  return [`<option value="">${t('country_not_set')}</option>`]
-    .concat(items.map(([code, name]) =>
-      `<option value="${code}" ${code === selected ? 'selected' : ''}>${countryFlag(code)} ${name}</option>`))
-    .join('');
-}
 
 // ======================== НАВИГАЦИЯ ========================
 function showStats() {

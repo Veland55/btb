@@ -100,7 +100,11 @@ btb-main/
 │                       #   Server: static files + API (Node.js, zero-dependency)
 ├── index.html          # Приложение: все разделы / App: all sections
 ├── style.css           # Стили и адаптивный дизайн / Styles and responsive design
-├── script.js           # Логика приложения и переводы / App logic and translations
+├── script.js           # Интерфейс конструктора / Builder UI
+├── translations.js     # Переводы / Translations
+├── crew-rules.js       # Проверка состава / Crew rules
+├── equipment.js        # Снаряжение / Equipment
+├── roster.js           # Чтение сохранений и расчёт стоимости / Roster decoding and totals
 ├── auth.js             # Профили, сохранения, страна (клиент API) / Profiles, saves, country
 ├── game.js             # Раздел ИГРА: ростеры по коду, счёт и результат партии
 │                       #   GAME section: roster sharing, score & game result
@@ -132,6 +136,27 @@ btb-main/
   и вынесены в константу `STAT_ICONS` в `script.js` отдельно от иконок-токенов (`img/ico/`).
 
 ---
+
+### Совместимость сохранений / Save compatibility
+
+Для новой модели в `data.js` назначьте уникальный числовой `id` больше всех ранее
+выданных. Сохраняйте его при сортировке и переименовании. Не используйте старые
+номера повторно. Поле `_id` служит только для интерфейса. Оставляйте
+`legacyIndices` без изменений и добавляйте прежние имена в `MODEL_RENAMES`.
+Обновляйте версию изменённых скриптов в `index.html`.
+
+Команда `npm test` проверяет клиент и API. Тест API запускает локальный сервер
+на свободном порту 127.0.0.1 и использует отдельную временную базу SQLite.
+При обновлении клиента и сервера сначала обновляйте сервер. Прежние клиенты
+по-прежнему могут получать полные данные игр и списки турниров. Новый клиент
+использует `/api/tournaments/feed` и запросы с параметром `since` для партий.
+
+Run `npm test` locally. Keep each model’s permanent `id` and historical
+`legacyIndices` unchanged. Never reuse an ID. Record aliases in `MODEL_RENAMES`.
+
+Для дополнительной проверки запустите `node tests/compat.cjs /путь/к/snapshot.json`.
+Файл содержит массив обезличенных отрядов `data` и массив ключей коллекции
+`collection`. Храните его вне каталога сайта. Тест читает файл без записи и сетевых запросов.
 
 ## 🛠 Технологии / Technologies
 

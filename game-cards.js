@@ -91,12 +91,9 @@ function gcDeckFromRoster(roster) {
   if (typeof objCardById !== 'function') return null; // не загрузился cards.js
   if (!roster || !Array.isArray(roster.o) || !roster.o.length) return null;
   const ids = [];
-  roster.o.forEach(([id, count]) => {
-    const card = objCardById(id);
-    if (!card) return; // карта из более новой версии каталога
-    const copies = Math.max(0, Math.min(parseInt(count, 10) || 0, card.max || 1));
-    for (let i = 0; i < copies; i++) ids.push(id);
-  });
+  for (const [id, count] of Object.entries(savedDeck(roster))) {
+    for (let i = 0; i < count; i++) ids.push(id);
+  }
   return ids.length ? ids : null;
 }
 
@@ -338,7 +335,7 @@ function gcRosterTraits(roster) {
   if (typeof models === 'undefined' || typeof getTraitDescription !== 'function') return [];
   const found = new Map();
   (roster.m || []).forEach(entry => {
-    const model = resolveSavedEntry(entry); // по _id — имена моделей в базе дублируются
+    const model = resolveSavedEntry(entry, roster.f);
     if (!model) return;
     (model.traits || []).forEach(tr => {
       const desc = getTraitDescription(tr);
