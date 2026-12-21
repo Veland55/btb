@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/check.cjs && node tests/api.cjs"
+    "test": "node tests/check.cjs && node tests/rules.cjs && node tests/api.cjs"
   },
   "engines": {
     "node": ">=22.5.0"

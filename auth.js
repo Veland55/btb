@@ -640,18 +640,8 @@ function restoreCrewFromSave(s) {
   if (!BMG_BOSS) {
     BMG_BOSS = crew.find(m => m.rankUsed === 'Leader' || m.rankUsed === 'Sidekick') || null;
   }
-  if (BMG_BOSS) {
-    // Та же логика, что при найме (Contractor меняет аффилиацию на Bane)
-    BMG_AFFILIATIONS = (BMG_BOSS.rankUsed === 'Leader' && BMG_BOSS.traits.includes('Contractor'))
-      ? ['Bane']
-      : getFactions(BMG_BOSS);
-  }
-
-  // Метки найма по Corrupt/Possessed/Criminal Bonds и т.п. в сохранении не
-  // хранятся — без пересчёта счётчики "до 3" после загрузки обнулялись.
-  // Заодно отсеиваются модели, чьё основание для найма уже не выполняется.
-  if (typeof revalidateCrew === 'function') notifyCrewRevalidation(revalidateCrew());
-  if (typeof revalidateCrewEquipment === 'function') revalidateCrewEquipment();
+  BMG_AFFILIATIONS = BMG_BOSS ? effectiveFactions(BMG_BOSS) : null;
+  refreshHireExceptions();
 
   // Колода карт целей (карты, исчезнувшие из каталога, тихо пропускаются)
   if (typeof crewCards !== 'undefined') {

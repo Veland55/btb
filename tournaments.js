@@ -301,7 +301,8 @@ async function showTournamentPlayerRosters(tnId, playerName) {
     if (!s) return `<p>${t('tn_list')} ${num}: ${t('tn_rosters_missing')}</p>`;
     const st = tournamentRosterStats(s);
     const rows = s.m.map(e => `• ${tnEsc(e[0])} (${tnEsc(e[1])})${e[2] && e[2].length ? ' — ' + tnEsc(savedEquipment(e, equipmentPoolFor(s.f)).map(x => x.name).join(', ')) : ''}`).join('<br>');
-    return `<p><b>${t('tn_list')} ${num}: ${tnEsc(s.n)}</b><br>
+    const warnings = st.issues.map(msg => '<div class="tn-check is-bad">' + tnEsc(msg) + '</div>').join('');
+    return warnings + `<p><b>${t('tn_list')} ${num}: ${tnEsc(s.n)}</b><br>
       ${tnEsc(s.f)} • ${st.rep} Rep • $${st.funding} • ${st.cards} ${t('tn_cards_word')}<br>${rows}</p>`;
   };
   showTraitPopup(`👤 ${tnEsc(pl.name)}`,
@@ -640,10 +641,15 @@ async function toggleTnRosters(id) {
 
 // ======================== ПОДАЧА ТУРНИРНЫХ РОСТЕРОВ ========================
 function tournamentRosterStats(save) {
-  const st = rosterTotals(save);
+  const rows = rosterRows(save);
+  const st = rosterTotals(save, rows);
   const rules = TOURNAMENT_RULES;
+  const list = rows.map(r => r.model && { ...r.model, rankUsed: r.rank });
+  const boss = list[save.b] || list.find(m => m && ['Leader', 'Sidekick'].includes(m.rankUsed));
+  const issues = crewRuleIssues(list.filter(Boolean), boss, save.f, rules.repLimit);
+  if (list.includes(null)) issues.push(t('models_skipped'));
   const fundingLimit = rules.fundingLimit + st.extraFunding;
-  return { ...st, fundingLimit, repOK: st.rep <= rules.repLimit,
+  return { ...st, issues, fundingLimit, repOK: st.rep <= rules.repLimit,
     fundingOK: st.funding <= fundingLimit, cardsOK: st.cards === rules.objectiveCards };
 }
 
@@ -656,6 +662,7 @@ function tnChecklistHTML(s1, s2) {
   [[s1, 1], [s2, 2]].forEach(([s, num]) => {
     if (!s) return;
     const st = tournamentRosterStats(s);
+    for (const issue of st.issues) checks.push({ ok: false, label: tnEsc(t('tn_list') + ' ' + num + ' — ' + issue) });
     checks.push({ ok: st.repOK, label: `${t('tn_list')} ${num}: ${st.rep} / ${R.repLimit} Rep` });
     checks.push({ ok: st.fundingOK, label: `${t('tn_list')} ${num}: $${st.funding} / $${st.fundingLimit}` });
     checks.push({ ok: st.cardsOK, label: `${t('tn_list')} ${num}: ${st.cards} / ${R.objectiveCards} ${t('tn_cards_word')}` });
@@ -720,7 +727,7 @@ async function submitTournamentRosters(id) {
   // Мягкая проверка остальных правил: недоборы (например, неполная колода)
   // можно описать в заметках — организатор увидит их и чек-лист
   const stats = [tournamentRosterStats(s1), tournamentRosterStats(s2)];
-  const legal = stats.every(st => st.repOK && st.fundingOK && st.cardsOK);
+  const legal = stats.every(st => st.repOK && st.fundingOK && st.cardsOK && !st.issues.length);
   if (!legal && !(await appConfirm(t('tn_confirm_illegal')))) return;
 
   const notes = ($(`tnNotes-${id}`).value || '').trim() || null;

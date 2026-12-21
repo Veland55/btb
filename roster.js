@@ -77,8 +77,7 @@ function rosterRows(s) {
   });
 }
 
-function rosterTotals(s) {
-  const rows = rosterRows(s);
+function rosterTotals(s, rows = rosterRows(s)) {
   const list = rows.map(r => r.model).filter(Boolean);
   const boss = rows[s.b]?.model || rows.find(r => ['Leader', 'Sidekick'].includes(r.rank))?.model;
   let rep = 0, funding = 0;

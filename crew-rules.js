@@ -15,7 +15,7 @@ function getRanks(model) {
 // Не используется для отображения официального ранга на карточке.
 function getHireableRanks(model) {
   let ranks = getRanks(model);
-  if (model.traits && model.traits.includes("Contractor") && !ranks.includes("Leader")) {
+  if (model.traits && model.traits.includes("Contractor") && !ranks.includes("Leader") && currentFaction === "Bane") {
     ranks = [...ranks, "Leader"];
   }
   // Affinity (X): "This model may treat its rank as Free Agent for the purposes
@@ -31,12 +31,17 @@ function getHireableRanks(model) {
 // Есть ли в отряде (кроме самой модели) цель одного из её Affinity (X).
 // "Recruiting this model does not allow a further use of the trait" — модель,
 // сама нанятая через Affinity, не открывает Affinity дальше по цепочке.
+function usesAffinity(m) {
+  return m.hireException === 'Affinity' ||
+    (m.rankUsed === 'Free Agent' && !getRanks(m).includes('Free Agent'));
+}
+
 function affinityTargetInCrew(model) {
   if (typeof crew === "undefined") return false;
   return (model.traits || []).some(tr => {
     const m = tr.match(/^Affinity \((.+)\)$/);
     return m && crew.some(cm => cm !== model && !sameModel(cm, model) &&
-      cm.hireException !== "Affinity" && modelMatchesCharacter(cm, m[1].trim()));
+      !usesAffinity(cm) && modelMatchesCharacter(cm, m[1].trim()));
   });
 }
 
@@ -98,70 +103,74 @@ function canHireInFaction(model, faction) {
 // Aversion(X) модели m — и текстом трейта ("Aversion (X)" в traits), и
 // таблицей modelAversionRules (заведена отдельно для моделей, где имя X в
 // тексте расходится с полем name/realname в data.js).
+const aversionCache = new WeakMap();
 function aversionTargetsOf(m) {
+  if (aversionCache.has(m)) return aversionCache.get(m);
   const fromText = (m.traits || [])
     .map(tr => tr.match(/^Aversion \((.+)\)$/))
     .filter(Boolean)
-    .map(mm => mm[1]);
+    .flatMap(mm => mm[1].split(/,\s*/));
   const fromTable = window.modelAversionRules?.[m.name] || [];
-  return [...fromText, ...fromTable];
+  const targets = [...fromText, ...fromTable];
+  aversionCache.set(m, targets);
+  return targets;
 }
 
-// Есть ли конфликт Aversion между кандидатом на найм `model` и уже нанятыми
-// — в обе стороны: либо сам `model` несёт Aversion(X) и X уже в отряде,
-// либо какая-то модель в отряде несёт Aversion(model). Возвращает имя
-// конфликтующей модели отряда или null.
-//
-// Раньше обратное направление (носитель Aversion уже в отряде, цель
-// нанимается следом) проверялось ТОЛЬКО по таблице modelAversionRules
-// (8 моделей) — для моделей, у которых Aversion(X) записан только в тексте
-// трейта (например, второй персонаж несёт Aversion(X) как часть описания,
-// а не отдельной записью в таблице), этот порядок найма не проверялся
-// вообще: можно было собрать отряд с двумя по правилам несовместимыми
-// персонажами, просто наняв их в другом порядке.
-function findAversionConflict(model) {
-  for (const target of aversionTargetsOf(model)) {
-    const hit = crew.find(m => modelMatchesCharacter(m, target) || getFactions(m).includes(target));
-    if (hit) return hit.name;
-  }
-  for (const crewModel of crew) {
-    for (const target of aversionTargetsOf(crewModel)) {
-      if (modelMatchesCharacter(model, target) || getFactions(model).includes(target)) {
-        return crewModel.name;
-      }
-    }
-  }
+// Rivals и Aversion действуют в обе стороны, включая все значки аффилиации.
+function effectiveFactions(m) {
+  return m.rankUsed === 'Leader' && m.traits.includes('Contractor') ? ['Bane'] : getFactions(m);
+}
+
+function pairIssue(a, b) {
+  const rival = getRivals(a).find(f => effectiveFactions(b).includes(f))
+    || getRivals(b).find(f => effectiveFactions(a).includes(f));
+  const names = () => [a.name, b.name].sort().join(' / ');
+  if (rival) return t('crew_rivals', { names: names(), faction: rival });
+  const avoids = (x, y) => aversionTargetsOf(x).some(target =>
+    modelMatchesCharacter(y, target) || effectiveFactions(y).includes(target));
+  if (avoids(a, b) || avoids(b, a)) return t('crew_aversion', { names: names() });
+  return null;
+}
+
+function personalIssue(m, boss, faction) {
+  if (m.rankUsed === 'Leader' && m.traits.includes('Contractor') && faction !== 'Bane')
+    return t('crew_contractor');
+  if (boss && m !== boss && m.traits.includes('Incorruptible') &&
+      !effectiveFactions(m).some(f => effectiveFactions(boss).includes(f)))
+    return t('crew_incorruptible', { name: m.name });
   return null;
 }
 
 // Один и тот же результат нужен при показе кандидатов, найме и удалении.
-function dependencyError(model) {
+function dependencyError(model, list = crew, faction = currentFaction, boss = BMG_BOSS) {
+  if (model.traits.includes('Kobra Swarm') && !list.some(m => m.traits.includes('Void Priest')))
+    return ['model_requires_other', { model: model.name, required: 'Void Priest' }];
   const dep = modelDependencyRules[model.name];
   const required = dep?.requiredModels || (dep?.requiredModel ? [dep.requiredModel] : null);
-  if (required && !crew.some(m => required.includes(m.name))) {
+  if (required && !list.some(m => required.includes(m.name))) {
     return ['model_requires_other', { model: model.name, required: required.join(' / ') }];
   }
   for (const tr of model.traits) {
-    if (tr === 'Mercenary' && currentFaction === 'League of Shadows' && !crewHasCharacter('Bane'))
+    if (tr === 'Mercenary' && faction === 'League of Shadows' && !crewHasCharacter('Bane', list))
       return ['mercenary_requires_bane'];
-    if ((tr === 'Freed' || tr === 'He Freed Me') && !crew.some(m => m.name === 'The Batman Who Laughs'))
+    if ((tr === 'Freed' || tr === 'He Freed Me') && !list.some(m => m.name === 'The Batman Who Laughs'))
       return ['requires_batman_who_laughs'];
-    if (tr === 'My Idol!' && !crew.some(m => m.name.includes('Zur-En-Arrh') || m.realname?.includes('Zur-En-Arrh')))
+    if (tr === 'My Idol!' && !list.some(m => m.name.includes('Zur-En-Arrh') || m.realname?.includes('Zur-En-Arrh')))
       return ['requires_idol'];
     if (tr === 'Meet Goliath!') {
-      if (currentFaction === 'Court of Owls') return ['requires_goliath_not_owls'];
-      if (!crewHasCharacter('Damian Wayne')) return ['requires_goliath'];
+      if (faction === 'Court of Owls') return ['requires_goliath_not_owls'];
+      if (!crewHasCharacter('Damian Wayne', list)) return ['requires_goliath'];
     }
-    if (tr === 'The Sidekick' && !(BMG_BOSS?.rankUsed === 'Leader' && BMG_BOSS.name === 'Batman (Modern Age)'))
+    if (tr === 'The Sidekick' && !(boss?.rankUsed === 'Leader' && boss.name === 'Batman (Modern Age)'))
       return ['leader_required_for_sidekick'];
     if (tr.startsWith('Expendable Penguin') &&
-        !crew.some(m => m.traits.includes('Penguin Caller') || m.traits.includes('Hidden Penguins')))
+        !list.some(m => m.traits.includes('Penguin Caller') || m.traits.includes('Hidden Penguins')))
       return ['expendable_penguin_requires_trait', { model: model.name }];
     // Для старых карт без явной связи в modelDependencyRules.
     if (!required && tr.startsWith('Required (')) {
       const text = tr.slice(10, -1);
       const norm = x => (x || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (!text.split(/\s+or\s+/).some(n => crew.some(m => m.name.includes(n) ||
+      if (!text.split(/\s+or\s+/).some(n => list.some(m => m.name.includes(n) ||
           getFactions(m).includes(n) || norm(m.name) === norm(n) || norm(m.realname) === norm(n))))
         return ['required_cannot_add', { required: text }];
     }
@@ -170,7 +179,7 @@ function dependencyError(model) {
 }
 
 function checkModelDependency(model) {
-  return !dependencyError(model) && !findAversionConflict(model);
+  return !dependencyError(model) && !personalIssue(model, BMG_BOSS, currentFaction) && !crew.some(other => pairIssue(model, other));
 }
 
 // Трейты, помечающие модель как недоступную для прямого найма (только служебное появление
@@ -220,11 +229,6 @@ function factionError(model, faction) {
       : boss.name === 'Kobra' ? 'Kobra Cultist' : null;
     if (trait && !model.traits.includes(trait)) return ['leader_trait_required', { leader: boss.name, trait }];
   }
-  const rival = factionCrewRules[faction]?.rivalsExclusion;
-  if (rival && ((getRivals(model).includes(rival) && crew.some(m => getFactions(m).includes(rival))) ||
-      (getFactions(model).includes(rival) && crew.some(m => getRivals(m).includes(rival))))) {
-    return ['rivals_exclusion_cannot_add', { faction: rival }];
-  }
   return null;
 }
 
@@ -241,40 +245,103 @@ function bmgFundingLimit() {
   return Math.ceil(BMG_REP_LIMIT / 150) * 500 + (modifiers.extraFunding || 0);
 }
 
-function bmgExtraSlots() {
-  return BMG_REP_LIMIT <= 350 ? 0 : Math.ceil((BMG_REP_LIMIT - 350) / 150);
+function bmgRankCount(rank, list = crew) {
+  return list.filter(m => m.rankUsed === rank).length;
 }
 
-function bmgRankCount(rank) {
-  return crew.filter(m => m.rankUsed === rank).length;
-}
-
-// Есть ли у модели хоть один свободный слот ранга — иначе она скрывается из
-// списка найма. Лимиты те же, что при найме (см. bmgCanAddModel):
-//   Leader — 1; Sidekick — 1 при живом Leader, иначе 2;
-//   Free Agent / Vehicle — 1 + слоты за Rep-лимит + модификаторы.
-// Henchman не ограничен общим слотом (его лимиты — по именам), поэтому модель
-// с рангом Henchman видна всегда. Фракции с ignoreStandardRankRequirements
-// (Batman Who Laughs) лимитов рангов не имеют — там всё видно.
-// Свободен ли ещё слот ранга в отряде (стандартные лимиты рангов)
-function rankLimit(rank) {
-  if (factionCrewRules[currentFaction]?.ignoreStandardRankRequirements) return Infinity;
+function rankLimit(rank, list = crew, faction = currentFaction, rep = BMG_REP_LIMIT) {
+  if (factionCrewRules[faction]?.ignoreStandardRankRequirements) return Infinity;
+  const extra = Math.max(0, Math.ceil((rep - 350) / 150));
   switch (rank) {
     case 'Leader': return 1;
-    case 'Sidekick': return bmgRankCount('Leader') ? 1 : 2;
-    case 'Free Agent': return 1 + bmgExtraSlots() + modifiers.extraFreeAgents;
-    case 'Vehicle': return 1 + bmgExtraSlots() + modifiers.extraVehicles;
+    case 'Sidekick': return bmgRankCount('Leader', list) ? 1 : 2;
+    case 'Free Agent': return 1 + extra + list.filter(m => m.traits.includes('Charismatic')).length;
+    case 'Vehicle': return 1 + extra;
     default: return Infinity;
   }
 }
 
-function rankHasFreeSlot(rank) {
-  const limit = rankLimit(rank);
-  return limit === Infinity || bmgRankCount(rank) < limit;
+function rankHasFreeSlot(rank, model) {
+  const list = [...crew, model];
+  if (bmgRankCount(rank) >= rankLimit(rank, list)) return false;
+  return !cobbConflict(list, model, rank) || cobbConflict(crew);
 }
 
 function hasFreeRankSlot(model) {
-  return availableRanksFor(model).some(rankHasFreeSlot);
+  return availableRanksFor(model).some(rank => rankHasFreeSlot(rank, model));
+}
+
+function cobbConflict(list, candidate, rank) {
+  return list.some(m => m.traits.includes('Batman Lives')) &&
+    list.some(m => modelMatchesCharacter(m, 'William Cobb')) &&
+    list.some(m => (m === candidate ? rank : m.rankUsed) === 'Free Agent' && !getFactions(m).includes('Bane'));
+}
+
+function quotaIssues(list, faction, rep) {
+  const issues = [];
+  for (const [rank, key] of [['Free Agent', 'fa_limit_exceeded'], ['Vehicle', 'vehicle_limit_exceeded']]) {
+    const max = rankLimit(rank, list, faction, rep);
+    const excess = bmgRankCount(rank, list) - max;
+    if (excess > 0) issues.push({ key, excess, message: t(key) + ' (' + max + ')',
+      models: list.filter(m => m.rankUsed === rank) });
+  }
+  const counts = new Map();
+  const bosses = new Set();
+  for (const m of list) {
+    for (const tr of m.traits) {
+      const elite = tr.match(/^Elite( Boss)? \((.+)\)$/);
+      if (!elite) continue;
+      if (elite[1]) bosses.add(elite[2]);
+      else counts.set(elite[2], (counts.get(elite[2]) || 0) + 1);
+    }
+  }
+  for (const [type, count] of counts) {
+    if (count > 1 && !bosses.has(type)) issues.push({
+      key: 'Elite:' + type, excess: count - 1, message: t('elite_limit_exceeded', { type }),
+      models: list.filter(m => m.traits.includes('Elite (' + type + ')'))
+    });
+  }
+  return issues;
+}
+
+// В старом составе может уже быть превышение. Разрешаем исправлять его по частям.
+function worsenedQuota(proposed) {
+  const after = quotaIssues(proposed, currentFaction, BMG_REP_LIMIT);
+  if (!after.length) return;
+  const before = quotaIssues(crew, currentFaction, BMG_REP_LIMIT);
+  return after.find(a => !before.some(b => b.key === a.key && b.excess >= a.excess));
+}
+
+const dollotronNames = ['Dollotron 1', 'Dollotron 2', 'Dollotron 3'];
+
+function mandatorySource(model, list) {
+  if (list.some(m => m !== model && m.name === model.name)) return;
+  if (model.traits.includes('Kobra Swarm')) return list.find(m => m.traits.includes('Void Priest'));
+  if (dollotronNames.includes(model.name)) return list.find(m => m.traits.includes('Dollotrons'));
+}
+
+// Чистая проверка собранного состава. Турнирные листы могут иметь другой лимит Rep.
+function crewRuleIssues(list, boss, faction, rep) {
+  const issues = quotaIssues(list, faction, rep).map(issue => issue.message);
+  if (cobbConflict(list)) issues.push(t('william_cobb_restrict_free_agents'));
+  if (list.some(m => m.traits.includes('Void Priest')) && !list.some(m => m.traits.includes('Kobra Swarm')))
+    issues.push(t('crew_required', { name: 'Cobra Swarm', source: 'Void Priest' }));
+  if (list.some(m => m.traits.includes('Dollotrons'))) {
+    for (const name of dollotronNames) {
+      if (!list.some(m => m.name === name)) issues.push(t('crew_required', { name, source: 'Professor Pyg' }));
+    }
+  }
+  for (let i = 0; i < list.length; i++) {
+    const dep = dependencyError(list[i], list, faction, boss);
+    if (dep) issues.push(t(...dep));
+    const issue = personalIssue(list[i], boss, faction);
+    if (issue) issues.push(issue);
+    for (let j = 0; j < i; j++) {
+      const pair = pairIssue(list[i], list[j]);
+      if (pair) issues.push(pair);
+    }
+  }
+  return issues;
 }
 
 // Особые трейты, разрешающие найм модели вне обычной аффилиации Босса —
@@ -363,11 +430,6 @@ function bmgAffiliationFailKey(model) {
     failMessageKey = "model_not_match";
   }
 
-  // Incorruptible: "This model can only be included into a Crew with a Boss that have its
-  // same affiliation" — для этой модели поблажка через Unknown-аффилиацию не действует
-  if (passesAffiliation && !hasRealAffiliationMatch && model.traits.includes("Incorruptible")) {
-    passesAffiliation = false;
-  }
   return passesAffiliation ? null : failMessageKey;
 }
 
@@ -401,10 +463,6 @@ function excludedByEquipment(model) {
 }
 
 function bmgCanAddModel(model) {
-  // Рассчитываем общую Rep и Funding с учетом оборудования
-  let totalRep = getCrewTotalRep() + (model.rep || 0);
-  let usedFunding = getCrewUsedFunding() + getEffectiveModelFunding(model);
-
   const rank = model.rankUsed;
   if (!rank) {
     showErrorToast(t("rank_not_selected"));
@@ -434,15 +492,13 @@ function bmgCanAddModel(model) {
 
   const factionRules = factionCrewRules[currentFaction] || {}; // Правила текущей фракции
 
-  // Проверка лимитов Rep и Funding
-  if (totalRep > BMG_REP_LIMIT) {
-    showErrorToast(t("rep_exceeded"));
-    return false;
-  }
-  if (usedFunding > bmgFundingLimit()) {
-    showErrorToast(t("funding_insufficient"));
-    return false;
-  }
+  const budget = hireBudgetError(model);
+  if (budget) { showErrorToast(t(budget)); return false; }
+  const proposed = [...crew, model];
+  const conflict = personalIssue(model, BMG_BOSS, currentFaction)
+    || crew.map(other => pairIssue(model, other)).find(Boolean)
+    || (cobbConflict(proposed) && !cobbConflict(crew) && t('william_cobb_restrict_free_agents'));
+  if (conflict) { showErrorToast(conflict); return false; }
 
   // Проверка первого Босса
   if (!BMG_BOSS) {
@@ -491,7 +547,7 @@ function bmgCanAddModel(model) {
 
   // Проверка лимитов рангов
   if (!factionRules.ignoreStandardRankRequirements) {
-    if (!rankHasFreeSlot(rank)) {
+    if (!rankHasFreeSlot(rank, model)) {
       const reason = {
         Leader: 'only_one_leader',
         Sidekick: bmgRankCount('Leader') ? 'max_1_sidekick_with_leader' : 'max_2_sidekick',
@@ -563,69 +619,15 @@ function bmgCanAddModel(model) {
     }
   }
 
-  // НОВЫЕ ПРОВЕРКИ НА ТРЕЙТЫ
-  // ВАЖНО: параметр цикла не должен называться "t" — эта буква совпадает с именем
-  // глобальной функции перевода t(), и раньше это её затеняло, из-за чего каждый
-  // alert(t("...")) внутри цикла падал с TypeError ("t is not a function")
-  let exceeded = false;
-
-  // Aversion — одна проверка на весь найм (не на каждый трейт модели), в обе
-  // стороны сразу: findAversionConflict разбирает и текст трейта "Aversion
-  // (X)", и таблицу modelAversionRules, и для нанимаемой модели, и для уже
-  // нанятых. Раньше обратное направление (носитель Aversion уже в отряде)
-  // проверялось только по таблице — для моделей, где Aversion(X) есть
-  // только в тексте трейта, отряд с двумя несовместимыми по правилам
-  // персонажами собирался, если их нанять в этом порядке.
-  const aversionConflict = findAversionConflict(model);
-  if (aversionConflict) {
-    showErrorToast(t("avert_cannot_add", { averted: aversionConflict }));
-    exceeded = true;
-  }
-
-  model.traits.forEach(modelTrait => {
-    // Elite (X): Проверяем с учётом Elite Boss
-    const eliteMatch = modelTrait.match(/^Elite \((.+)\)$/);
-    if (eliteMatch) {
-      const type = eliteMatch[1];
-      // Точное сравнение строк: тип раньше вставлялся в RegExp без экранирования
-      const count = crew.filter(m => m.traits.includes(`Elite (${type})`)).length;
-      // Проверяем, есть ли в отряде Elite Boss этого типа
-      const hasEliteBoss = crew.some(m => m.traits.some(u => u === `Elite Boss (${type})`));
-      const limit = hasEliteBoss ? 99 : 1 + (modifiers.extraElites[type] || 0);
-      if (count >= limit) {
-        showErrorToast(t("elite_limit_exceeded", { type }));
-        exceeded = true;
-      }
-    }
-
-    // Hates (X): Нельзя добавлять если X в отряде (X — фракция, имя или версия персонажа)
-    const hatesMatch = modelTrait.match(/^Hates \((.+)\)$/);
-    if (hatesMatch) {
-      const hated = hatesMatch[1];
-      if (crew.some(m => modelMatchesCharacter(m, hated) || getFactions(m).includes(hated))) {
-        showErrorToast(t("hates_cannot_add", { hated }));
-        exceeded = true;
-      }
-    }
-
-  });
-
-  // Проверка Batman Lives после основных проверок трейтов
-  if (BMG_BOSS && BMG_BOSS.traits && BMG_BOSS.traits.includes("Batman Lives")) {
-    // Batman Lives позволяет нанять William Cobb без учета аффилиации
-    // Но если William Cobb нанят, Free Agent модели должны быть с аффилиацией Bane
-    const hasWilliamCobb = crew.some(m => modelMatchesCharacter(m, "William Cobb"));
-    if (hasWilliamCobb && rank === "Free Agent") {
-      const modelFactions = getFactions(model);
-      if (!modelFactions.includes("Bane") && !modelFactions.includes("Unknown")) {
-        showErrorToast(t("william_cobb_restrict_free_agents"));
-        exceeded = true;
-      }
+  const quota = worsenedQuota(proposed);
+  if (quota) { showErrorToast(quota.message); return false; }
+  for (const trait of model.traits) {
+    const hated = trait.match(/^Hates \((.+)\)$/)?.[1];
+    if (hated && crew.some(m => modelMatchesCharacter(m, hated) || getFactions(m).includes(hated))) {
+      showErrorToast(t('hates_cannot_add', { hated }));
+      return false;
     }
   }
-
-  if (exceeded) return false;
-
   return true;
 }
 
@@ -636,7 +638,7 @@ function bmgCanAddModel(model) {
 // из-за чего почти все character-gated предметы были недоступны для покупки. Проверяем и имя
 // карты (с поддержкой версий через префикс "Name " / "Name("), и realname.
 function modelMatchesCharacter(model, characterName) {
-  const norm = s => String(s || '').replace(/’/g, "'").trim();
+  const norm = s => String(s || '').replace(/’/g, "'").trim().toLowerCase();
   const name = norm(characterName);
   const modelName = norm(model.name);
   // realname иногда содержит служебный суффикс вида "Bruce Wayne / 40mm" — отбрасываем его
@@ -669,8 +671,8 @@ function modelMatchesCharacter(model, characterName) {
   return false;
 }
 
-function crewHasCharacter(characterName) {
-  return crew.some(m => modelMatchesCharacter(m, characterName));
+function crewHasCharacter(characterName, list = crew) {
+  return list.some(m => modelMatchesCharacter(m, characterName));
 }
 
 function fundingBonus(list, boss) {
@@ -694,28 +696,14 @@ function fundingBonus(list, boss) {
 
 function calculateModifiers() {
   const mods = {
-    extraFreeAgents: 0,
-    extraVehicles: 0,
     extraFunding: fundingBonus(crew, BMG_BOSS),
     extraDuplicates: 0,
-    extraElites: {},
     extraVeterans: {},
     extraMinions: {}
   };
 
   crew.forEach(m => {
     m.traits.forEach(t => {
-      // Charismatic: "A crew that includes this model can recruit 1 additional model
-      // with Rank Free Agent, ignoring the usual restrictions." — это просто доп. слот,
-      // пересчитываемый каждый раз заново по текущему составу отряда.
-      if (t === "Charismatic") mods.extraFreeAgents += 1;
-
-      const eliteBossMatch = t.match(/^Elite Boss \((.+)\)$/);
-      if (eliteBossMatch) {
-        const type = eliteBossMatch[1];
-        mods.extraElites[type] = (mods.extraElites[type] || 0) + 1;
-      }
-
       const veteranBossMatch = t.match(/^Veteran Boss \((.+)\)$/);
       if (veteranBossMatch) {
         const type = veteranBossMatch[1];
@@ -734,17 +722,33 @@ function calculateModifiers() {
 }
 
 // Lieutenant (X): "If the crew contain a model with Alias (X), this model reduces its funding cost to 0..."
-function getEffectiveModelFunding(m, list = crew) {
-  const lieutenantTrait = m.traits && m.traits.find(tr => /^Lieutenant \(.+\)$/.test(tr));
-  if (lieutenantTrait) {
-    const requiredName = lieutenantTrait.slice("Lieutenant (".length, -1);
-    if (list.some(other => other !== m && modelMatchesCharacter(other, requiredName))) {
-      return 0;
-    }
-  }
-  return m.funding || 0;
+// Lieutenant требует Alias. Суффикс версии допустим, продолжение имени
+// (например Black Mask Thug вместо Black Mask) — нет.
+function aliasKey(name) {
+  return name.toLowerCase().replace(/’/g, "'").replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-// Суммарные Rep/Funding отряда (с учётом оборудования каждой модели)
+function getEffectiveModelFunding(m, list = crew) {
+  if (!m.funding) return 0;
+  const trait = m.traits.find(tr => tr.startsWith('Lieutenant ('));
+  if (!trait) return m.funding;
+  const target = aliasKey(trait.slice(12, -1));
+  return list.some(other => other !== m && (aliasKey(other.name) === target ||
+    aliasKey(other.name.split(' (')[0]) === target)) ? 0 : m.funding;
+}
+
+function usedFunding(list) {
+  return list.reduce((total, m) => total + getEffectiveModelFunding(m, list) +
+    (m.equipment || []).reduce((sum, eq) => sum + (eq.fundingCost || 0), 0), 0);
+}
+
+function hireBudgetError(model, currentRep = getCrewTotalRep()) {
+  if (currentRep + model.rep > BMG_REP_LIMIT) return 'rep_exceeded';
+  const list = [...crew, model];
+  const limit = bmgFundingLimit() + fundingBonus([model], BMG_BOSS || model);
+  if (usedFunding(list) > limit) return 'funding_insufficient';
+  return null;
+}
+
 const getCrewTotalRep = () => crew.reduce((a, m) => a + (m.rep || 0) + m.equipment.reduce((b, eq) => b + (eq.repCost || 0), 0), 0);
-const getCrewUsedFunding = () => crew.reduce((a, m) => a + getEffectiveModelFunding(m) + m.equipment.reduce((b, eq) => b + (eq.fundingCost || 0), 0), 0);
+const getCrewUsedFunding = () => usedFunding(crew);

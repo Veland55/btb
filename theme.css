@@ -1,0 +1,40 @@
+/* Общие стили приложения, правил и справочника */
+:root {
+  color-scheme:dark;
+  --gold:#ffd700;
+  --gold-dim:#ffc72c;
+  --gold-hover:#ffe766;
+  --ink:#0a0a0a;
+  --surface:#171717;
+  --line:#343434;
+  --muted:#b2b2b2;
+  --tint:#292510;
+  --danger:#bd3048;
+  --danger-hover:#a42339;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+}
+html.tg-app {
+  --safe-top:calc(env(safe-area-inset-top, 0px) + var(--tg-top, 0px));
+  --safe-bottom:calc(env(safe-area-inset-bottom, 0px) + var(--tg-bottom, 0px));
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--ink); min-height:100vh; min-height:100dvh; }
+button, input, select, textarea { font-family:inherit; accent-color:var(--gold); }
+button { cursor:pointer; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+
+.back-btn, .compendium-small-btn, .add-btn, .remove-btn {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:40px; height:40px; border:0; border-radius:50%;
+  background:var(--gold); color:var(--ink); text-decoration:none;
+  box-shadow:0 2px 6px #0005; transition:background-color .15s;
+}
+.back-btn svg, .compendium-small-btn svg { width:23px; height:23px; fill:currentColor; }
+:is(.back-btn,.compendium-small-btn,.add-btn):hover { background:var(--gold-hover); }
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition-duration:0s !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}

@@ -1,0 +1,213 @@
+body {
+  color:#ddd;
+  font-family:'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size:15.5px; line-height:1.65;
+  padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
+}
+/* Непрозрачная полоса под строкой состояния: содержимое не просвечивает при прокрутке */
+body::before {
+  content:''; position:fixed; top:0; left:0; right:0; height:var(--safe-top);
+  background:#0a0a0a; z-index:200; pointer-events:none;
+}
+h1,h2,h3,h4,.oswald {
+  font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.5px; line-height:1.15;
+}
+
+/* ===== ШАПКА (не липкая — уезжает при прокрутке) ===== */
+.rules-header {
+  background:var(--surface); padding:14px 15px 12px; text-align:center;
+  border-bottom:1px solid var(--gold);
+}
+.rules-header h1 { font-size:20px; color:var(--gold); letter-spacing:3px; }
+.rules-header .subtitle { font-size:11px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-top:2px; }
+
+/* ===== ЛИПКАЯ ПАНЕЛЬ: НАЗАД + КОМПАКТНЫЙ ПОИСК ===== */
+.search-wrapper {
+  padding:8px 12px; background:#0a0a0a; position:sticky; top:var(--safe-top); z-index:100;
+  border-bottom:2px solid #222; box-shadow:0 4px 15px rgba(0,0,0,.6);
+}
+.search-row { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+/* На телефонах — плавающая кнопка снизу справа, как во всех остальных
+   разделах приложения, а не в общем ряду с поиском наверху */
+@media (max-width: 699px) {
+  .back-btn { position:fixed; right:16px; bottom:calc(16px + var(--safe-bottom)); z-index:150; }
+  html.left-handed .back-btn { right:auto; left:16px; }
+  /* Кнопка лежит поверх обычного потока страницы (как .header-buttons в
+     style.css) — без запаса снизу она перекрывала последние строки текста
+     при прокрутке до конца длинной статьи. */
+  body { padding-bottom: calc(72px + var(--safe-bottom)); }
+}
+.rules-search {
+  flex:1; display:flex; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+  overflow:hidden; min-width:0;
+}
+.rules-search:focus-within { border-color:var(--gold); }
+.rules-search .search-icon { width:16px; height:16px; fill:var(--gold); margin:0 10px; flex-shrink:0; pointer-events:none; }
+.rules-search input {
+  flex:1; background:transparent; border:none; outline:none; color:#fff;
+  font-size:14px; padding:7px 0; min-width:0;
+}
+.rules-search .clear-search {
+  background:var(--gold); color:var(--ink); border:none; width:24px; height:24px; border-radius:50%;
+  font-size:15px; cursor:pointer; margin-right:6px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.search-meta { text-align:center; font-size:11.5px; color:var(--muted); margin-top:4px; }
+.search-meta:empty { display:none; }
+.search-meta b { color:var(--gold); }
+
+/* ===== РАСКЛАДКА ===== */
+.layout { display:grid; grid-template-columns:280px minmax(0,1fr); max-width:1200px; margin:0 auto; gap:0 30px; padding:0 15px; }
+
+/* ===== ОГЛАВЛЕНИЕ ===== */
+.toc-panel { padding:20px 0 60px; }
+.toc-sticky { position:sticky; top:170px; max-height:calc(100vh - 190px); overflow-y:auto; padding-right:6px; }
+.toc-sticky::-webkit-scrollbar { width:5px; }
+.toc-sticky::-webkit-scrollbar-thumb { background:#333; border-radius:3px; }
+.toc-group { margin-bottom:10px; }
+.toc-group > a {
+  display:block; padding:5px 10px;
+  font-family:'Oswald',sans-serif; font-weight:700; font-size:13px; letter-spacing:1px; text-transform:uppercase;
+  color:var(--gold); text-decoration:none;
+}
+.toc a.sub-link {
+  display:block; padding:3px 10px 3px 22px; font-size:12.5px; color:#999; text-decoration:none;
+  border-left:3px solid transparent;
+}
+.toc a:hover { color:var(--gold); }
+.toc a.active { color:#fff; border-left-color:var(--gold); background:#141414; }
+.toc a.nav-hidden { display:none; }
+details.toc-mobile { display:none; }
+/* Переход по оглавлению: заголовок раздела не прячется под липкой строкой поиска */
+[id] { scroll-margin-top:calc(72px + var(--safe-top)); }
+
+/* ===== КОНТЕНТ ===== */
+main { padding:10px 0 100px; min-width:0; }
+
+.legend {
+  display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center;
+  background:#141414; border:1px solid var(--line); border-radius:14px;
+  padding:12px 18px; margin:20px 0 0; font-size:13.5px;
+}
+.legend span { display:flex; align-items:center; gap:7px; color:#ccc; }
+
+.chapter { margin-top:50px; }
+.chapter-head { border-bottom:3px solid var(--gold); padding-bottom:8px; }
+.chapter-head .kicker { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); font-weight:bold; margin-bottom:4px; }
+.chapter-head h2 { font-size:32px; color:var(--gold); }
+.chapter-lede { font-size:17px; font-style:italic; color:#bbb; margin:14px 0 0; }
+
+article.rule { padding:24px 0 8px; border-bottom:1px solid #222; }
+article.rule:last-child { border-bottom:none; }
+article.rule h3 { font-size:21px; color:#fff; margin-bottom:10px; }
+article.rule h4 { font-size:15.5px; color:var(--gold); margin:18px 0 6px; letter-spacing:1px; }
+article.rule p { margin:0 0 12px; max-width:74ch; }
+article.rule ul, article.rule ol { margin:0 0 12px; padding-left:24px; max-width:70ch; }
+article.rule li { margin-bottom:7px; }
+strong { color:#fff; }
+em { color:#ccc; }
+
+/* Врезки-боксы как в рулбуке */
+.boxed {
+  background:#141414; border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+  padding:18px 22px 12px; margin:18px 0 20px;
+}
+.boxed .box-title {
+  font-family:'Oswald',sans-serif; text-transform:uppercase; font-weight:700;
+  font-size:18px; color:var(--gold); text-align:center; margin-bottom:4px;
+}
+.boxed .box-divider { width:60px; height:3px; background:var(--gold); border:none; margin:6px auto 14px; }
+.boxed p { margin:0 0 12px; max-width:74ch; }
+
+/* Профиль оружия — тёмная полоса как на карточках */
+.statline {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  border:1px solid #333; border-radius:8px;
+  padding:8px 14px; margin:12px 0 14px; font-size:13px;
+}
+.statline .w-name { font-family:'Oswald',sans-serif; text-transform:uppercase; font-weight:700; font-size:14px; color:var(--gold); letter-spacing:1px; }
+.statline .w-tags { margin-left:auto; text-transform:uppercase; letter-spacing:1px; font-size:11.5px; color:#aaa; }
+
+.note {
+  border-left:3px solid var(--gold); background:#141414; border-radius:0 10px 10px 0;
+  padding:10px 16px; margin:12px 0 14px; font-size:14.5px; max-width:74ch;
+}
+.note p { margin:0 0 8px; }
+.note p:last-child { margin-bottom:0; }
+.note .note-label { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:bold; display:block; margin-bottom:4px; }
+.example p { font-style:italic; color:#bbb; }
+
+/* FAQ: вопрос-ответ */
+p.faq-q { font-weight:bold; font-style:italic; color:#fff; margin:16px 0 4px !important; }
+p.faq-q::before { content:"Q: "; color:var(--gold); font-style:normal; }
+p.faq-a { margin:0 0 12px !important; }
+p.faq-a::before { content:"A: "; color:var(--gold); font-weight:bold; }
+
+/* Иконки из проекта */
+img.ico { display:inline-block; height:1.15em; width:auto; vertical-align:-0.2em; margin:0 1px; }
+img.ico.r { background:#fff; border-radius:50%; padding:2px; box-sizing:content-box; height:1.05em; }
+/* Иконки RoF и Ammo сами белые (в карточках моделей они лежат на тёмном фоне).
+   На белом круге они пропадали — им нужна тёмная подложка. */
+img.ico.r.light-icon { background:#1c1c1c; }
+.legend img.ico, .legend img.ico.r { height:20px; }
+
+mark { background:var(--gold); color:#000; padding:0 1px; border-radius:2px; }
+
+.no-results { display:none; margin:60px 0; text-align:center; color:var(--muted); font-size:15px; }
+body.searching .chapter.chapter-hidden { display:none; }
+body.searching article.rule.rule-hidden { display:none; }
+body.searching .chapter-lede.rule-hidden { display:none; }
+
+footer.colophon { margin-top:60px; padding-top:14px; border-top:1px solid #222; font-size:11.5px; color:#666; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns:1fr; padding:0 12px; }
+  .toc-panel { display:none; }
+  details.toc-mobile { display:block; margin:15px 0 0; background:#141414; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  details.toc-mobile summary {
+    list-style:none; cursor:pointer; padding:12px 18px;
+    font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:2px; font-weight:700; color:var(--gold); font-size:14px;
+  }
+  details.toc-mobile summary::-webkit-details-marker { display:none; }
+  details.toc-mobile .toc { padding:0 8px 14px; }
+  details.toc-mobile .toc a.sub-link { padding:6px 10px 6px 22px; font-size:14px; }
+  details.toc-mobile .toc-group > a { padding:8px 10px; font-size:14px; }
+
+  /* Компактная шапка */
+  .rules-header { padding:10px 12px; }
+  .rules-header h1 { font-size:16px; letter-spacing:1.5px; }
+  .rules-header .subtitle { font-size:9.5px; letter-spacing:1px; }
+
+  /* Липкая панель: кнопка «назад» всегда 40×40, размер не трогаем */
+  .rules-search input { font-size:16px; padding:6px 0; } /* iOS: не зумит поле при фокусе */
+
+  .legend { gap:8px 14px; padding:10px 14px; font-size:12.5px; }
+  .legend img.ico, .legend img.ico.r { height:16px; }
+
+  .chapter { margin-top:36px; }
+  .chapter-head h2 { font-size:24px; }
+  .chapter-lede { font-size:15.5px; }
+  article.rule { padding:20px 0 6px; }
+  article.rule h3 { font-size:19px; }
+  body { font-size:15px; }
+  .boxed { padding:14px 14px 8px; }
+  .note { padding:9px 12px; }
+  .statline { gap:10px; padding:8px 10px; }
+  .statline .w-tags { margin-left:0; width:100%; }
+  footer.colophon { padding-bottom:20px; }
+}
+
+/* Справочник */
+.compendium .toc-sticky { top:70px; max-height:calc(100vh - 90px); }
+.search-lang-hint { text-align:center; font-size:10.5px; color:var(--muted); margin-top:6px; padding:0 12px; }
+.entry { padding:10px 0 2px; }
+article.rule .entry h4 { font-size:16px; color:var(--gold); letter-spacing:1px; margin-bottom:4px; }
+article.rule .entry p { margin:0 0 10px; max-width:74ch; }
+article.rule .entry ul, article.rule .entry ol { margin:0 0 10px; padding-left:24px; max-width:70ch; }
+article.rule .entry li { margin-bottom:5px; }
+.entry table { border-collapse:collapse; margin:0 0 10px; }
+.entry table td, .entry table th { border:1px solid #333; padding:4px 14px; font-size:14px; }
+.entry table th { color:var(--gold); text-transform:uppercase; font-size:12px; letter-spacing:1px; }
+.entry.entry-hidden { display:none; }
+article.rule a { color:var(--gold); }

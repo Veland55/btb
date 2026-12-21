@@ -303,7 +303,7 @@ function setLanguage(lang) {
   // Динамические разделы (профиль, игра) рендерятся из JS — перерисовываем их,
   // чтобы перевод применялся сразу, а не после закрытия/открытия
   if (typeof renderAuthModal === 'function') renderAuthModal();
-  if (currentMode === 'builder') renderMiniCardsBuilder();
+  if (currentMode === 'builder') { updateCrewBar(); renderMiniCardsBuilder(); }
   if (currentMode === 'cards') renderMiniCardsView();
   if (typeof renderGame === 'function' && currentMode === 'game') renderGame();
   if (typeof renderStats === 'function' && currentMode === 'stats') renderStats();
@@ -621,7 +621,7 @@ const addToCrew = m => {
     // уже нанятом лидере, а отказ приходил только после нажатия). Если свободных
     // нет вовсе — оставляем как было: bmgCanAddModel объяснит причину отказа.
     const allowed = availableRanksFor(m);
-    const free = allowed.filter(rankHasFreeSlot);
+    const free = allowed.filter(rank => rankHasFreeSlot(rank, m));
     const ranks = free.length ? free : allowed;
     if (ranks.length === 1) {
       addModelWithRank(m, ranks[0]);
@@ -678,6 +678,10 @@ function addModelWithRank(model, chosenRank) {
     return;
   }
 
+  if (chosenRank === 'Leader' && model.traits.includes('Contractor') && currentFaction !== 'Bane') {
+    showErrorToast(t('crew_contractor'));
+    return;
+  }
   // Ранг, который правила сейчас не дают (см. availableRanksFor)
   if (!availableRanksFor(model).includes(chosenRank)) {
     showErrorToast(t(model.name === "Henry Ducard" && chosenRank === "Sidekick"
@@ -714,9 +718,7 @@ function addModelWithRank(model, chosenRank) {
   if (!BMG_BOSS && (chosenRank === "Leader" || chosenRank === "Sidekick")) {
     BMG_BOSS = cloned;
     // Contractor: "may treat its rank as Leader, but if it does so its Affiliation changes to Bane"
-    BMG_AFFILIATIONS = (chosenRank === "Leader" && cloned.traits.includes("Contractor"))
-      ? ["Bane"]
-      : getFactions(cloned);
+    BMG_AFFILIATIONS = effectiveFactions(cloned);
   }
 
   // Kobra Swarm: "is added automatically to the crew when you hire a model with the Void Priest trait"
@@ -735,7 +737,7 @@ function addModelWithRank(model, chosenRank) {
   // имени. В data.js у них уже rep:0/funding:0, отдельная проверка бюджета
   // заранее (как у Three Jokers) не нужна.
   if (cloned.traits.includes("Dollotrons")) {
-    ["Dollotron 1", "Dollotron 2", "Dollotron 3"].forEach(name => {
+    dollotronNames.forEach(name => {
       if (crew.some(c => c.name === name)) return;
       const dollotron = models.find(m => m.name === name);
       if (dollotron) {
@@ -903,48 +905,35 @@ function appConfirm(message, confirmLabel) {
   });
 }
 
-// Перепроверка состава после любого изменения, кроме обычного найма
-// (удаление модели, загрузка сохранения, выключение формата Eternal).
-// Раньше пересчёта не было: модели, нанятые через Corrupt/Criminal Bonds/
-// Affinity и т.п., оставались после удаления носителя правила, а после
-// загрузки сохранения метка hireException терялась (её нет в формате
-// сохранения), счётчики "до 3" обнулялись и можно было добрать ещё трёх.
-// Метки считаются заново в порядке найма (crew — новые в начале, отсюда
-// reverse): первые по порядку занимают лимит, лишние и потерявшие основание
-// убираются. Цикл — до устойчивого состояния, т.к. убранная модель сама могла
-// быть носителем правила или требуемой моделью (цепочки зависимостей).
-// Vocational отдельно не проверяется: bmgHireException смотрит "все в отряде
-// с Cop" по текущему (полному) составу.
-// Возвращает список убранных моделей.
+// Сохранение не содержит меток исключительного найма. На загрузке только
+// восстанавливаем метки, не удаляя модели или купленные предметы.
+function refreshHireExceptions() {
+  crew.forEach(m => { delete m.hireException; });
+  const invalid = [];
+  for (const m of crew.slice().reverse()) {
+    if (m === BMG_BOSS || !bmgAffiliationFailKey(m)) continue;
+    const exception = bmgHireException(m, m.rankUsed);
+    if (exception) m.hireException = exception;
+    else invalid.push(m);
+  }
+  return invalid;
+}
+
+// Только после явного изменения состава убираем осиротевшие зависимости.
 function revalidateCrew() {
   const removed = [];
   const drop = m => { crew = crew.filter(x => x !== m); removed.push(m); };
   let changed = true;
   while (changed && crew.length) {
     changed = false;
-    // Kobra Swarm существует только вместе с Void Priest, который его привёл
-    if (!crew.some(x => x.traits && x.traits.includes("Void Priest"))) {
-      const swarm = crew.find(x => x.traits && x.traits.includes("Kobra Swarm"));
-      if (swarm) { drop(swarm); changed = true; continue; }
-    }
-    const dep = crew.find(dependencyError);
+    const dep = crew.find(m => dependencyError(m));
     if (dep) { drop(dep); changed = true; continue; }
     // Ранг, доступный только условно (Free Agent по Affinity), пропал вместе с целью
     const badRank = crew.find(x => x !== BMG_BOSS && x.rankUsed && !getHireableRanks(x).includes(x.rankUsed));
     if (badRank) { drop(badRank); changed = true; continue; }
     if (!BMG_BOSS) continue;
-    crew.forEach(m => { delete m.hireException; });
-    for (const m of crew.slice().reverse()) {
-      if (m === BMG_BOSS || !bmgAffiliationFailKey(m)) continue;
-      const hireException = bmgHireException(m, m.rankUsed);
-      if (hireException) {
-        m.hireException = hireException;
-      } else {
-        drop(m);
-        changed = true;
-        break;
-      }
-    }
+    const invalid = refreshHireExceptions();
+    if (invalid.length) { drop(invalid[0]); changed = true; }
   }
   return removed;
 }
@@ -987,6 +976,21 @@ const removeFromCrew = async m => {
     if (index === -1) return;
   }
   if (index !== -1) {
+    const target = crew[index];
+    const source = mandatorySource(target, crew);
+    if (source) {
+      showErrorToast(t('crew_required', { name: target.name, source: source.name }));
+      return;
+    }
+    if (target !== BMG_BOSS) {
+      const remaining = crew.filter(x => x !== target);
+      const conflict = worsenedQuota(remaining);
+      if (conflict) {
+        const names = [...new Set(conflict.models.map(m => m.name))].join(' / ');
+        showErrorToast(t('crew_remove_first', { reason: conflict.message, names }));
+        return;
+      }
+    }
     crew.splice(index, 1);
     // Three Jokers: нанимаются только все вместе — при удалении одного удаляем остальных
     if (m.traits && m.traits.includes("Three Jokers")) {
@@ -1019,7 +1023,23 @@ function updateCrewEquipmentCounts() {
   });
 }
 
+function renderCrewWarnings(id) {
+  const box = $(id);
+  if (!box) return;
+  const issues = crewRuleIssues(crew, BMG_BOSS, currentFaction, BMG_REP_LIMIT);
+  if (getCrewUsedFunding() > bmgFundingLimit()) issues.push(t('funding_insufficient'));
+  if (getCrewTotalRep() > BMG_REP_LIMIT) issues.push(t('rep_exceeded'));
+  for (const m of crew) {
+    for (const eq of m.equipment || []) {
+      if (!equipmentConditionsMet(eq, m)) issues.push(t('crew_equipment_issue', { name: m.name, item: eq.name }));
+    }
+  }
+  box.hidden = !issues.length;
+  box.textContent = [...new Set(issues)].join('\n');
+}
+
 const updateCrewBar = () => {
+  renderCrewWarnings('builderWarnings');
   $("crewCount").textContent = crew.length;
   let totalRep = getCrewTotalRep();
   let usedFunding = getCrewUsedFunding();
@@ -1136,7 +1156,7 @@ ${cornerHTML ? `<div class="mini-card-corner">${cornerHTML}</div>` : ''}
 <div class="mini-right-col">
   <div class="mini-name">${item.name}${item.eternal ? ` <span class="eternal-badge">${t('eternal_badge')}</span>` : ''}</div>
   <div class="mini-rank-text">${rankText}</div>
-  <div class="mini-rep">${item.rep} Rep • $${item.inCrew ? getEffectiveModelFunding(item.instance) : (item.funding || 0)}</div>
+  <div class="mini-rep">${item.rep} Rep • $${showCollectionBtn ? item.funding || 0 : getEffectiveModelFunding(item.instance || item)}</div>
   ${statsHTML}
 </div>
 `;
@@ -1247,7 +1267,7 @@ function syncMiniCards(grid, items, builder) {
     const old = previous.get(key);
     previous.delete(key);
     // Для модели вне отряда меняются только язык и кнопка коллекции.
-    const badge = !builder && currentUser ? (isInCollection(item) ? 'yes' : 'no') : '';
+    const badge = builder ? getEffectiveModelFunding(item.instance || item) : currentUser ? (isInCollection(item) ? 'yes' : 'no') : '';
     if (!item.inCrew && old && old.lang === currentLang && old.badge === badge) return old;
     const html = renderMiniCardHTML(item, builder, false, !builder);
     const flap = item.inCrew ? renderUpgradeFlapHTML(item, item.instance.equipment || []) : '';
@@ -1322,15 +1342,8 @@ const renderMiniCardsBuilder = nextFrame(() => {
   let hiddenByBudgetCount = 0;
   {
     const currentRep = getCrewTotalRep();
-    const currentFunding = getCrewUsedFunding();
-    const repLimit = BMG_REP_LIMIT;
-    const fundingLimit = bmgFundingLimit();
     const beforeCount = filteredModels.length;
-    filteredModels = filteredModels.filter(m => {
-      const repIfAdded = currentRep + (m.rep || 0);
-      const fundingIfAdded = currentFunding + getEffectiveModelFunding(m);
-      return repIfAdded <= repLimit && fundingIfAdded <= fundingLimit;
-    });
+    filteredModels = filteredModels.filter(m => !hireBudgetError(m, currentRep));
     hiddenByBudgetCount = beforeCount - filteredModels.length;
   }
 
@@ -2036,6 +2049,7 @@ function renderRosterPreviewCards() {
 }
 
 function renderRosterPreview() {
+  renderCrewWarnings('previewWarnings');
   const grid = $('rosterPreviewList');
   if (!grid) return;
 
@@ -2109,7 +2123,7 @@ const PRINT_CSS = `
   .print-rules .sidebar-section { margin: 0 0 4mm; }
   .print-rules .sidebar-section + .sidebar-section { margin-top: 0; }
   .print-rules .sidebar-title {
-    color: #000; border-bottom: 2px solid #e94560; font-size: 1.2em;
+    color: #000; border-bottom: 2px solid var(--gold); font-size: 1.2em;
     font-weight: 700; letter-spacing: 2px; padding-bottom: 2px; margin-bottom: 2.4mm;
     break-after: avoid;
   }
@@ -2243,6 +2257,7 @@ function exportRoster() {
   <base href="${document.baseURI}">
   <title>BMG Roster — ${currentFaction || 'Unknown'} — ${totalRep} Rep</title>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
   <style>${PRINT_CSS}</style>
 </head>

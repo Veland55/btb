@@ -265,7 +265,10 @@ function objDeckSummaryHTML() {
         <span class="${cls(s.total === OBJECTIVE_DECK.size)}">${t('obj_deck')}: <b>${s.total}/${OBJECTIVE_DECK.size}</b></span>
         <span class="${cls(s.general <= s.crewSpec && s.general <= OBJECTIVE_DECK.maxGeneral)}">${t('obj_deck_general')}: <b>${s.general}</b> / ${t('obj_deck_crew')}: <b>${s.crewSpec}</b></span>
         <span class="${cls(s.single <= OBJECTIVE_DECK.maxSingle)}">${t('obj_deck_single')}: <b>${s.single}/${OBJECTIVE_DECK.maxSingle}</b></span>
-        <button class="game-cond-btn" title="${t('obj_deck_rules')}" onclick="showObjectiveDeckRules()">📖</button>
+        <button type="button" class="compendium-small-btn" title="${t('obj_deck_rules')}"
+                aria-label="${t('obj_deck_rules')}" onclick="showObjectiveDeckRules()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#rulesBookIcon"/></svg>
+        </button>
       </div>
       ${s.isLegal
         ? `<div class="obj-deck-msg is-ok">✔ ${t('obj_deck_ok')}</div>`

@@ -275,6 +275,11 @@ function showGameCondition(type, name) {
   else showTraitPopup(escHtml(name), '—', false);
 }
 
+const conditionIcons = {
+  die: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gameDieIcon"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#rulesBookIcon"/></svg>'
+};
+
 // Ряд настройки: подпись, выбор карты, переброс, просмотр
 function conditionRowHTML(type) {
   const pool = conditionPool(type);
@@ -285,8 +290,10 @@ function conditionRowHTML(type) {
       <select id="${selId}" class="game-select game-cond-select" onchange="setGameCondition('${type}', this.value)">
         ${pool.map((c, i) => `<option value="${i}"${i === gameConditions[type] ? ' selected' : ''}>${c.name}</option>`).join('')}
       </select>
-      <button class="game-cond-btn" title="${t('reroll_random')}" onclick="rerollGameCondition('${type}')">🎲</button>
-      <button class="game-cond-btn" title="${t('read_card')}" onclick="showGameConditionByIndex('${type}')">📖</button>
+      <button type="button" class="compendium-small-btn" title="${t('reroll_random')}"
+              aria-label="${conditionTypeLabel(type)} — ${t('reroll_random')}" onclick="rerollGameCondition('${type}')">${conditionIcons.die}</button>
+      <button type="button" class="compendium-small-btn" title="${t('read_card')}"
+              aria-label="${conditionTypeLabel(type)} — ${t('read_card')}" onclick="showGameConditionByIndex('${type}')">${conditionIcons.book}</button>
     </div>`;
 }
 
@@ -312,7 +319,7 @@ function conditionsBarHTML(conditions) {
     <div class="game-cond-card" onclick="${escHtml(`showGameCondition('${type}', '${name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')`)}">
       <div class="game-cond-card-label">${conditionTypeLabel(type)}</div>
       <div class="game-cond-card-name">${escHtml(name)}</div>
-      <div class="game-cond-card-hint">📖 ${t('tap_to_read')}</div>
+      <div class="game-cond-card-hint">${conditionIcons.book} ${t('tap_to_read')}</div>
     </div>` : '';
   return `<div class="game-cond-bar">${card('ev', conditions.ev)}${card('en', conditions.en)}</div>`;
 }
@@ -334,7 +341,7 @@ function conditionsPanelHTML() {
   return `
     <div class="game-panel game-cond-panel">
       <div class="game-panel-title">${t('game_conditions')}</div>
-      <p class="game-note">${t('game_conditions_hint')}</p>
+      <p class="game-note">${t('game_conditions_hint', conditionIcons)}</p>
       ${conditionRowHTML('ev')}
       ${conditionRowHTML('en')}
     </div>`;
