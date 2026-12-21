@@ -3476,6 +3476,51 @@ const models = [
   },
   
   {
+    "name": "Catwoman (Absolute)",
+    "realname": "Selina Kyle",
+    "base": "40mm",
+    "rep": 75,
+    "funding": 0,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "img": "img/CatwomanAbsolute.webp",
+    "stats": {
+      "Attack": 4,
+      "Defense": 5,
+      "Strength": "5+",
+      "Movement": 12,
+      "Willpower": 6,
+      "Endurance": 6
+    },
+    "traits": [
+      "Acrobat",
+      "Backpack",
+      "Bat Family",
+      "Climbing Claws",
+      "EMP",
+      "Enhanced Vision",
+      "Kevlar Vest",
+      "Millionaire",
+      "Sneaking"
+    ],
+    "weapons": [
+      {
+        "name": "CATWOMAN'S GUN",
+        "damage": "★★",
+        "rof": 3,
+        "ammo": 3,
+        "traits": "S. Range / Small Caliber / Firearm"
+      },
+      {
+        "name": "WHIP",
+        "damage": "🩸★",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Reach (2)"
+      }
+    ]
+  },
+  {
     "name": "Catwoman",
     "realname": "Selina Kyle",
     "base": "40mm",
@@ -18082,6 +18127,133 @@ const models = [
         "rof": "-",
         "ammo": "-",
         "traits": "Caustic / Poison"
+      }
+    ]
+  },
+  {
+    "name": "Kobra Bestowed 2",
+    "realname": "Unknown",
+    "base": "30mm",
+    "rep": 24,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["Cults"],
+    "img": "img/KobraBestowed2.webp",
+    "stats": {
+      "Attack": 2,
+      "Defense": 3,
+      "Strength": "5+",
+      "Movement": 8,
+      "Willpower": 5,
+      "Endurance": 4
+    },
+    "traits": [
+      "Kobra Cultist",
+      "Poison Catalyst",
+      "Poisoned Signs",
+      "Protect Me!",
+      "Void Priest"
+    ],
+    "weapons": [
+      {
+        "name": "COBRAS",
+        "damage": "🩸",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Poison / Caustic"
+      }
+    ]
+  },
+  {
+    "name": "Kobra Cultist 1",
+    "realname": "Unknown",
+    "base": "30mm",
+    "rep": 10,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["Cults"],
+    "img": "img/KobraCultist1.webp",
+    "stats": {
+      "Attack": 2,
+      "Defense": 2,
+      "Strength": "5+",
+      "Movement": 8,
+      "Willpower": 4,
+      "Endurance": 4
+    },
+    "traits": [
+      "Kobra Cultist",
+      "Fervent Follower"
+    ],
+    "weapons": [
+      {
+        "name": "BO",
+        "damage": "★",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Handy / Reach (2)"
+      }
+    ]
+  },
+  {
+    "name": "Kobra Cultist 2",
+    "realname": "Unknown",
+    "base": "30mm",
+    "rep": 10,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["Cults"],
+    "img": "img/KobraCultist2.webp",
+    "stats": {
+      "Attack": 2,
+      "Defense": 2,
+      "Strength": "5+",
+      "Movement": 8,
+      "Willpower": 4,
+      "Endurance": 4
+    },
+    "traits": [
+      "Kobra Cultist",
+      "Fervent Follower"
+    ],
+    "weapons": [
+      {
+        "name": "COBRAS",
+        "damage": "🩸",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Poison / Caustic"
+      }
+    ]
+  },
+  {
+    "name": "Kobra Cultist 3",
+    "realname": "Unknown",
+    "base": "30mm",
+    "rep": 12,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["Cults"],
+    "img": "img/KobraCultist3.webp",
+    "stats": {
+      "Attack": 2,
+      "Defense": 2,
+      "Strength": "5+",
+      "Movement": 8,
+      "Willpower": 4,
+      "Endurance": 4
+    },
+    "traits": [
+      "Kobra Cultist",
+      "Fervent Follower"
+    ],
+    "weapons": [
+      {
+        "name": "SWORD & SHIELD",
+        "damage": "🩸🩸",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Sharp / Protective"
       }
     ]
   },
