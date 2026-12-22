@@ -70,7 +70,7 @@ function statsHTML(d) {
     + rankPanelHTML(t('stats_top_players'), t('stats_top_players_note'),
         (d.topPlayers || []).map(e => [e[0], e[1]]), playerFlagLeftHTML)
     + rankPanelHTML(t('stats_win_rating'), t('stats_wins_note'), d.winners || [], modelRowLeftHTML)
-    + rankPanelHTML(t('stats_top_factions'), t('stats_source_note'), d.factions, factionRowLeftHTML)
+    + rankPanelHTML(t('stats_top_factions'), t('stats_source_note'), d.factions, factionRowLeftHTML, factionLabel)
     + rankPanelHTML(t('stats_top_models'), t('stats_source_note'), d.models, modelRowLeftHTML)
     + rankPanelHTML(t('stats_top_bosses'), t('stats_bosses_note'), d.bosses, modelRowLeftHTML)
     + rankPanelHTML(t('stats_tournament_geo'), t('stats_tournament_geo_note'), d.locations || [], locationRowLeftHTML)

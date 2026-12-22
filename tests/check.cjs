@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { run, context: c } = require('./client.cjs')();
 
+const cards = run('[...OBJECTIVE_CARDS, ...MANDATORY_CARDS]');
+assert.equal(new Set(cards.map(card => card.id)).size, cards.length);
+for (const card of cards) assert(fs.existsSync(card.img), card.img);
+
 const ids = new Set();
 for (const m of c.models) {
   assert(Number.isInteger(m.id) && m.id >= 10001 && !ids.has(m.id), m.name);
@@ -42,6 +46,25 @@ run("currentFaction='GCPD'");
 const hasGoliath = list => list.some(m => m.name === 'Goliath');
 assert(hasGoliath(c.catalogModels('GCPD')));
 assert(!hasGoliath(c.getFactionEligibleModels('GCPD')));
+
+// В справочнике видны только собственные модели с рангом помимо Free Agent.
+const cardsFor = faction => new Set(c.catalogModels(faction).map(m => m.id));
+const squad = cardsFor('Suicide Squad');
+assert(squad.has(10680)); // Cheshire, Henchman
+assert(!squad.has(10441)); // Deathstroke, Free Agent своей фракции
+assert(c.catalogModels('Bat Family').some(m => m.name === 'Robin (Teen Titans)'));
+assert(!cardsFor('GCPD').has(10179)); // Robotman в GCPD — Free Agent
+assert(cardsFor('Doom Patrol').has(10179));
+const jokerCards = cardsFor('Joker');
+assert(squad.has(10427) && cardsFor('Unknown').has(10427));
+assert(!jokerCards.has(10427)); // Killer Moth — Henchman с Unknown, но без Joker
+assert(!jokerCards.has(10684)); // Ratcatcher 2, Unknown
+assert(c.getFactionEligibleModels('Joker').some(m => m.id === 10684));
+assert(!cardsFor('The Big Bang Theory').size);
+c.toggleEternal(true);
+assert.equal(cardsFor('The Big Bang Theory').size, 5);
+assert.equal(c.getFactionEligibleModels('The Big Bang Theory').length, 6);
+c.toggleEternal(false);
 for (const [name, rank] of [['Batman','Leader'],['Robin (Damian Wayne)','Sidekick'],['Goliath','Henchman']]) {
   c.addModelWithRank(c.models.find(m => m.name === name),rank);
 }

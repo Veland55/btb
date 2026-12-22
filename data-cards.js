@@ -3,6 +3,11 @@
 // ==================================================================
 
 const OBJECTIVE_DECK = { size: 30, maxGeneral: 15, maxSingle: 15 };
+const ROYAL_FLUSH_DECK = { size: 52, maxGeneral: 0, maxSingle: 52, factionOnly: true };
+
+function objectiveDeckRules(faction = currentFaction) {
+  return faction === 'Royal Flush' ? ROYAL_FLUSH_DECK : OBJECTIVE_DECK;
+}
 
 const OBJECTIVE_CARDS = [
   { id:"character-reinforce-bird", name:"REINFORCE", img:"img/cards/characters/reinforce-bird.webp", vp:2, max:1, reqModel:["Bird", "Bird (Classic)"], reqRank:["Sidekick"] },
@@ -56,7 +61,7 @@ const OBJECTIVE_CARDS = [
   { id:"character-master-of-manipulation", name:"MASTER OF MANIPULATION", img:"img/cards/characters/master-of-manipulation.webp", vp:3, max:1, reqModel:["Hush"], reqRank:["Free Agent"] },
   { id:"character-yours-to-command", name:"YOURS TO COMMAND", img:"img/cards/characters/yours-to-command.webp", vp:2, max:1, reqModel:["Ubu"], reqRank:["Henchman"] },
   { id:"character-great-performance", name:"GREAT PERFORMANCE", img:"img/cards/characters/great-performance.webp", vp:4, max:1, reqModel:["Nightwing (Arkham Knight)", "Nightwing", "Nightwing (Rebirth)"], reqRank:["Sidekick", "Free Agent"] },
-  { id:"character-assistance", name:"ASSISTANCE", img:"img/cards/characters/assistance.webp", vp:2, max:2, reqModel:["Robin (Boy Wonder)", "Robin", "Robin (Teen Titans)", "Robin (Burt Ward)", "Robin (Classic)", "Robin (1997)", "Robin (Beyond)", "Robin (Tim Drake)"], reqRank:["Sidekick", "Free Agent", "Henchman"] },
+  { id:"character-assistance", name:"ASSISTANCE", img:"img/cards/characters/assistance.webp", vp:2, max:2, reqModel:["Robin (Boy Wonder)", "Robin (Damian Wayne)", "Robin (Jason Todd)", "Robin (Carrie Kelley)", "Robin", "Robin (Teen Titans)", "Robin (Burt Ward)", "Robin (Classic)", "Robin (1997)", "Robin (Beyond)", "Robin (Tim Drake)"], reqRank:["Sidekick", "Free Agent", "Henchman"] },
   { id:"character-trick-shot", name:"TRICK SHOT", img:"img/cards/characters/trick-shot.webp", vp:2, max:2, reqModel:["Green Arrow", "Green Arrow (Rebirth)", "Green Arrow (The Animated Series)"], reqRank:["Sidekick"] },
   { id:"character-justice-served", name:"JUSTICE SERVED", img:"img/cards/characters/justice-served.webp", vp:3, max:1, reqModel:["Peacemaker (John Cena)"], reqRank:["Sidekick", "Free Agent"] },
   { id:"character-best-served-cold", name:"BEST SERVED COLD", img:"img/cards/characters/best-served-cold.webp", vp:2, max:2, reqModel:["Mrs. Freeze"], reqRank:["Sidekick"] },
@@ -216,6 +221,7 @@ const OBJECTIVE_CARDS = [
   { id:"lights-fault", name:"LIGHT'S FAULT", img:"img/cards/batman-who-laughs/lights-fault.webp", faction:["Batman Who Laughs"], vp:2, max:2 },
   { id:"you-dont-trust-anything", name:"YOU DON'T TRUST ANYTHING", img:"img/cards/batman-who-laughs/you-dont-trust-anything.webp", faction:["Batman Who Laughs"], vp:2, max:2 },
   { id:"take-a-good-look", name:"TAKE A GOOD LOOK", img:"img/cards/batman-who-laughs/take-a-good-look.webp", faction:["Batman Who Laughs"], vp:2, max:3 },
+  { id: "km-card-111", name: "Deathmatch", img: "img/cards/official/111-deathmatch-1701443672.webp", vp: 4, max: 1, reqModel: ["Deathstroke (Arkham Origins)", "Deathstroke (The Terminator)", "Deathstroke (Vanguard Team)"], reqRank: ["Leader", "Free Agent"] },
   { id:"km-card-119", name:"Easy Riddle", img:"img/cards/official/119-easy-riddle.webp", faction:["The Riddler"], vp:2, max:2 },
   { id:"km-card-121", name:"Riddle Me Softly", img:"img/cards/official/121-riddle-me-softly.webp", faction:["The Riddler"], vp:2, max:2 },
   { id:"km-card-122", name:"Riddle Me That", img:"img/cards/official/122-riddle-me-that.webp", faction:["The Riddler"], vp:3, max:3 },
@@ -224,7 +230,20 @@ const OBJECTIVE_CARDS = [
   { id:"km-card-125", name:"Riddles on the Storm", img:"img/cards/official/125-riddles-on-the-storm.webp", faction:["The Riddler"], vp:2, max:3 },
   { id:"km-card-126", name:"The Riddle of the Night", img:"img/cards/official/126-the-riddle-of-the-night.webp", faction:["The Riddler"], vp:2, max:2 },
   { id:"km-card-127", name:"You Activate the Riddle", img:"img/cards/official/127-you-activate-the-riddle.webp", faction:["The Riddler"], vp:2, max:3 },
-  { id:"km-card-148", name:"Experimental Medication", img:"img/cards/official/148-experimental-medication.webp", vp:0, max:1, reqModel:["Penny"], reqRank:["Henchman"] },
+  // The Big Bang Theory: VP и тираж по изображениям карт (в JSON у всех VP = 0).
+  { id: "km-card-138", name: "Come On Short Round!", img: "img/cards/official/138-come-on-short-round.webp", vp: 2, max: 3, faction: ["The Big Bang Theory"] },
+  { id: "km-card-139", name: "Eureka", img: "img/cards/official/139-eureka.webp", vp: 2, max: 3, faction: ["The Big Bang Theory"] },
+  { id: "km-card-140", name: "Kites Ho!", img: "img/cards/official/140-kites-ho.webp", vp: 2, max: 3, faction: ["The Big Bang Theory"] },
+  { id: "km-card-141", name: "Logic", img: "img/cards/official/141-logic.webp", vp: 2, max: 2, faction: ["The Big Bang Theory"] },
+  { id: "km-card-142", name: "Quantum Vortex", img: "img/cards/official/142-quantum-vortex.webp", vp: 2, max: 1, faction: ["The Big Bang Theory"] },
+  { id: "km-card-143", name: "Robot Fight!", img: "img/cards/official/143-robot-fight.webp", vp: 3, max: 3, faction: ["The Big Bang Theory"] },
+  { id: "km-card-144", name: "Sweet Kitty", img: "img/cards/official/144-sweet-kitty.webp", vp: 2, max: 3, faction: ["The Big Bang Theory"] },
+  { id: "km-card-145", name: "Time Travel Machine", img: "img/cards/official/145-time-travel-machine.webp", vp: 3, max: 1, faction: ["The Big Bang Theory"] },
+  { id: "km-card-146", name: "Zarnecki Incursion", img: "img/cards/official/146-zarnecki-incursion.webp", vp: 3, max: 1, faction: ["The Big Bang Theory"] },
+  { id: "km-card-147", name: "Smart And Beautiful", img: "img/cards/official/147-smart-and-beautiful.webp", vp: 3, max: 1, reqModel: ["Leonard Hofstadter"], reqRank: ["Leader"] },
+  { id:"km-card-148", name:"Experimental Medication", img:"img/cards/official/148-experimental-medication.webp", vp:2, max:1, reqModel:["Penny"], reqRank:["Henchman"] },
+  { id: "km-card-149", name: "I Was In Space", img: "img/cards/official/149-i-was-in-space.webp", vp: 3, max: 1, reqModel: ["Howard Wolowitz"], reqRank: ["Henchman"] },
+  { id: "km-card-150", name: "You're In My Spot", img: "img/cards/official/150-you-re-in-my-spot.webp", vp: 3, max: 1, reqModel: ["Sheldon Cooper"], reqRank: ["Sidekick"] },
   { id:"km-card-173", name:"An Owl's Tale", img:"img/cards/official/173-an-owl-s-tale.webp", faction:["Court of Owls"], vp:2, max:3 },
   { id:"km-card-174", name:"Gotham Is Ours", img:"img/cards/official/174-gotham-is-ours.webp", faction:["Court of Owls"], vp:3, max:2 },
   { id:"km-card-175", name:"Owl's Night", img:"img/cards/official/175-owl-s-night.webp", faction:["Court of Owls"], vp:3, max:2 },

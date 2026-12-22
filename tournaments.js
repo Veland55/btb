@@ -303,7 +303,7 @@ async function showTournamentPlayerRosters(tnId, playerName) {
     const rows = s.m.map(e => `• ${tnEsc(e[0])} (${tnEsc(e[1])})${e[2] && e[2].length ? ' — ' + tnEsc(savedEquipment(e, equipmentPoolFor(s.f)).map(x => x.name).join(', ')) : ''}`).join('<br>');
     const warnings = st.issues.map(msg => '<div class="tn-check is-bad">' + tnEsc(msg) + '</div>').join('');
     return warnings + `<p><b>${t('tn_list')} ${num}: ${tnEsc(s.n)}</b><br>
-      ${tnEsc(s.f)} • ${st.rep} Rep • $${st.funding} • ${st.cards} ${t('tn_cards_word')}<br>${rows}</p>`;
+      ${tnEsc(factionLabel(s.f))} • ${st.rep} Rep • $${st.funding} • ${st.cards} ${t('tn_cards_word')}<br>${rows}</p>`;
   };
   showTraitPopup(`👤 ${tnEsc(pl.name)}`,
     rosterBlock(pl.roster1, 1) + rosterBlock(pl.roster2, 2)
@@ -694,7 +694,7 @@ function tnRostersFormHTML(tn, me) {
   const sel1 = findIdx(mine.roster1), sel2 = findIdx(mine.roster2);
 
   const options = selected => `<option value="">—</option>` + mySaves.map((s, i) =>
-    `<option value="${i}" ${i === selected ? 'selected' : ''}>${tnEsc(s.n)} (${tnEsc(s.f)})</option>`).join('');
+    `<option value="${i}" ${i === selected ? 'selected' : ''}>${tnEsc(s.n)} (${tnEsc(factionLabel(s.f))})</option>`).join('');
 
   return `
     <div class="tn-rosters-form">

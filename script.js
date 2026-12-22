@@ -11,7 +11,7 @@ let currentFaction = null; // Изменено: null по умолчанию (н
 let cardsSearchQuery = '';
 let builderSearchQuery = '';
 let builderCollectionFilterOn = false; // билдер: показывать только модели из личной коллекции (см. auth.js)
-const searchNames = new Map(models.map(m => [m.id, [m.name, m.realname || ''].join('\n').toLowerCase()]));
+const searchNames = new Map(models.map(m => [m.id, [m.name, m.realname || '', ...affiliationKeywords(m.traits, 'Bat Family')].join('\n').toLowerCase()]));
 function modelSearch(query) {
   const q = query.trim().toLowerCase();
   return m => !q || searchNames.get(m.id).includes(q);
@@ -135,6 +135,11 @@ function handToggleHTML() {
     </label>`;
 }
 
+// Идентификатор в сохранениях и название ключевого слова остаются прежними.
+function factionLabel(faction) {
+  return faction === 'Bat Family' ? 'Vigilantes' : faction;
+}
+
 function buildFactionCardsHTML() {
   const base = "img/menu/";
   return Object.entries(FACTION_ICON_MAP)
@@ -142,11 +147,12 @@ function buildFactionCardsHTML() {
     // Theory существует только в Eternal)
     .filter(([faction]) => faction === 'Unknown' || factionHasVisibleModels(faction))
     .map(([faction, iconFile]) => {
+      const label = escHtml(factionLabel(faction));
       const bgFile = iconFile.replace(/\.webp$/, "-bg.webp");
       return `
-        <div class="faction-card" data-faction="${faction}" tabindex="0" role="button" aria-label="${escHtml(faction)}" style="background-image: url('${base}${bgFile}');">
-          <img class="faction-icon" src="${base}${iconFile}" alt="${escHtml(faction)}" loading="lazy" decoding="async">
-          <span class="faction-card-name">${escHtml(faction)}</span>
+        <div class="faction-card" data-faction="${faction}" tabindex="0" role="button" aria-label="${label}" style="background-image: url('${base}${bgFile}');">
+          <img class="faction-icon" src="${base}${iconFile}" alt="${label}" loading="lazy" decoding="async">
+          <span class="faction-card-name">${label}</span>
         </div>`;
     }).join("");
 }
@@ -552,13 +558,14 @@ function getFactionRulesLines(faction) {
   const rules = factionCrewRules[faction];
   if (!rules) return [];
   const lines = [];
+  if (faction === 'Bat Family') lines.push(t('rule_vigilantes'));
   if (rules.onlyKeywordTrait) lines.push(t("rule_only_keyword_trait", { trait: rules.onlyKeywordTrait }));
   if (rules.ignoreStandardRankRequirements) lines.push(t("rule_ignore_rank_requirements"));
   if (rules.allowSameNameDifferentAlias) lines.push(t("rule_same_name_different_alias"));
   if (rules.mustHaveLeaderAsBoss) lines.push(t("rule_leader_as_boss"));
   if (rules.onlyAffiliationMembers) lines.push(t("rule_only_affiliation"));
-  if (rules.onlyBossAffiliationOrNoAffiliation) lines.push(t("rule_boss_affiliation_or_none"));
-  if (rules.onlyBossAffiliationObjectives) lines.push(t("rule_boss_affiliation_objectives"));
+  if (faction !== "Bat Family" && rules.onlyBossAffiliationOrNoAffiliation) lines.push(t("rule_boss_affiliation_or_none"));
+  if (faction !== "Bat Family" && rules.onlyBossAffiliationObjectives) lines.push(t("rule_boss_affiliation_objectives"));
   if (rules.rivalsExclusion) {
     lines.push(t("rule_rivals_blocks_affiliation", { faction: rules.rivalsExclusion }));
     lines.push(t("rule_affiliation_blocks_rivals", { faction: rules.rivalsExclusion }));
@@ -1031,7 +1038,7 @@ function renderCrewWarnings(id) {
   if (getCrewTotalRep() > BMG_REP_LIMIT) issues.push(t('rep_exceeded'));
   for (const m of crew) {
     for (const eq of m.equipment || []) {
-      if (!equipmentConditionsMet(eq, m)) issues.push(t('crew_equipment_issue', { name: m.name, item: eq.name }));
+      if (!isEquipmentRankEligible(eq, m) || !equipmentConditionsMet(eq, m)) issues.push(t('crew_equipment_issue', { name: m.name, item: eq.name }));
     }
   }
   box.hidden = !issues.length;
@@ -1095,7 +1102,8 @@ const RANK_ORDER = {
 // Сортирует модели по старшему рангу, затем по имени
 const rankOrder = new Map(models.map(m => [m.id, Math.min(999, ...getRanks(m).map(r => RANK_ORDER[r] || 999))]));
 function sortModelsByRank(list) {
-  return list.sort((a, b) => rankOrder.get(a.id) - rankOrder.get(b.id) || a.name.localeCompare(b.name));
+  const order = m => RANK_ORDER[m.rankByFaction?.[currentFaction]?.[0]] ?? rankOrder.get(m.id);
+  return list.sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }
 
 // HTML иконок рангов модели (используется в шапке полной карточки)
@@ -1116,6 +1124,7 @@ function renderMiniCardHTML(item, showButtons, showStats, showCollectionBtn) {
   // карточки, как и раньше. Раньше тут всегда брались все ranks разом, из-за
   // чего Sidekick, нанятый как Leader, подписывался "SIDEKICK / LEADER" —
   // расходилось с PDF-экспортом, где печатается именно rankUsed.
+  const keywords = affiliationKeywords(item.traits, currentFaction);
   const rankText = item.rankUsed ? item.rankUsed : (getRanks(item).length ? getRanks(item).join(' / ') : '—');
 
   // Основные характеристики модели прямо в мини-карточке — только в просмотре
@@ -1155,7 +1164,7 @@ ${cornerHTML ? `<div class="mini-card-corner">${cornerHTML}</div>` : ''}
 </div>
 <div class="mini-right-col">
   <div class="mini-name">${item.name}${item.eternal ? ` <span class="eternal-badge">${t('eternal_badge')}</span>` : ''}</div>
-  <div class="mini-rank-text">${rankText}</div>
+  <div class="mini-rank-text">${rankText}${keywords.length ? ' · ' + keywords.join(' / ') : ''}</div>
   <div class="mini-rep">${item.rep} Rep • $${showCollectionBtn ? item.funding || 0 : getEffectiveModelFunding(item.instance || item)}</div>
   ${statsHTML}
 </div>
@@ -1266,9 +1275,9 @@ function syncMiniCards(grid, items, builder) {
     const key = item.inCrew ? 'crew:' + item.uniqueId : 'model:' + item.id;
     const old = previous.get(key);
     previous.delete(key);
-    // Для модели вне отряда меняются только язык и кнопка коллекции.
+    // Подписи ключевых слов зависят от выбранной фракции.
     const badge = builder ? getEffectiveModelFunding(item.instance || item) : currentUser ? (isInCollection(item) ? 'yes' : 'no') : '';
-    if (!item.inCrew && old && old.lang === currentLang && old.badge === badge) return old;
+    if (!item.inCrew && old && old.lang === currentLang && old.faction === currentFaction && old.badge === badge) return old;
     const html = renderMiniCardHTML(item, builder, false, !builder);
     const flap = item.inCrew ? renderUpgradeFlapHTML(item, item.instance.equipment || []) : '';
     if (old && old.cardHTML === html && old.flapHTML === flap && old.instance === item.instance) return old;
@@ -1281,6 +1290,7 @@ function syncMiniCards(grid, items, builder) {
     const el = item.inCrew ? wrapCardWithUpgrades(card, item, flap) : card;
     el.cardKey = key;
     el.lang = currentLang;
+    el.faction = currentFaction;
     el.badge = badge;
     if (item.inCrew) el.cardHTML = html;
     el.flapHTML = flap;
@@ -1501,7 +1511,7 @@ const buildFullCardHTML = model => {
   const renderIcons = arr => arr.length
     ? arr.map(f => {
         const file = FACTION_ICON_MAP[f] || "UNKNOWN.webp";
-        return `<img src="img/menu/${file}" alt="${f}" class="faction-icon-small">`;
+        return `<img src="img/menu/${file}" alt="${escHtml(factionLabel(f))}" class="faction-icon-small">`;
       }).join(" ")
     : "—";
 
@@ -1841,6 +1851,7 @@ function removeEquipmentFromModel(modelName, eqName, uid) {
     const index = crewModel.equipment.findIndex(eq => eq.name === eqName);
     if (index !== -1) {
       crewModel.equipment.splice(index, 1);
+      if (eqName === "Traditional Way") revalidateCrewEquipment();
       updateCrewEquipmentCounts();
       modifiers = calculateModifiers();
       updateCrewBar();
@@ -2040,7 +2051,7 @@ function renderRosterPreviewCards() {
     </span>`;
   box.innerHTML = `
     <div class="roster-cards-panel">
-      <div class="obj-section-title">${t('obj_cards_title')} (${total}/${OBJECTIVE_DECK.size})</div>
+      <div class="obj-section-title">${t('obj_cards_title')} (${total}/${objectiveDeckRules().size})</div>
       <div class="roster-cards-chips">
         ${mandatory.map(c => chip(c, 1, true)).join('')}
         ${deck.map(e => chip(e.card, e.count, false)).join('')}
@@ -2255,7 +2266,7 @@ function exportRoster() {
 <head>
   <meta charset="utf-8">
   <base href="${document.baseURI}">
-  <title>BMG Roster — ${currentFaction || 'Unknown'} — ${totalRep} Rep</title>
+  <title>BMG Roster — ${escHtml(factionLabel(currentFaction) || 'Unknown')} — ${totalRep} Rep</title>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
@@ -2264,7 +2275,7 @@ function exportRoster() {
 <body>
   <section class="print-page print-summary">
     <div class="print-summary-head">
-      <h1>BMG CREW ROSTER — ${currentFaction || 'Unknown'}</h1>
+      <h1>BMG CREW ROSTER — ${escHtml(factionLabel(currentFaction) || 'Unknown')}</h1>
       <div class="sub">REP: ${totalRep} / ${BMG_REP_LIMIT} &nbsp;•&nbsp; FUNDING: $${usedFunding} / ${bmgFundingLimit()} &nbsp;•&nbsp; MODELS: ${crew.length}</div>
     </div>
     <table>

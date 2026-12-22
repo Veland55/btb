@@ -421,7 +421,7 @@ async function renderGame() {
 
 // Доступные ростеры: сохранения + текущий отряд из билдера
 function gameRosterOptions() {
-  const opts = mySaves.map((s, i) => ({ label: `${s.n} (${s.f})`, value: 'save:' + i }));
+  const opts = mySaves.map((s, i) => ({ label: `${s.n} (${factionLabel(s.f)})`, value: 'save:' + i }));
   if (typeof crew !== 'undefined' && crew.length && currentFaction) {
     opts.unshift({ label: t('current_crew'), value: 'crew' });
   }
@@ -429,7 +429,7 @@ function gameRosterOptions() {
 }
 
 function gameRosterByValue(value) {
-  if (value === 'crew') return serializeCrew(`${currentFaction} · ${getCrewTotalRep()} Rep`);
+  if (value === 'crew') return serializeCrew(`${factionLabel(currentFaction)} · ${getCrewTotalRep()} Rep`);
   const idx = parseInt(String(value).replace('save:', ''), 10);
   return mySaves[idx] || null;
 }
@@ -814,7 +814,7 @@ function rosterColumnHTML(player, titleKey, side) {
     <div class="game-roster">
       <div class="game-roster-head">
         <div class="game-roster-title">${t(titleKey)}</div>
-        <div class="game-roster-sub">👤 ${escHtml(player.name)} • ${escHtml(player.roster.f)} • ${totalRep} Rep</div>
+        <div class="game-roster-sub">👤 ${escHtml(player.name)} • ${escHtml(factionLabel(player.roster.f))} • ${totalRep} Rep</div>
       </div>
       ${rows.map((r, i) => {
         const st = trackEntry(side, i, r.model);

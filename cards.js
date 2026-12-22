@@ -4,10 +4,10 @@
 // вправо и кнопка 🃏 в топ-баре, обратно — свайп влево и кнопка назад.
 //
 // Правила набора (официальные, как в showObjectiveDeckRules):
-//   • колода — ровно OBJECTIVE_DECK.size карт;
+//   • колода — ровно objectiveDeckRules().size карт;
 //   • общих карт (без Affiliation) не больше, чем карт банды,
-//     и не больше OBJECTIVE_DECK.maxGeneral;
-//   • одиночных карт (max=1) не больше OBJECTIVE_DECK.maxSingle;
+//     и не больше objectiveDeckRules().maxGeneral;
+//   • одиночных карт (max=1) не больше objectiveDeckRules().maxSingle;
 //   • комплекты (max>1) добавляются и убираются только целиком;
 //   • персональные карты требуют модель (и ранг) в отряде;
 //   • обязательные карты банды (MANDATORY_CARDS) добавляются автоматически
@@ -45,7 +45,8 @@ function modelsByCardName(reqName) {
 // Персональные карты показываем только если требуемую модель (или носителя
 // требуемого трейта) вообще можно нанять в текущую банду — либо она уже в отряде
 function objCardModelHireable(card) {
-  const hireable = m => canHireInFaction(m, currentFaction) || crew.some(cm => cm.name === m.name);
+  const hireable = m => (canHireInFaction(m, currentFaction) && matchesBossKeyword(m.traits, BMG_BOSS, currentFaction))
+    || crew.some(cm => cm.name === m.name);
   if (card.reqModel) {
     return card.reqModel.flatMap(modelsByCardName).some(m =>
       (!card.reqRank || getRanks(m).some(r => card.reqRank.some(rr => r.toLowerCase().includes(rr.toLowerCase())))) &&
@@ -63,8 +64,10 @@ function objCardModelHireable(card) {
 // Карты, доступные текущей фракции (общие, карты этой банды и персональные
 // карты нанимаемых моделей)
 function objCardVisible(card) {
+  if (objectiveDeckRules().factionOnly && !card.faction?.includes(currentFaction)) return false;
   if (card.faction && !card.faction.includes(currentFaction)) return false;
   if (card.prevTrait && crewHasAnyTrait(card.prevTrait)) return false;
+  if (!matchesBossKeyword(card.reqTrait, BMG_BOSS, currentFaction)) return false;
   // Bat Family и Cults: правило onlyBossAffiliationObjectives раньше только
   // печаталось в описании фракции и ничего не фильтровало — банда могла набрать
   // карты целей любой аффилиации независимо от босса
@@ -128,6 +131,7 @@ function objDeckList() {
 }
 
 function objDeckStats() {
+  const limits = objectiveDeckRules();
   const s = { total: 0, general: 0, crewSpec: 0, single: 0, reqIssues: [], setIssues: [] };
   objDeckList().forEach(({ card, count }) => {
     s.total += count;
@@ -136,19 +140,20 @@ function objDeckStats() {
     if (count !== card.max) s.setIssues.push(card.name); // неполный комплект (из старого сохранения)
     if (!objCardRequirementMet(card) || !objCardVisible(card)) s.reqIssues.push(card.name);
   });
-  s.isLegal = s.total === OBJECTIVE_DECK.size
+  s.isLegal = s.total === limits.size
     && s.general <= s.crewSpec
-    && s.general <= OBJECTIVE_DECK.maxGeneral
-    && s.single <= OBJECTIVE_DECK.maxSingle
+    && s.general <= limits.maxGeneral
+    && s.single <= limits.maxSingle
     && !s.reqIssues.length && !s.setIssues.length;
   return s;
 }
 
 function objDeckWarnings(s) {
+  const limits = objectiveDeckRules();
   const w = [];
-  if (s.total !== OBJECTIVE_DECK.size) w.push(t('obj_need_total', { count: OBJECTIVE_DECK.size }));
-  if (s.general > s.crewSpec || s.general > OBJECTIVE_DECK.maxGeneral) w.push(t('obj_need_crew', { max: OBJECTIVE_DECK.maxGeneral }));
-  if (s.single > OBJECTIVE_DECK.maxSingle) w.push(t('obj_need_single', { max: OBJECTIVE_DECK.maxSingle }));
+  if (s.total !== limits.size) w.push(t('obj_need_total', { count: limits.size }));
+  if (s.general > s.crewSpec || s.general > limits.maxGeneral) w.push(t('obj_need_crew', { max: limits.maxGeneral }));
+  if (s.single > limits.maxSingle) w.push(t('obj_need_single', { max: limits.maxSingle }));
   if (s.setIssues.length) w.push(t('obj_need_full_sets') + ': ' + s.setIssues.join(', '));
   if (s.reqIssues.length) w.push(t('obj_need_req') + ': ' + s.reqIssues.join(', '));
   return w;
@@ -157,6 +162,7 @@ function objDeckWarnings(s) {
 // ======================== ДОБАВЛЕНИЕ / УДАЛЕНИЕ ========================
 // Карты с max>1 добавляются только полным комплектом — так требуют правила
 function addObjectiveCard(id) {
+  const limits = objectiveDeckRules();
   const card = objCardById(id);
   if (!card || crewCards[id]) return;
   // Запреты банды (prevTrait — например «A Lot Colder» у Mrs. Freeze закрывает
@@ -171,9 +177,9 @@ function addObjectiveCard(id) {
     return;
   }
   const s = objDeckStats();
-  if (s.total + card.max > OBJECTIVE_DECK.size) { showErrorToast(t('obj_card_full_deck', { count: OBJECTIVE_DECK.size })); return; }
-  if (card.max === 1 && s.single + 1 > OBJECTIVE_DECK.maxSingle) { showErrorToast(t('obj_single_limit', { max: OBJECTIVE_DECK.maxSingle })); return; }
-  if (card.general && s.general + card.max > OBJECTIVE_DECK.maxGeneral) { showErrorToast(t('obj_general_limit', { max: OBJECTIVE_DECK.maxGeneral })); return; }
+  if (s.total + card.max > limits.size) { showErrorToast(t('obj_card_full_deck', { count: limits.size })); return; }
+  if (card.max === 1 && s.single + 1 > limits.maxSingle) { showErrorToast(t('obj_single_limit', { max: limits.maxSingle })); return; }
+  if (card.general && s.general + card.max > limits.maxGeneral) { showErrorToast(t('obj_general_limit', { max: limits.maxGeneral })); return; }
   crewCards[id] = card.max;
   renderObjectiveCardsPage();
   updateDeckBadge();
@@ -256,15 +262,16 @@ function showObjectiveCardPreview(id, mandatory) {
 
 // Сводка колоды: счётчики и предупреждения — что ещё требуется добрать
 function objDeckSummaryHTML() {
+  const limits = objectiveDeckRules();
   const s = objDeckStats();
   const warnings = objDeckWarnings(s);
   const cls = ok => ok ? 'is-ok' : 'is-warn';
   return `
     <div class="obj-deck-summary ${s.isLegal ? 'is-ok' : ''}">
       <div class="obj-deck-counters">
-        <span class="${cls(s.total === OBJECTIVE_DECK.size)}">${t('obj_deck')}: <b>${s.total}/${OBJECTIVE_DECK.size}</b></span>
-        <span class="${cls(s.general <= s.crewSpec && s.general <= OBJECTIVE_DECK.maxGeneral)}">${t('obj_deck_general')}: <b>${s.general}</b> / ${t('obj_deck_crew')}: <b>${s.crewSpec}</b></span>
-        <span class="${cls(s.single <= OBJECTIVE_DECK.maxSingle)}">${t('obj_deck_single')}: <b>${s.single}/${OBJECTIVE_DECK.maxSingle}</b></span>
+        <span class="${cls(s.total === limits.size)}">${t('obj_deck')}: <b>${s.total}/${limits.size}</b></span>
+        <span class="${cls(s.general <= s.crewSpec && s.general <= limits.maxGeneral)}">${t('obj_deck_general')}: <b>${s.general}</b> / ${t('obj_deck_crew')}: <b>${s.crewSpec}</b></span>
+        <span class="${cls(s.single <= limits.maxSingle)}">${t('obj_deck_single')}: <b>${s.single}/${limits.maxSingle}</b></span>
         <button type="button" class="compendium-small-btn" title="${t('obj_deck_rules')}"
                 aria-label="${t('obj_deck_rules')}" onclick="showObjectiveDeckRules()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#rulesBookIcon"/></svg>
@@ -277,10 +284,11 @@ function objDeckSummaryHTML() {
 }
 
 function showObjectiveDeckRules() {
+  const limits = objectiveDeckRules();
   const rules = [
-    t('obj_rule_size', { count: OBJECTIVE_DECK.size }),
-    t('obj_rule_general', { max: OBJECTIVE_DECK.maxGeneral }),
-    t('obj_rule_single', { max: OBJECTIVE_DECK.maxSingle }),
+    t('obj_rule_size', { count: limits.size }),
+    t('obj_rule_general', { max: limits.maxGeneral }),
+    t('obj_rule_single', { max: limits.maxSingle }),
     t('obj_rule_sets'),
     t('obj_rule_mandatory')
   ];
@@ -366,7 +374,7 @@ function renderCardsMissionsPage() {
   visible.sort((a, b) => weight(a) - weight(b) || a.name.localeCompare(b.name));
 
   const summary = $('cardsMissionsSummary');
-  if (summary) summary.innerHTML = `<span>${currentFaction}</span> | ${t('obj_catalog')}: <span>${visible.length}</span>${mandatory.length ? ` | ${t('obj_mandatory')}: <span>${mandatory.length}</span>` : ''}`;
+  if (summary) summary.innerHTML = `<span>${escHtml(factionLabel(currentFaction))}</span> | ${t('obj_catalog')}: <span>${visible.length}</span>${mandatory.length ? ` | ${t('obj_mandatory')}: <span>${mandatory.length}</span>` : ''}`;
 
   renderObjectiveCardsGrid(box, mandatory, visible, { viewOnly: true });
 }
@@ -376,7 +384,8 @@ function renderObjectiveCardsPage() {
   if (!box || typeof OBJECTIVE_CARDS === 'undefined') return;
 
   const mandatory = mandatoryCardsForFaction();
-  const visible = OBJECTIVE_CARDS.filter(objCardVisible);
+  // Уже взятую карту из старого ростера можно снять даже при конфликте с Боссом.
+  const visible = OBJECTIVE_CARDS.filter(card => crewCards[card.id] || objCardVisible(card));
   // Порядок каталога: карты банды, затем персональные, затем общие; выбранные — первыми
   const weight = c => (crewCards[c.id] ? 0 : 4) + (c.faction ? 0 : c.general ? 2 : 1);
   visible.sort((a, b) => weight(a) - weight(b) || a.name.localeCompare(b.name));

@@ -12,6 +12,7 @@ function isCharacterOrTraitGated(eq) {
 // Может ли эта модель (по рангу/имени) вообще претендовать на покупку данного предмета —
 // без учёта прочих условий (трейты, необходимые персонажи и т.п.), которые проверяются отдельно
 function isEquipmentRankEligible(eq, crewModel) {
+  if (eq.retired || (eq.targetIds && !eq.targetIds.includes(crewModel.id))) return false;
   // Явное ограничение по рангу текстом условия, например "Only Henchman/Free Agents"
   const rankRestriction = (eq.conditions || []).find(c => /^Only (Henchman|Free Agent)/i.test(c.trim()));
   if (rankRestriction) {
@@ -50,6 +51,15 @@ function getEquipmentCost(eq) {
 // (наличие персонажа/трейта в банде, трейты самой модели и т.п.). Общая для
 // меню покупки и для перепроверки уже купленного (revalidateCrewEquipment)
 function equipmentConditionsMet(eq, crewModel) {
+  if (eq.name === 'Traditional Way') return !crew.some(hasFirearmOrBeam);
+  if (currentFaction === 'League of Shadows' && (eq.name === 'Bow' || eq.name === 'Katana'))
+    return getFactions(crewModel).includes(currentFaction) && hasTraditionalWay(crew);
+  if (eq.name === "Batman Inc." && crewModel.traits.some(tr => /^Bat-Armor\b/i.test(tr))) return false;
+  if (eq.name === "Batclaw" || eq.requiresBatclaw) {
+    const hasClaw = crewModel.traits.some(tr => /^(Batclaw|Grapple Gun)\b/.test(tr));
+    if (hasClaw !== !!eq.requiresBatclaw) return false;
+  }
+  if (eq.requiresThrowing && !crewModel.weapons?.some(w => w.traits?.includes("Throwing"))) return false;
   return (eq.conditions || []).every(cond => {
     const trimmed = cond.trim();
 
@@ -295,7 +305,7 @@ function openEquipmentMenu(model, cardElement, uid) {
         return;
       }
 
-      // 21 предмет добавляет ещё и Rep (Ancient Plants +40, The Turning +10, ...).
+      // Некоторые предметы добавляют ещё и Rep.
       // Проверялся только бюджет, поэтому отряд молча уезжал за лимит репутации.
       if ((eq.repCost || 0) && getCrewTotalRep() + eq.repCost > BMG_REP_LIMIT) {
         showErrorToast(t("equipment_exceeds_rep"));

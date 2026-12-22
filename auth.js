@@ -564,7 +564,7 @@ async function saveCurrentCrew() {
   const btn = document.getElementById('saveCrewBtn');
   if (btn) btn.disabled = true;
   try {
-    const def = `${currentFaction} · ${getCrewTotalRep()} Rep`;
+    const def = `${factionLabel(currentFaction)} · ${getCrewTotalRep()} Rep`;
     const input = await appPrompt(t('save_name_prompt'), def);
     if (input === null) return;
     const name = (input.trim() || def).slice(0, 40);
@@ -766,7 +766,7 @@ function renderAuthModal() {
     <div class="save-row">
       <div class="save-info">
         <div class="save-name">${s.n}</div>
-        <div class="save-meta">${authEsc(s.f)} • ${s.m.length} ${modelsWord(s.m.length)} • ${crewRepTotal(s)} / ${Number(s.r) || 0} Rep • ${new Date((Number(s.d) || 0) * 86400000).toLocaleDateString()}</div>
+        <div class="save-meta">${authEsc(factionLabel(s.f))} • ${s.m.length} ${modelsWord(s.m.length)} • ${crewRepTotal(s)} / ${Number(s.r) || 0} Rep • ${new Date((Number(s.d) || 0) * 86400000).toLocaleDateString()}</div>
       </div>
       <div class="save-actions">
         <button class="save-btn" onclick="loadSavedCrew(${i})">${t('load')}</button>

@@ -23,7 +23,7 @@ function resolveSavedEntry(entry, faction) {
 
   // В ранних списках без индекса предпочитаем родную фракцию и обычный формат.
   const rank = CODE_TO_RANK[code] || code;
-  const ranked = variants.filter(m => getRanks(m).includes(rank));
+  const ranked = variants.filter(m => getRanks(m, faction).includes(rank));
   const local = ranked.filter(m => getFactions(m).includes(faction));
   const choices = local.length ? local : ranked.length ? ranked : variants;
   return choices.find(m => !m.eternal) || choices[0];

@@ -1,7 +1,8 @@
 // ======================== HELPER ФУНКЦИИ ДЛЯ ФИЛЬТРАЦИИ И ПРОВЕРОК ========================
 
 // Получить список рангов модели
-function getRanks(model) {
+function getRanks(model, faction = currentFaction) {
+  if (model.rankByFaction?.[faction]) return model.rankByFaction[faction];
   if (!model.rank) return [];
   if (Array.isArray(model.rank)) return model.rank;
   if (typeof model.rank === 'string') {
@@ -125,14 +126,27 @@ function pairIssue(a, b) {
   const rival = getRivals(a).find(f => effectiveFactions(b).includes(f))
     || getRivals(b).find(f => effectiveFactions(a).includes(f));
   const names = () => [a.name, b.name].sort().join(' / ');
-  if (rival) return t('crew_rivals', { names: names(), faction: rival });
+  if (rival) return t('crew_rivals', { names: names(), faction: factionLabel(rival) });
   const avoids = (x, y) => aversionTargetsOf(x).some(target =>
     modelMatchesCharacter(y, target) || effectiveFactions(y).includes(target));
   if (avoids(a, b) || avoids(b, a)) return t('crew_aversion', { names: names() });
   return null;
 }
 
+function affiliationKeywords(traits, faction) {
+  return factionCrewRules[faction]?.affiliationKeywords?.filter(k => traits?.includes(k)) || [];
+}
+
+// Общие модели и цели без ключевых слов доступны обеим группам.
+function matchesBossKeyword(traits, boss, faction) {
+  if (!boss || !factionCrewRules[faction]?.affiliationKeywords) return true;
+  const required = affiliationKeywords(traits, faction);
+  return !required.length || required.some(k => boss.traits.includes(k));
+}
+
 function personalIssue(m, boss, faction) {
+  if (!matchesBossKeyword(m.traits, boss, faction))
+    return t('crew_keyword_mismatch', { name: m.name, boss: boss.name, faction: factionLabel(faction) });
   if (m.rankUsed === 'Leader' && m.traits.includes('Contractor') && faction !== 'Bane')
     return t('crew_contractor');
   if (boss && m !== boss && m.traits.includes('Incorruptible') &&
@@ -142,7 +156,17 @@ function personalIssue(m, boss, faction) {
 }
 
 // Один и тот же результат нужен при показе кандидатов, найме и удалении.
+function hasTraditionalWay(list) {
+  return list.some(m => m.equipment?.some(eq => eq.name === 'Traditional Way'));
+}
+
+function hasFirearmOrBeam(model) {
+  return model.weapons?.some(w => /\b(Firearm|Beam)\b/i.test(w.traits));
+}
+
 function dependencyError(model, list = crew, faction = currentFaction, boss = BMG_BOSS) {
+  if (faction === 'League of Shadows' && hasFirearmOrBeam(model) && hasTraditionalWay(list))
+    return ['model_excluded_by_equipment', { model: model.name, equipment: 'Traditional Way' }];
   if (model.traits.includes('Kobra Swarm') && !list.some(m => m.traits.includes('Void Priest')))
     return ['model_requires_other', { model: model.name, required: 'Void Priest' }];
   const dep = modelDependencyRules[model.name];
@@ -202,19 +226,23 @@ function isUnrecruitable(model) {
   return model.traits && model.traits.some(t => UNRECRUITABLE_TRAITS.includes(t));
 }
 
-// Справочник не зависит от текущего состава, слотов и бюджета.
-const factionCatalogs = new Map();
-function factionCatalog(faction) {
+// Пул найма билдера включает Unknown и учитывает правила закрытых команд.
+const hirePools = new Map();
+function hirePool(faction) {
   const key = faction + ':' + showEternal;
-  if (factionCatalogs.has(key)) return factionCatalogs.get(key);
+  if (hirePools.has(key)) return hirePools.get(key);
   const membersOnly = factionCrewRules[faction]?.onlyAffiliationMembers;
   const members = new Set(models.filter(m => canHireInFaction(m, faction) && (!membersOnly || getFactions(m).includes(faction))));
-  factionCatalogs.set(key, members);
+  hirePools.set(key, members);
   return members;
 }
 
 function catalogModels(faction) {
-  return Array.from(factionCatalog(faction));
+  // В справочнике нужна прямая аффилиация. Совмещённые ранги
+  // (например, Leader / Free Agent) оставляем по основному рангу.
+  return models.filter(m => (!m.eternal || showEternal)
+    && getFactions(m).includes(faction)
+    && getRanks(m, faction).some(rank => rank !== 'Free Agent'));
 }
 
 // Общие ограничения проверяем и перед показом, и при выборе ранга.
@@ -233,7 +261,7 @@ function factionError(model, faction) {
 }
 
 function getFactionEligibleModels(faction) {
-  const members = factionCatalog(faction);
+  const members = hirePool(faction);
   return models.filter(m => {
     if ((m.eternal && !showEternal) || isUnrecruitable(m)) return false;
     if (!members.has(m) && !(BMG_BOSS && bmgListHireException(m))) return false;

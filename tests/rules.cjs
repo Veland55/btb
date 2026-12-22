@@ -36,7 +36,77 @@ async function drop(name, blocked) {
   assert.equal(crew().includes(target), blocked);
 }
 
+function catalogRegression() {
+  start('Royal Flush');
+  const royal = run('OBJECTIVE_CARDS.filter(objCardVisible)');
+  assert.equal(royal.length, 52);
+  assert(royal.every(card => card.faction.includes('Royal Flush') && card.max === 1));
+  run('crewCards = Object.fromEntries(OBJECTIVE_CARDS.filter(objCardVisible).map(card => [card.id, 1]))');
+  assert(c.objDeckStats().isLegal);
+  assert.equal(c.gcDeckFromRoster(c.serializeCrew('royal')).length, 52);
+  assert.equal(c.objectiveDeckRules('GCPD').size, 30);
+  assert.equal(c.objectiveDeckRules('Royal Flush').size, 52);
+  run('crewCards[OBJECTIVE_CARDS.find(card => card.general).id] = 1');
+  assert(!c.objDeckStats().isLegal);
+
+  const byId = id => c.models.find(m => m.id === id);
+  const eq = (f, name) => c.equipmentPoolFor(f).find(e => e.name === name);
+  const ranked = (id, rankUsed) => ({ ...byId(id), rankUsed });
+  start('GCPD');
+  for (const id of [10077, 10081, 10415]) {
+    run('crew = []');
+    crew().push(ranked(id, 'Sidekick'));
+    assert(c.objCardRequirementMet(c.objCardById('character-assistance')));
+  }
+  assert.equal(c.getRanks(byId(10179))[0], 'Free Agent');
+  assert.equal(c.getRanks(byId(10179), 'Doom Patrol')[0], 'Sidekick');
+  assert.equal(byId(10179).stats.Strength, '3+');
+  assert.equal(c.resolveSavedEntry(['Cheshire', 'F'], 'League of Shadows').id, 10334);
+  assert.equal(c.resolveSavedEntry(['Cheshire', 'H'], 'Suicide Squad').id, 10680);
+  assert.equal(c.resolveSavedEntry(['Alfred Pennyworth', 'H', [], 541], 'GCPD').id, 10542);
+  assert.equal(c.resolveSavedEntry(['Alfred Pennyworth', 'H', [], 10679], 'GCPD').id, 10679);
+
+  start('Cults');
+  hire('Kobra');
+  assert(c.objCardVisible(c.objCardById('km-card-193')));
+  assert(!c.objCardVisible(c.objCardById('km-card-308')));
+  const magazine = eq('Cults', 'Magazine');
+  assert(c.equipmentConditionsMet(magazine, model('Kobra Cultist 1')));
+  assert(!c.equipmentConditionsMet(magazine, model('Underworlder 3')));
+  assert.equal(eq('Cults', 'Fervent Follower (Blackfire)').fundingCost, 100);
+  assert.equal(eq('Cults', 'Fervent Follower').fundingCost, 150);
+  assert(c.isEquipmentRankEligible(eq('Two-Face', 'Bribe'), ranked(10341, 'Henchman')));
+  assert(c.isEquipmentRankEligible(eq('Batman Who Laughs', 'Hunter'), ranked(10492, 'Free Agent')));
+  assert(c.isEquipmentRankEligible(eq('Suicide Squad', 'Magazine'), ranked(10441, 'Free Agent')));
+  assert(c.isEquipmentRankEligible(eq('Royal Flush', 'Halt!'), ranked(10420, 'Free Agent')));
+  assert(!c.isEquipmentRankEligible(eq('Royal Flush', 'Halt!'), ranked(10418, 'Leader')));
+  assert.equal(c.savedEquipment([null,null,[['Ancient Plants',200,40]]],c.equipmentPoolFor('Birds of Prey'))[0].repCost,40);
+  assert.equal(eq('Birds of Prey','Ancient Plants').repCost,30);
+
+  start('League of Shadows');
+  const way = eq('League of Shadows', 'Traditional Way');
+  const bow = eq('League of Shadows', 'Bow');
+  const hench = model('Mercenary 1');
+  assert(!c.isEquipmentRankEligible(way, { ...hench, rankUsed:'Henchman' }));
+  assert(!c.equipmentConditionsMet(bow, hench));
+  crew().push({ ...model('Nyssa al Ghul (Arkham Knight)'), equipment:[way] });
+  assert(c.equipmentConditionsMet(bow, hench));
+  assert(c.dependencyError(model('Barsad')));
+  start('Suicide Squad');
+  crew().push(ranked(10441,'Free Agent'));
+  assert(c.objCardRequirementMet(c.objCardById('km-card-111')));
+  assert.equal(c.objCardById('km-card-143').max, 3);
+  start('The Big Bang Theory', true);
+  for (const m of c.getFactionEligibleModels('The Big Bang Theory')) crew().push({ ...m, rankUsed: m.rank[0] });
+  for (let id = 138; id <= 150; id++) {
+    const card = c.objCardById('km-card-' + id);
+    assert(c.objCardVisible(card) && c.objCardRequirementMet(card), card.name);
+    assert(card.vp > 0);
+  }
+}
+
 async function test() {
+  catalogRegression();
   for (const name of ['Fright', 'Alexandra Kosov']) {
     const m = model(name);
     assert(m.funding > 0);
@@ -64,10 +134,57 @@ async function test() {
   hire('Batman');
   hire('Commissioner Gordon', 'Free Agent');
   assert(!c.affinityTargetInCrew(model('Batgirl (The Animated Series)')));
-  start('Bat Family');
+  // Vigilantes uses the old save key, with separate model and objective keywords.
+  const faction = 'Bat Family';
+  const item = name => c.equipmentPoolFor(faction).find(e => e.name === name);
+  const canBuy = (name, m) => c.isEquipmentRankEligible(item(name), m) && c.equipmentConditionsMet(item(name), m);
+  const visible = id => c.objCardVisible(c.objCardById(id));
+  assert.equal(c.factionLabel(faction), 'Vigilantes');
+  assert(c.buildFactionCardsHTML().includes('aria-label="Vigilantes"'));
+  start(faction);
   hire('Batman');
   reject('Clayface');
   assert.match(error, /Rivals/);
+  reject('Raven');
+  assert.match(error, /Vigilantes/);
+  assert(!c.getFactionEligibleModels(faction).includes(model('Kid Flash')));
+  assert(visible('patrol-report') && !visible('much-to-prove'));
+  hire('Alfred Pennyworth');
+  assert(canBuy('Batclaw', crew()[0]) && canBuy('Investigator', crew()[0]));
+  assert(!canBuy('Heroic Jump', crew()[0]));
+  const mixed = c.serializeCrew('mixed');
+  mixed.m.unshift(['Raven', 'H', [], model('Raven').id]);
+  mixed.b++;
+  c.restoreCrewFromSave(mixed);
+  assert.equal(crew().length, 3);
+  assert(c.tournamentRosterStats(mixed).issues.some(msg => msg.includes('Vigilantes')));
+
+  start(faction);
+  hire('Robin (Teen Titans)');
+  reject('Alfred Pennyworth');
+  hire('Raven');
+  const raven = crew()[0];
+  assert(visible('much-to-prove') && visible('seeking-the-trail') && !visible('patrol-report'));
+  assert(canBuy('Heroic Jump', raven) && !canBuy('Heroic Jump', crew()[1]));
+  assert.equal(item('Heroic Jump').fundingCost, 300);
+  assert(!canBuy('Batclaw', raven) && !canBuy('Investigator', raven));
+  assert(canBuy('Reconnaissance', raven) && !canBuy('Reconnaissance', crew()[1]));
+  assert(!canBuy('Radio', raven));
+  assert.equal(item('Magazine').fundingCost, 300);
+  assert.equal(c.equipmentPoolFor('GCPD').find(e => e.name === 'Magazine').fundingCost, 200);
+  const old = c.serializeCrew('old');
+  assert.equal(old.f, faction);
+  old.m[0][2] = [['Radio', 200, 0], ['Magazine', 200, 0]];
+  old.o = [['patrol-report', 3]];
+  c.restoreCrewFromSave(old);
+  assert.equal(JSON.stringify(c.serializeCrew('old').m), JSON.stringify(old.m));
+  assert(c.objDeckStats().reqIssues.length);
+  assert.equal(run('getCrewUsedFunding()'), 400 + model('Robin (Teen Titans)').funding + model('Raven').funding);
+  start(faction);
+  hire('Nightwing (Rebirth)');
+  assert(visible('patrol-report') && visible('much-to-prove'));
+  hire('Kid Flash');
+  hire('Alfred Pennyworth');
   start('League of Shadows', true);
   hire('Nyssa al Ghul (Arkham Knight)');
   reject('Talia Al Ghul');

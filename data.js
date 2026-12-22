@@ -6,10 +6,12 @@ const factionCrewRules = {
     onlyAffiliationMembers: true // Только персонажи из аффилиации
   },
   "Bat Family": {
+    affiliationKeywords: ["Bat Family", "Teen Titans"],
     onlyBossAffiliationOrNoAffiliation: true, // Только персонажи с аффилиацией Босса или без аффилиации
     onlyBossAffiliationObjectives: true // Только объективы с аффилиацией Босса или без аффилиации
   },
   "Cults": {
+    affiliationKeywords: ["Kobra Cultist", "Blackfire Cultist"],
     onlyBossAffiliationOrNoAffiliation: true, // Только персонажи с аффилиацией Босса или без аффилиации
     onlyBossAffiliationObjectives: true, // Только объективы с аффилиацией Босса или без аффилиации
     mustHaveLeaderAsBoss: true // Должен быть Leader как Босс
@@ -173,6 +175,44 @@ const modelAversionRules = {
 window.modelAversionRules = modelAversionRules;
 
 const equipmentByFaction = {
+  "Two-Face": [
+    { name: "Magazine", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains +1 Ammunition for one weapon."] },
+    { name: "Gas Mask", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Gas Mask trait."] },
+    { name: "C-4", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Explosive Gel trait."] },
+    { name: "Grapple Gun", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Grapple Gun trait."] },
+    { name: "Bribe", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Informer trait."] },
+    { name: "Brass Knuckles", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Reinforced Gloves trait."] },
+    { name: "Bulletproof Vest", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Bulletproof Vest trait."] },
+    { name: "Handcuffs", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Arrest trait."] },
+    { name: "Lockpick", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Runaway trait."] },
+    { name: "Backpack", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Backpack trait."] },
+    { name: "Vote for Harvey Dent Banner", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model's Inspire radius is increased by 4\"."], targetIds: [10624, 10050, 10260, 10344, 10351, 10134, 10288, 10342], targetModels: ["Leader"] },
+    { name: "Scarred Silver Dollar", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["This model's crew gains 1 Blood Money when this model removes an enemy model as a Casualty."], targetIds: [10624, 10050, 10260, 10344, 10351, 10134, 10288, 10342], targetModels: ["Leader"] },
+    { name: "Lace", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Sugar"], effects: ["Model's Close Combat attacks gain the Blunt (2) trait."], targetModels: ["Henchman"] },
+    { name: "Leather", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Spice"], effects: ["Model's Close Combat attacks gain the Bleed (2) trait."], targetModels: ["Henchman"] }
+  ],
+  "Batman Who Laughs": [
+    { name: "Bar", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model Gains the Death Pack trait."], targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"] },
+    { name: "Hunter", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["When this model attacks an enemy that has already activated this round, it gains +1 to Hit"], targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"] },
+    { name: "No Limits", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["When this model makes Efforts, it may suffer {BLOOD_ICON} instead of {STUN_ICON}"], targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"] },
+    { name: "Darkness", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Models within 4\" are always considered as affected by the Cover rule."], targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"] }
+  ],
+  "Cults": [
+    { name: "For the Kali Yuga!", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: ["Model has Kobra Cultist trait", "Kobra"], effects: ["Model gains the Expendable trait."], targetModels: ["Henchman"] },
+    { name: "Magazine", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains +1 Ammunition for one weapon."] },
+    { name: "Fervent Follower", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains the Fervent Follower trait."] },
+    { name: "Fervent Follower (Blackfire)", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: ["Model has Blackfire Cultist trait"], effects: ["Model gains the Fervent Follower trait."] },
+    { name: "Grapple Gun", fundingCost: 300, repCost: 0, maxPerCrew: 2, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains the Grapple Gun rule."] },
+    { name: "Cobras's Burst", fundingCost: 50, repCost: 0, maxPerCrew: 2, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains the Cobras's Burst trait."], targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"] },
+    { name: "Bulletproof Vest", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains the Bulletproof Vest trait."] },
+    { name: "Poison Catalyst", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Model has Kobra Cultist trait"], effects: ["Model gains the Poison Catalyst trait."] },
+    { name: "Bomb Specialist", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Model has Kobra Cultist trait", "Kobra"], effects: ["Model gains the Mine trait."], targetModels: ["Henchman"] },
+    { name: "Poison Training", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: ["Model has Kobra Cultist trait", "Lady Eve"], effects: ["Model gains the Poison Master trait."], targetModels: ["Sidekick", "Free Agent", "Henchman"] },
+    { name: "Growing Anger", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: ["Model has Blackfire Cultist trait"], effects: ["While you have more than 5 Faith points, this model gains a +1 bonus to its Attack dice rolls when performing Melee Attacks."], targetModels: ["Sidekick", "Free Agent", "Henchman"] },
+    { name: "Hidden Sniper", fundingCost: 300, repCost: 0, maxPerCrew: 1, conditions: ["Model has Blackfire Cultist trait"], effects: ["Model gains the Hidden Sniper trait."] },
+    { name: "Old Fighter", fundingCost: 0, repCost: 200, maxPerCrew: 1, conditions: ["Model has Blackfire Cultist trait"], effects: ["Model gains +1 to its Defense Skill."] },
+    { name: "Old Runner", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Model has Blackfire Cultist trait"], effects: ["Model gains +4 to its Movement Skill."] }
+  ],
   "GCPD": [
     { name: "Magazine", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["+1 to Ammunition for one weapon."] },
     { name: "Flashlight", fundingCost: 50, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Lantern rule."] },
@@ -219,48 +259,26 @@ const equipmentByFaction = {
     { name: "Improved Bat-Armor", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox", "Model has Bat-Armor MK II trait"], group: "Lucius's Inventions", effects: ["Model gains +1 to Defense rolls while it also benefits from the Bat-Armor MK II trait."] },
     { name: "Improved Reinforced Gloves", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox", "Model has Reinforced Gloves trait"], group: "Lucius's Inventions", effects: ["When this model attacks unarmed using the Reinforced Gloves trait, it also imposes a -1 to the target to Block."] }
   ],
-  // Список был почти пуст (только The Turning + Lucius's Inventions), из-за чего у банды
-  // Bat Family не хватало 34 из 39 предметов из общего пула "Batman Crew" (см. compendium.html
-  // #eq-batman) — большинству моделей в билдере просто нечего было покупать. Дублируем полный
-  // список из GCPD (тот же пул экипировки согласно официальному компендиуму).
+  // Vigilantes (Knight Models gamedata, affiliation 5). Ключ сохранений остаётся Bat Family.
   "Bat Family": [
-    { name: "Magazine", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["+1 to Ammunition for one weapon."] },
-    { name: "Flashlight", fundingCost: 50, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Lantern rule."] },
-    { name: "Handcuffs", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Arrest rule."] },
-    { name: "Whistle", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Halt/Stop rule."] },
-    { name: "Street Patrol", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Street Guy rule."] },
-    { name: "Intensive Training", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Teamwork (1) (All) rule."] },
-    { name: "Radio", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["This model is always treated as though it were within range of it's Boss's Inspire trait."] },
-    { name: "Antidote", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model is immune to the Poison Status."] },
-    { name: "Grapple Gun", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Batclaw/Grapple Gun rule."] },
-    { name: "Helmet", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Hardened rule."] },
-    { name: "Patrol Training", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Undercover rule."] },
-    { name: "Gas Mask", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Gas Mask rule."] },
-    { name: "Riot Gear", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["The models gains the Football Gear rule."] },
-    { name: "Medic", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Medic rule."] },
-    { name: "Swat Special Training", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: ["Model has Elite (SWAT) trait"], effects: ["Choose: Tracking or Precise Aim rule."] },
-    { name: "Upgraded Batsuit", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Bruce Wayne"], effects: ["+1 to Endurance."] },
-    { name: "Kevlar Cowl", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Bruce Wayne"], effects: ["Immunity to CRT."] },
-    { name: "EMP", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], effects: ["Model Gains the EMP rule."] },
-    { name: "Martial Arts Training", fundingCost: 100, repCost: 2, maxPerCrew: 1, conditions: ["Bruce Wayne"], effects: ["Model gains the Martial Artist rule."], targetModels: ["Sidekick", "Free Agent"] },
-    { name: "Mentor", fundingCost: 100, repCost: 3, maxPerCrew: 1, conditions: ["Bruce Wayne"], effects: ["Model gains the Hidden Boss rule."], targetModels: ["Sidekick", "Free Agent"] },
-    { name: "Hidden Magazine", fundingCost: 300, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], effects: ["+1 to Ammunition for one weapon."], targetModels: ["Leader", "Sidekick"] },
-    { name: "Morality", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Batman"], effects: ["Model gains Moral Compass and Demotivate rules."] },
-    { name: "Circus Training", fundingCost: 200, repCost: 5, maxPerCrew: 1, conditions: ["Dick Grayson"], effects: ["Model gains the Acrobat rule."] },
-    { name: "Runner", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: ["Dick Grayson"], effects: ["Model gains the Tireless rule."] },
-    { name: "Command Center Support", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: ["Oliver Queen"], effects: ["Model gains the Scheming (2) rule."] },
-    { name: "Tactical Gloves", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: ["Oliver Queen"], targetModels: ["Oliver Queen"], effects: ["Gains Reinforced Gloves rule."] },
-    { name: "Hi-Tech Ammo", fundingCost: 150, repCost: 2, maxPerCrew: 1, conditions: ["Roy Harper"], effects: ["One ranged weapon gains Bleed (2)."] },
-    { name: "Officer Training", fundingCost: 100, repCost: 2, maxPerCrew: 1, conditions: ["Kathy Kane"], effects: ["Model gains the Follow Me! rule."] },
-    { name: "Inspiring Presence", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: ["Tim Drake"], targetModels: ["Tim Drake"], effects: ["Model gains Leadership rule."] },
-    { name: "Watch Tower", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Barbara Gordon"], targetModels: ["Batgirl"], effects: ["Model gains Exhaustive Planner rule."] },
-    { name: "Deadly Weapons", fundingCost: 150, repCost: 2, maxPerCrew: 1, conditions: ["Red Hood (Arkham Knight)"], targetModels: ["Red Hood Arkham Knight"], effects: ["Weapons gain the Silencer rule."] },
-    { name: "Heliport", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: ["James Gordon"], targetModels: ["James Gordon"], effects: ["When you use the Air Support rule, target an enemy model affected by the template, the target receives a Ranged attack with ROF 1, the Firearm weapon special rule and damage {BLOOD_ICON}{BLOOD_ICON} which ignores the Cover Rule."] },
-    { name: "Sergeant Training", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: ["James Gordon"], effects: ["Model gains the Order rule."] },
-    { name: "Feline Stalk", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Selina Kyle"], targetModels: ["Selina Kyle"], effects: ["Model gains Tracking rule."] },
-    { name: "The Turning", fundingCost: 200, repCost: 10, maxPerCrew: 4, conditions: ["Vampire Queen in crew"], effects: ["Model gains the Vampire rule."] },
-    { name: "Improved Batclaw", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox"], group: "Lucius's Inventions", effects: ["Only purchasable by models with the Batclaw/Grapple Gun trait. Batclaw/Grapple Gun range increases from 6\" to 8\"."] },
-    { name: "Improved Batlings", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox"], group: "Lucius's Inventions", effects: ["Only purchasable by models with a weapon with the Throwing trait. Ranged Attacks with that weapon gain +1 to Hit and always hit the Strength die on a 3+, ignoring the wielder's Strength."] },
+    { name: "Magazine", fundingCost: 300, repCost: 0, maxPerCrew: 1, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], effects: ["Add 1 Ammunition to one weapon."] },
+    { name: "Handcuffs", fundingCost: 300, repCost: 0, maxPerCrew: 2, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], effects: ["Model gains the Arrest trait."] },
+    { name: "Moment of Glory", fundingCost: 150, repCost: 0, maxPerCrew: 1, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], effects: ["Once per game, at the start of this model’s activation, it can benefit from the Boss’s Inspire as a Henchman until the round ends."] },
+    { name: "Reconnaissance", fundingCost: 300, repCost: 0, maxPerCrew: 1, targetModels: ["Free Agent", "Henchman"], effects: ["Model gains the Undercover rule."] },
+    { name: "Heroic Jump", fundingCost: 300, repCost: 0, maxPerCrew: 1, conditions: ["Model has Teen Titans trait"], effects: ["Model gains the Super Jump trait."] },
+    { name: "Batclaw", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Model has Bat Family trait"], effects: ["Model gains the Batclaw trait."] },
+    { name: "Investigator", fundingCost: 200, repCost: 0, maxPerCrew: 1, targetModels: ["Sidekick", "Free Agent", "Henchman"], conditions: ["Model has Bat Family trait"], effects: ["Model gains the Investigator trait."] },
+    { name: "Upgraded Batsuit", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Bruce Wayne"], effects: ["Model gains +1 to Endurance."] },
+    { name: "Batman Inc.", fundingCost: 300, repCost: 3, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Sidekick", "Free Agent"], effects: ["Model gains the Bat-Armor MK II trait. A model cannot have more than one Bat-Armor trait."] },
+    { name: "Martial Arts Training", fundingCost: 100, repCost: 2, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Sidekick", "Free Agent"], effects: ["Model gains the Martial Artist rule."] },
+    { name: "Mentor", fundingCost: 200, repCost: 3, maxPerCrew: 1, conditions: ["Bruce Wayne"], targetModels: ["Sidekick", "Free Agent"], effects: ["Model gains the Hidden Boss rule."] },
+    { name: "Circus Training", fundingCost: 200, repCost: 5, maxPerCrew: 1, conditions: ["Dick Grayson"], targetModels: ["Sidekick", "Free Agent"], effects: ["Model gains the Acrobat trait."] },
+    { name: "Command Center Support", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: ["Oliver Queen"], targetModels: ["Henchman"], effects: ["Model gains the Scheming (2) trait."] },
+    { name: "Tactical Gloves", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: ["Oliver Queen"], targetModels: ["Oliver Queen"], effects: ["Model gains the Reinforced Gloves trait."] },
+    // Уникальный предмет для Batgirl (Vampire Queen) из более позднего выпуска.
+    { name: "The Turning", fundingCost: 200, repCost: 10, maxPerCrew: 4, conditions: ["Vampire Queen in crew", "Model has Vampire Queen trait cannot purchase"], effects: ["Model gains the Vampire rule."] },
+    { name: "Improved Batclaw", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox"], requiresBatclaw: true, group: "Lucius's Inventions", effects: ["Only purchasable by models with the Batclaw/Grapple Gun trait. Batclaw/Grapple Gun range increases from 6\" to 8\"."] },
+    { name: "Improved Batlings", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox"], requiresThrowing: true, group: "Lucius's Inventions", effects: ["Only purchasable by models with a weapon with the Throwing trait. Ranged Attacks with that weapon gain +1 to Hit and always hit the Strength die on a 3+, ignoring the wielder's Strength."] },
     { name: "Improved Bat-Armor", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox", "Model has Bat-Armor MK II trait"], group: "Lucius's Inventions", effects: ["Model gains +1 to Defense rolls while it also benefits from the Bat-Armor MK II trait."] },
     { name: "Improved Reinforced Gloves", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: ["Lucius Fox", "Model has Reinforced Gloves trait"], group: "Lucius's Inventions", effects: ["When this model attacks unarmed using the Reinforced Gloves trait, it also imposes a -1 to the target to Block."] }
   ],
@@ -273,6 +291,7 @@ const equipmentByFaction = {
     { name: "Improvised Armor", fundingCost: 0, repCost: 150, maxPerCrew: 1, conditions: [], effects: ["Model gains the Hockey Gear rule."] },
     { name: "Gas Mask", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Gas Mask rule."] },
     { name: "Antidote", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model is immune to the Poison Status."] },
+    { name: "Poison Training (Punchline)", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Poison Master trait."], targetModels: ["Punchline"] },
     { name: "Poison Training", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Poison Master trait."] },
     { name: "Mental Torture", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Aggressive Schizophrenia trait."] },
     { name: "Joker's Gas", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Joker's Gas trait."] },
@@ -405,7 +424,7 @@ const equipmentByFaction = {
     { name: "Poison Training", fundingCost: 50, repCost: 0, maxPerCrew: 1, conditions: ["Cheshire"], effects: ["Model gains the Poison Master trait."] },
     { name: "Military Progress", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: ["Bane"], effects: ["Model gains the Veteran trait."] },
     { name: "Bow training", fundingCost: 100, repCost: 0, maxPerCrew: 1, conditions: ["Nyssa al Ghul"], effects: ["Model gains the Shooter rule."] },
-    { name: "Traditional Way", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["This Crew can't recruit models with weapons with firearm or beam rules; instead, Henchmen/Free Agents can buy the Bow and Katana equipment."] },
+    { name: "Traditional Way", fundingCost: 0, repCost: 0, maxPerCrew: 1, targetModels: ["Leader"], conditions: [], effects: ["This crew cannot recruit models armed with Firearm or Beam weapons. Affiliated Henchmen may buy Bow and Katana."] },
     { name: "Bow", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], weapon: { name: "Bow", damage: "🩸 🩸", rof: 1, ammo: 2, traits: "Mechanical / Aim" }, effects: ["Model gains the following weapon: Bow — RoF 1, Ammo 2, Mechanical/Aim."] },
     { name: "Katana", fundingCost: 100, repCost: 5, maxPerCrew: 2, conditions: [], weapon: { name: "Katana", damage: "🩸 🩸", rof: "-", ammo: "-", traits: "Handy / Sharp" }, effects: ["Model gains the following weapon: Katana — Handy/Sharp."] }
   ],
@@ -423,8 +442,8 @@ const equipmentByFaction = {
     { name: "Smash 'n Grab", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Dr. Harleen Quinzel"], effects: ["Close Combat attacks gain the Steal trait."] },
     { name: "Corrosive Blood", fundingCost: 50, repCost: 0, maxPerCrew: 3, conditions: ["Dr. Pamela Lillian Isley"], effects: ["On casualty, contact models take 🩸 if fail Endurance."] },
     { name: "Mutation Serum", fundingCost: 200, repCost: 3, maxPerCrew: 1, conditions: ["Dr. Pamela Lillian Isley", "Model has Plant trait cannot purchase"], effects: ["Model gains Tough Skin and Desensitized traits."] },
-    { name: "Modified Pheromones", fundingCost: 150, repCost: 5, maxPerCrew: 1, conditions: ["Dr. Pamela Lillian Isley", "Model has Plant trait cannot purchase"], targetModels: ["Leader", "Sidekick", "Free Agent"], effects: ["Control Pheromones targets 2 enemies."] },
-    { name: "Ancient Plants", fundingCost: 200, repCost: 40, maxPerCrew: 1, conditions: ["Dr. Pamela Lillian Isley", "Only Plants"], effects: ["Invulnerability (1), Tough Skin, +1 skills (except Endurance), +3 Endurance, 6\" action radius."] },
+    { name: "Modified Pheromones", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: [], targetModels: ["Leader", "Sidekick", "Free Agent"], targetIds: [10623, 10652, 10357, 10354, 10438], effects: ["When this model uses the Control Pheromones trait, the targeted model adds 1 additional dice and adds all the 3 results together while taking that Hypnotize Willpower roll. If the target Efforts to add an additional die to the Willpower roll, then they must roll 4D6 and then choose 3 of them."] },
+    { name: "Ancient Plants", fundingCost: 200, repCost: 30, maxPerCrew: 1, conditions: ["Dr. Pamela Lillian Isley", "Only Plants"], effects: ["Invulnerability (1), Tough Skin, +1 skills (except Endurance), +3 Endurance, 6\" action radius."] },
     { name: "Watch Tower", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Barbara Gordon"], targetModels: ["Barbara Gordon"], effects: ["Model gains Exhaustive Planner rule."] },
     { name: "Radio", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Barbara Gordon"], effects: ["Always within Boss's Inspire range."] },
     { name: "Pitch Perfect Vocals", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Dinah Lance"], targetModels: ["Dinah Lance"], effects: ["Model gains the Mixed Combat Style trait."] },
@@ -438,7 +457,7 @@ const equipmentByFaction = {
     { name: "C-4", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Explosive Gel trait."] },
     { name: "Gas Mask", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Gas Mask trait."] },
     { name: "Silencer", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["One ranged weapon gains the Silencer trait."] },
-    { name: "Acid Coating", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model's Close Combat attacks gain Acid."] },
+    { name: "Acid Coating", fundingCost: 150, repCost: 0, maxPerCrew: 2, targetModels: ["Leader"], conditions: ["Sal Maroni"], effects: ["Model's Close Combat attacks gain Acid."] },
     { name: "Bulletproof Vest", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Bulletproof Vest rule."] },
     { name: "Brass Knuckles", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains the Reinforced Gloves trait."] },
     { name: "The Cleaner", fundingCost: 100, repCost: 0, maxPerCrew: 100, conditions: [], effects: ["Draw 1 Objective card on revealing enemy Suspect."] },
@@ -479,7 +498,7 @@ const equipmentByFaction = {
   ],
   "Royal Flush": [
     { name: "Magazine", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["+1 to Ammunition for one weapon."] },
-    { name: "Halt!", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Stop! trait."] },
+    { name: "Halt!", fundingCost: 150, repCost: 0, maxPerCrew: 1, targetModels: ["Free Agent", "Henchman"], conditions: [], effects: ["Model gains the Stop! trait."] },
     { name: "Comrades", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Model gains Teamwork (1) (Spades, Clubs, Diamonds, Hearts)."] },
     { name: "Royal Communication Device", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Radio trait."] },
     { name: "Grapple Gun", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Model gains the Grapple Gun trait."] },
@@ -493,10 +512,10 @@ const equipmentByFaction = {
     { name: "Poison Training", fundingCost: 250, repCost: 0, maxPerCrew: 1, conditions: ["Punchline"], targetModels: ["Punchline"], effects: ["Model gains the Poison Master trait."] }
   ],
   "Suicide Squad": [
-    { name: "Airborne Deployment", fundingCost: 300, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Reserve one model; deploy round 2+ on board edge."] },
-    { name: "Aerial Locator System", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["Once per game, illuminate target model as Lantern."] },
-    { name: "Magazine", fundingCost: 300, repCost: 0, maxPerCrew: 1, conditions: [], effects: ["+1 to Ammunition for one weapon."] },
-    { name: "Back on Track", fundingCost: 150, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Reset Task counter with Cranial Bomb."] },
+    { name: "Airborne Deployment", fundingCost: 300, repCost: 0, maxPerCrew: 2, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], conditions: [], effects: ["Reserve one model; deploy round 2+ on board edge."] },
+    { name: "Aerial Locator System", fundingCost: 200, repCost: 0, maxPerCrew: 1, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], conditions: [], effects: ["Once per game, illuminate target model as Lantern."] },
+    { name: "Magazine", fundingCost: 300, repCost: 0, maxPerCrew: 1, targetModels: ["Leader", "Sidekick", "Free Agent", "Henchman"], conditions: [], effects: ["+1 to Ammunition for one weapon."] },
+    { name: "Back on Track", fundingCost: 150, repCost: 0, maxPerCrew: 2, targetModels: ["Free Agent", "Henchman"], conditions: [], effects: ["Reset Task counter with Cranial Bomb."] },
     { name: "Right Motivation", fundingCost: 200, repCost: 0, maxPerCrew: 2, conditions: [], effects: ["Free Manipulate action if no Task counter."] },
     { name: "Modified Pheromone", fundingCost: 100, repCost: 0, maxPerCrew: 2, conditions: ["Poison Ivy", "Model has Control Pheromones trait"], effects: ["When this model uses the Control Pheromones trait, the targeted model adds 1 additional dice and adds all the 3 results together while taking that Hypnotize Willpower roll. If the target Efforts to add an additional die to the Willpower roll, then they must roll 4D6 and then choose 3 of them."] },
     { name: "Father Teamwork", fundingCost: 150, repCost: 0, maxPerCrew: 1, conditions: ["Deathstroke (Vanguard Team)"], targetModels: ["Deathstroke (Vanguard Team)"], effects: ["Teamwork (1) (Ravager (Vanguard Team))."] },
@@ -548,12 +567,20 @@ const personalEquipment = [
 // Всё снаряжение, которое может встретиться в отряде фракции: каталог фракции
 // плюс личные карты моделей. Через эту функцию идут и меню покупки, и загрузка
 // сохранений — иначе личные карты терялись бы при восстановлении ростера.
+// Раньше каталог Vigilantes копировал GCPD. Сохраняем описания старых
+// покупок при чтении, но не предлагаем снятые предметы для нового найма.
+const retiredVigilantesEquipment = equipmentByFaction.GCPD
+  .filter(old => !equipmentByFaction["Bat Family"].some(eq => eq.name === old.name))
+  .map(eq => ({ ...eq, retired: true }));
+
 function equipmentPoolFor(faction) {
-  return [...(equipmentByFaction[faction] || []), ...personalEquipment];
+  const pool = [...(equipmentByFaction[faction] || []), ...personalEquipment];
+  if (faction === "Bat Family") pool.push(...retiredVigilantesEquipment);
+  return pool;
 }
 
 // id — постоянный номер для сохранений и коллекции. Новым моделям выдавать следующий
-// свободный номер (>10678), не менять и не переиспользовать. legacyIndices — позиции
+// свободный номер (>10687), не менять и не переиспользовать. legacyIndices — позиции
 // одноимённых вариантов в старых версиях каталога до d7c29ea включительно.
 const models = [
   {
@@ -2649,7 +2676,7 @@ const models = [
       },
       {
         "name": "Hook",
-        "stars": 1,
+        "damage": "🩸★",
         "rof": "-",
         "ammo": "-",
         "traits": "Reach (1) / Sharp"
@@ -3454,7 +3481,7 @@ const models = [
       {
         "name": "Bow (Kryptonite Arrow)",
         "damage": "🩸🩸🩸🩸",
-        "rof": 4,
+        "rof": 1,
         "ammo": 1,
         "traits": "Aim / Kryptonite / Mechanical / Acceleration"
       }
@@ -4099,7 +4126,7 @@ const models = [
       "Instinctive Shooting",
       "Put More Effort",
       "Sharpshooter",
-      "Teamwork (2) (Black Canary)"
+      "Teamwork (2) (Black Canary (The Animated Series))"
     ],
     "weapons": [
       {
@@ -4975,7 +5002,7 @@ const models = [
       "Canary Cry",
       "Martial Artist",
       "Team Player",
-      "Teamwork (2) (Green Arrow)"
+      "Teamwork (2) (Green Arrow (The Animated Series))"
     ],
     "weapons": [
       {
@@ -5684,7 +5711,7 @@ const models = [
       "Attack": 3,
       "Defense": 3,
       "Strength": "5+",
-      "Movement": 10,
+      "Movement": 8,
       "Willpower": 5,
       "Endurance": 5
     },
@@ -5949,7 +5976,7 @@ const models = [
       "Attack": 3,
       "Defense": 3,
       "Strength": "4+",
-      "Movement": 6,
+      "Movement": 8,
       "Willpower": 6,
       "Endurance": 5
     },
@@ -6464,7 +6491,7 @@ const models = [
       "Defense": 3,
       "Strength": "4+",
       "Movement": 8,
-      "Willpower": 5,
+      "Willpower": 4,
       "Endurance": 5
     },
     "traits": [
@@ -6497,7 +6524,7 @@ const models = [
       "Defense": 3,
       "Strength": "4+",
       "Movement": 8,
-      "Willpower": 5,
+      "Willpower": 4,
       "Endurance": 5
     },
     "traits": [
@@ -6630,7 +6657,7 @@ const models = [
       "Defense": 2,
       "Strength": "4+",
       "Movement": 10,
-      "Willpower": 5,
+      "Willpower": 4,
       "Endurance": 5
     },
     "traits": [
@@ -6697,7 +6724,7 @@ const models = [
       "Defense": 2,
       "Strength": "4+",
       "Movement": 8,
-      "Willpower": 5,
+      "Willpower": 4,
       "Endurance": 5
     },
     "traits": [
@@ -6955,7 +6982,7 @@ const models = [
       "Defense": 2,
       "Strength": "4+",
       "Movement": 8,
-      "Willpower": 5,
+      "Willpower": 4,
       "Endurance": 5
     },
     "traits": [
@@ -7220,7 +7247,7 @@ const models = [
       "Business Agent",
       "Drop It!",
       "Handyman",
-      "Lieutenant (Carmine Falcone)",
+      "Lieutenant (Carmine Falcone (John Turturro))",
       "Order",
       "Protect Me!"
     ],
@@ -7261,7 +7288,7 @@ const models = [
       "Acrobat",
       "Backpack",
       "Bat-Lenses",
-      "Combo (Weapon)",
+      "Combo (Unarmed)",
       "Disguise",
       "Don't Mind Me",
       "Thief"
@@ -7386,6 +7413,8 @@ const models = [
 {
     "id": 10174,
     "name": "Beast Boy - Human (Teen Titans)",
+    "realname": "Garfield Mark Logan",
+    "base": "30mm",
     "rep": 50,
     "funding": 0,
     "rank": ["Henchman"],
@@ -7393,8 +7422,8 @@ const models = [
     "img": "img/BeastBoy_Human.webp",
     "stats": {
       "Attack": 3,
-      "Defense": 5,
-      "Strength": 5,
+      "Defense": 3,
+      "Strength": "5+",
       "Movement": 10,
       "Willpower": 6,
       "Endurance": 6
@@ -7410,7 +7439,10 @@ const models = [
   },
   {
     "id": 10175,
+    "rankByFaction": { "GCPD": ["Sidekick"] },
     "name": "The Chief",
+    "realname": "Niles Caulder",
+    "base": "30mm",
     "rep": 70,
     "funding": 200,
     "rank": ["Leader"],
@@ -7418,8 +7450,8 @@ const models = [
     "img": "img/The_Chief.webp",
     "stats": {
       "Attack": 3,
-      "Defense": 4,
-      "Strength": 4,
+      "Defense": 3,
+      "Strength": "4+",
       "Movement": 6,
       "Willpower": 8,
       "Endurance": 6
@@ -7447,7 +7479,10 @@ const models = [
   },
   {
     "id": 10176,
+    "rankByFaction": { "GCPD": ["Free Agent"] },
     "name": "Elasti-Girl",
+    "realname": "Rita Starr",
+    "base": "30mm",
     "rep": 61,
     "funding": 0,
     "rank": ["Sidekick"],
@@ -7474,7 +7509,10 @@ const models = [
   },
   {
     "id": 10177,
+    "rankByFaction": { "GCPD": ["Henchman"] },
     "name": "Crazy Jane",
+    "realname": "Kay Challis",
+    "base": "30mm",
     "rep": 55,
     "funding": 0,
     "rank": ["Sidekick"],
@@ -7482,8 +7520,8 @@ const models = [
     "img": "img/Crazy_Jane.webp",
     "stats": {
       "Attack": 3,
-      "Defense": 5,
-      "Strength": 5,
+      "Defense": 3,
+      "Strength": "5+",
       "Movement": 10,
       "Willpower": 6,
       "Endurance": 6
@@ -7513,7 +7551,10 @@ const models = [
   },
   {
     "id": 10178,
+    "rankByFaction": { "GCPD": ["Free Agent"] },
     "name": "Negative Man",
+    "realname": "Lawrence Michael Trainor",
+    "base": "30mm",
     "rep": 79,
     "funding": 0,
     "rank": ["Sidekick"],
@@ -7521,8 +7562,8 @@ const models = [
     "img": "img/Negative_Man.webp",
     "stats": {
       "Attack": 3,
-      "Defense": 4,
-      "Strength": 4,
+      "Defense": 3,
+      "Strength": "4+",
       "Movement": 10,
       "Willpower": 7,
       "Endurance": 6
@@ -7546,7 +7587,10 @@ const models = [
   },
   {
     "id": 10179,
+    "rankByFaction": { "GCPD": ["Free Agent"] },
     "name": "Robotman",
+    "realname": "Clifford Steele",
+    "base": "30mm",
     "rep": 85,
     "funding": 0,
     "rank": ["Sidekick"],
@@ -7555,7 +7599,7 @@ const models = [
     "stats": {
       "Attack": 4,
       "Defense": 3,
-      "Strength": 8,
+      "Strength": "3+",
       "Movement": 8,
       "Willpower": 7,
       "Endurance": 9
@@ -7679,6 +7723,7 @@ const models = [
       "Endurance": 14
     },
     "traits": [
+      "Titan Dose (4)",
       "Charge",
       "Huge",
       "Recover the Titan",
@@ -9694,7 +9739,7 @@ const models = [
     "weapons": [
       {
         "name": "Joker's Gas Grenades",
-        "damage": "🩸",
+        "damage": "-",
         "rof": 1,
         "ammo": 2,
         "traits": "Explosive / Gas / Grenade / S. Range / Enervating (1) / Poison"
@@ -9916,7 +9961,7 @@ const models = [
       "Defense": 4,
       "Strength": "4+",
       "Movement": 8,
-      "Willpower": 8,
+      "Willpower": 6,
       "Endurance": 7
     },
     "traits": ["Charm", "Distract", "Electric Handshake", "Kaos Agent", "Psycho", "Scheming (1)", "Trickster"],
@@ -11870,6 +11915,7 @@ const models = [
       "Endurance": 7
     },
     "traits": [
+      "Small",
       "Bulletproof Vest",
       "Handyman",
       "Iceberg Lounge",
@@ -14743,6 +14789,7 @@ const models = [
     "funding": 0,
     "rank": ["Henchman"],
     "faction": ["Joker"],
+    "rivals": ["GCPD"],
     "img": "img/Lou.webp",
     "stats": {
       "Attack": 4,
@@ -14773,6 +14820,7 @@ const models = [
     "funding": 0,
     "rank": ["Henchman"],
     "faction": ["Joker"],
+    "rivals": ["GCPD"],
     "img": "img/Bud.webp",
     "stats": {
       "Attack": 3,
@@ -15412,7 +15460,7 @@ const models = [
   "realname": "Unknown",
   "base": "30mm",
   "rep": 20,
-  "funding": 0,
+  "funding": 200,
   "rank": ["Henchman"],
   "faction": ["Scarecrow"],
   "img": "img/NightmareOfInsignificance.webp",
@@ -16464,7 +16512,7 @@ const models = [
     "funding": 0,
     "rank": ["Henchman"],
     "faction": ["Royal Flush"],
-    "img": "img/AceOfSpades.webp",
+    "img": "img/AceOfSpades2.webp",
     "stats": {
       "Attack": 3,
       "Defense": 3,
@@ -18209,7 +18257,7 @@ const models = [
       "Death Pack",
       "Horde"
     ],
-    "weapons": []
+    "weapons": [{"name": "Knife", "damage": "🩸", "rof": "-", "ammo": "-", "traits": "Sharp"}]
   },
   {
     "id": 10466,
@@ -18307,7 +18355,7 @@ const models = [
     "stats": {
       "Attack": 2,
       "Defense": 2,
-      "Strength": "5+",
+      "Strength": "6+",
       "Movement": 8,
       "Willpower": 4,
       "Endurance": 6
@@ -19054,7 +19102,7 @@ const models = [
     "weapons": [
       {
         "name": "Automatic Gun",
-        "damage": "🩸",
+        "damage": "🩸★",
         "rof": 3,
         "ammo": 3,
         "traits": "S. Range / Firearm / Light"
@@ -19271,7 +19319,7 @@ const models = [
         "damage": "",
         "rof": 1,
         "ammo": "-",
-        "traits": "Enervating (2) / Speed Attack (1) / Explosive"
+        "traits": "Enervating (2) / Speed Attack (1) / Expansive"
       }
     ]
   },
@@ -20049,7 +20097,7 @@ const models = [
     "funding": 0,
     "rank": ["Free Agent"],
     "faction": ["Unknown"],
-    "rivals": ["GCPD", "Bat Family", "Joker"],
+    "rivals": ["GCPD", "Bat Family", "Joker", "Organized Crime"],
     "img": "img/CatmanTheHunter.webp",
     "stats": {
       "Attack": 5,
@@ -26479,6 +26527,138 @@ const models = [
         "traits": "Aim / Mechanical / Stunned / Acceleration"
       }
     ]
+  },
+  {
+    "id": 10679,
+    "name": "Alfred Pennyworth",
+    "realname": "Alfred Pennyworth",
+    "base": "40mm",
+    "rep": 40,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["GCPD"],
+    "img": "img/km-681.webp",
+    "stats": {"Attack": 3, "Defense": 3, "Strength": "5+", "Movement": 8, "Willpower": 4, "Endurance": 4},
+    "traits": ["Required (Batman)", "Batcave Support {SPECIAL_ICON}", "Business Agent", "Informer", "Intel Support (4)", "Radio", "Veteran", "The Dark Knight Returns"],
+    "weapons": [{"name": "Informatic Assault", "damage": "★", "rof": "-", "ammo": "-", "traits": "Steal / Limited Attack"}]
+  },
+  {
+    "id": 10680,
+    "name": "Cheshire",
+    "realname": "Jade Nguyen",
+    "base": "30mm",
+    "rep": 35,
+    "funding": 0,
+    "rank": ["Henchman"],
+    "faction": ["Suicide Squad"],
+    "img": "img/km-856.webp",
+    "stats": {"Attack": 3, "Defense": 4, "Strength": "5+", "Movement": 10, "Willpower": 5, "Endurance": 5},
+    "traits": ["Acrobat", "Toxicologist", "Poison Master", "Poison Catalyst {SPECIAL_ICON}"],
+    "weapons": [{"name": "Poisoned Sword", "damage": "🩸🩸", "rof": "-", "ammo": "-", "traits": "Sharp / Poison"}, {"name": "Poisoned Sai", "damage": "🩸", "rof": "-", "ammo": "-", "traits": "Defensive / Handy / Poison"}]
+  },
+  {
+    "id": 10681,
+    "name": "Catwoman (Dark Knight Rises)",
+    "realname": "Selina Kyle",
+    "base": "42x75mm",
+    "rep": 64,
+    "funding": 500,
+    "rank": ["Free Agent"],
+    "faction": ["GCPD", "Unknown"],
+    "rivals": ["Bat Family"],
+    "img": "img/km-851.webp",
+    "stats": {"Attack": 3, "Defense": 5, "Strength": "5+", "Movement": 13, "Willpower": 6, "Endurance": 6},
+    "traits": ["Pickpocket", "Dodge", "Night Vision", "Undercover", "Fast (4)", "Mechanical Mount", "Catwoman's Batpod", "Required (Batman (Dark Knight Rises) or Bane (Dark Knight Rises))"],
+    "weapons": [{"name": "Machine Guns", "damage": "🩸🩸", "rof": 3, "ammo": 2, "traits": "Anti-Tank / Firearm / M. Range"}, {"name": "Rocket Launcher", "damage": "🩸★", "rof": 2, "ammo": 2, "traits": "Explosive / Firearm / M. Range / Reload"}]
+  },
+  {
+    "id": 10682,
+    "name": "The Grim Knight",
+    "realname": "Bruce Wayne",
+    "base": "40mm",
+    "rep": 120,
+    "funding": 500,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "rivals": ["GCPD", "Bat Family"],
+    "img": "img/km-597.webp",
+    "stats": {"Attack": 5, "Defense": 4, "Strength": "3+", "Movement": 8, "Willpower": 7, "Endurance": 9},
+    "traits": ["Bat-Armor Mk I", "Batclaw {SPECIAL_ICON}", "Instinctive Shooting {SPECIAL_ICON}", "Detective", "Martial Artist", "Living Arsenal", "Reinforced Gloves", "Vigilante’s Work", "Undercover"],
+    "weapons": [{"name": "Hunting Knife", "damage": "🩸★", "rof": "-", "ammo": "-", "traits": "Sharp"}, {"name": "Ranged Weapons", "damage": "🩸🩸", "rof": 3, "ammo": 4, "traits": "Firearm / S. Range"}]
+  },
+  {
+    "id": 10683,
+    "name": "Punchline",
+    "realname": "Alexis Kaye",
+    "base": "40mm",
+    "rep": 60,
+    "funding": 100,
+    "rank": ["Henchman"],
+    "faction": ["Royal Flush"],
+    "img": "img/km-834.webp",
+    "stats": {"Attack": 4, "Defense": 4, "Strength": "4+", "Movement": 13, "Willpower": 7, "Endurance": 7},
+    "traits": ["Acrobat", "Aversion (Harley Quinn)", "Fast (3)", "Limited Equipment", "Fire Catalyst", "Hail to the Queen!", "Inspire", "Poison Catalyst {SPECIAL_ICON}", "Psycho", "Toxicologist"],
+    "weapons": [{"name": "Poisoned Knives", "damage": "🩸", "rof": "-", "ammo": "-", "traits": "Sharp / Poison"}, {"name": "Throwing Poisoned Knives", "damage": "🩸", "rof": 2, "ammo": 2, "traits": "S. Range / Throwing / Sharp / Poison"}]
+  },
+  {
+    "id": 10684,
+    "name": "Ratcatcher 2 (The Suicide Squad)",
+    "realname": "Cleo Cazo",
+    "base": "40mm",
+    "rep": 40,
+    "funding": 0,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "rivals": ["GCPD", "Bat Family", "Suicide Squad"],
+    "img": "img/km-824.webp",
+    "stats": {"Attack": 2, "Defense": 3, "Strength": "5+", "Movement": 10, "Willpower": 6, "Endurance": 5},
+    "traits": ["Charm", "Gas Mask", "Street Guy", "Sewer Swarm (3)", "Stealth", "Tamer Device {SPECIAL_ICON}"],
+    "weapons": []
+  },
+  {
+    "id": 10685,
+    "name": "Thinker (The Suicide Squad)",
+    "realname": "Gaius Grieves",
+    "base": "30mm",
+    "rep": 38,
+    "funding": 0,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "rivals": ["GCPD", "Bat Family", "Suicide Squad"],
+    "img": "img/km-827.webp",
+    "stats": {"Attack": 3, "Defense": 3, "Strength": "6+", "Movement": 8, "Willpower": 7, "Endurance": 5},
+    "traits": ["Brain Enhancers", "Computer Intrusion  {SPECIAL_ICON}", "Persuasive {SPECIAL_ICON}", "Scientific"],
+    "weapons": []
+  },
+  {
+    "id": 10686,
+    "name": "Weasel (The Suicide Squad)",
+    "realname": "Unknown",
+    "base": "30mm",
+    "rep": 30,
+    "funding": 0,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "rivals": ["GCPD", "Bat Family", "Suicide Squad"],
+    "img": "img/km-826.webp",
+    "stats": {"Attack": 3, "Defense": 3, "Strength": "4+", "Movement": 10, "Willpower": 5, "Endurance": 6},
+    "traits": ["Animal", "Cannibal", "Feral {SPECIAL_ICON}", "Small", "Sneak Attack", "Stealth"],
+    "weapons": []
+  },
+  {
+    "id": 10687,
+    "name": "T.D.K. (The Suicide Squad)",
+    "realname": "Cory Pitzner",
+    "base": "30mm",
+    "rep": 36,
+    "funding": 0,
+    "rank": ["Free Agent"],
+    "faction": ["Unknown"],
+    "rivals": ["GCPD", "Bat Family", "Suicide Squad"],
+    "img": "img/km-825.webp",
+    "stats": {"Attack": 3, "Defense": 3, "Strength": "4+", "Movement": 8, "Willpower": 6, "Endurance": 6},
+    "traits": ["Criminal", "Detachable Arms", "Distract {SPECIAL_ICON}", "Light Armor"],
+    "weapons": [{"name": "Detachable Attack", "damage": "★", "rof": "-", "ammo": "-", "traits": "Reach (8) / Enervating (3)"}]
   }
 ];
 

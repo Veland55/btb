@@ -109,7 +109,7 @@ function gcShuffle(arr) {
 async function gcStart(roster) {
   const ids = gcDeckFromRoster(roster);
   if (!ids) { showErrorToast(t('gc_no_deck')); return; }
-  const legalSize = (typeof OBJECTIVE_DECK !== 'undefined' ? OBJECTIVE_DECK.size : 30);
+  const legalSize = objectiveDeckRules(roster.f).size;
   if (ids.length !== legalSize &&
       !(await appConfirm(t('gc_deck_size_warn', { count: ids.length, need: legalSize })))) return;
   gameTrack.deck = {

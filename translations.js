@@ -1,5 +1,7 @@
 const translations = {
   ru: {
+    rule_vigilantes: "У моделей и карт целей Vigilantes с пометкой Bat Family или Teen Titans хотя бы одна пометка должна совпадать с пометкой босса. Для моделей и карт без этих пометок ограничение не действует.",
+    crew_keyword_mismatch: "{name} и босс {boss} не имеют общего ключевого слова {faction}",
     crew_rivals: "{names} — конфликт Rivals ({faction})",
     crew_aversion: "{names} — несовместимы по Aversion",
     crew_incorruptible: "{name} — Incorruptible требует общей фракции с боссом",
@@ -465,6 +467,8 @@ const translations = {
     result_locked_msg: "Итог записал соперник — исправить его может только он."
   },
   en: {
+    rule_vigilantes: "Vigilantes models and objectives with Bat Family or Teen Titans must share at least one of these keywords with the Boss. Those with neither keyword are available to both groups.",
+    crew_keyword_mismatch: "{name} shares no {faction} keyword with the Boss ({boss})",
     crew_rivals: "{names} — Rivals conflict ({faction})",
     crew_aversion: "{names} — Aversion conflict",
     crew_incorruptible: "{name} — Incorruptible requires a shared affiliation with the Boss",
