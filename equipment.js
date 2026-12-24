@@ -12,6 +12,7 @@ function isCharacterOrTraitGated(eq) {
 // Может ли эта модель (по рангу/имени) вообще претендовать на покупку данного предмета —
 // без учёта прочих условий (трейты, необходимые персонажи и т.п.), которые проверяются отдельно
 function isEquipmentRankEligible(eq, crewModel) {
+  if (eq.requiresUnknownName && crewModel.realname !== "Unknown") return false;
   if (eq.retired || (eq.targetIds && !eq.targetIds.includes(crewModel.id))) return false;
   // Явное ограничение по рангу текстом условия, например "Only Henchman/Free Agents"
   const rankRestriction = (eq.conditions || []).find(c => /^Only (Henchman|Free Agent)/i.test(c.trim()));

@@ -33,7 +33,7 @@ function modelsByCardName(reqName) {
   if (!_modelsByCardName) {
     _modelsByCardName = new Map();
     models.forEach(m => {
-      new Set([m.name, m.realname].filter(Boolean).map(normalizeModelName)).forEach(n => {
+      new Set([m.name, m.realname, m.objectiveAlias].filter(Boolean).map(normalizeModelName)).forEach(n => {
         if (!_modelsByCardName.has(n)) _modelsByCardName.set(n, []);
         _modelsByCardName.get(n).push(m);
       });
@@ -102,7 +102,7 @@ function normalizeModelName(s) {
 
 function modelMatchesCardName(m, reqName) {
   const rq = normalizeModelName(reqName);
-  return [m.name, m.realname].filter(Boolean).some(n => normalizeModelName(n) === rq);
+  return [m.name, m.realname, m.objectiveAlias].filter(Boolean).some(n => normalizeModelName(n) === rq);
 }
 
 // Персональная карта: в отряде есть модель с нужным именем/псевдонимом и рангом

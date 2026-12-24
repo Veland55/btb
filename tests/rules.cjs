@@ -217,7 +217,64 @@ async function beastBoyRegression() {
   }
 }
 
+function updatedCardsRegression() {
+  c.initCompendium();
+  const flash = model('Reverse Flash (TV)');
+  assert.equal(flash.rep, 52);
+  assert.deepEqual(Array.from(flash.weapons, w => w.name), ['Speed Attack', 'Kinetic Tornado']);
+  assert.match(c.buildGlossaryHTML(flash), /without drawing cards/);
+  assert(c.pairIssue(flash, model('Kid Flash')));
+  assert(c.isSpecialTrait('Genius {SPECIAL_ICON}') && !c.isSpecialTrait('Genius'));
+  assert.match(c.getTraitDescription('Detective Mode {SPECIAL_ICON}'), /free Manipulate/);
+  assert.doesNotMatch(c.getTraitDescription('Detective Mode'), /free Manipulate/);
+  for (const name of ['Gordon (Infiltrate)', 'Batman (Arkham City)']) {
+    const m = model(name);
+    assert(!c.renderTraits(m.passiveTraits, m.passiveTraits).includes('SPECIAL_ICON'));
+  }
+
+  start('Joker', true);
+  hire('Jokermobile (Arkham Knight)');
+  assert(c.objCardRequirementMet({ reqModel: ['Joker (Arkham Asylum)'] }));
+  assert(!c.objCardRequirementMet({ reqModel: ['Batman (Arkham Knight)'] }));
+  hire(flash.name);
+  start('GCPD', true);
+  hire('Batmobile (Arkham Knight)');
+  assert(c.objCardRequirementMet({ reqModel: ['Batman (Arkham Knight)'] }));
+  hire('Nightwing (Arkham Knight)');
+  assert(!c.getFactionEligibleModels('GCPD').includes(flash));
+  start('Suicide Squad', true);
+  assert(!c.getFactionEligibleModels('Suicide Squad').includes(flash));
+
+  start('Birds of Prey', true);
+  hire('Poison Ivy (Arkham City)');
+  assert.equal(c.bmgHireException(model('Harley Thug 1'), 'Henchman'), null);
+  assert.match(c.buildGlossaryHTML(crew()[0]), /Hypnotized/);
+  assert.match(c.getTraitDescription('Possessed'), /recruit up to three/);
+
+  start('League of Shadows', true);
+  hire('The Wizard', 'Leader');
+  assert.equal(run('getCrewTotalRep()'), 100);
+  assert.equal(crew()[0].stats.Attack, 4);
+  assert.equal(crew()[0].stats.Movement, 10);
+  assert.equal(crew()[0].base, '40mm');
+  const worker = c.equipmentPoolFor('League of Shadows').find(e => e.requiresUnknownName);
+  const ninja = { ...model('League of Shadows Ninja 1'), rankUsed: 'Henchman' };
+  assert(!c.equipmentConditionsMet(worker, ninja));
+  hire('Warden Sharp', 'Sidekick');
+  assert(c.equipmentConditionsMet(worker, ninja));
+  assert(c.isEquipmentRankEligible(worker, ninja));
+  assert(!c.isEquipmentRankEligible(worker, { ...ninja, realname: 'Bruce Wayne' }));
+  assert(!c.isEquipmentRankEligible(worker, { ...ninja, rankUsed: 'Sidekick' }));
+  assert.equal(c.resolveSavedEntry(['Shadow Armored Assassin', 'H'], 'League of Shadows').id, 10030);
+  start('GCPD');
+  hire('Batgirl (Vampire Queen)');
+  const turning = c.equipmentPoolFor('GCPD').find(e => e.name === 'The Turning');
+  assert(!c.equipmentConditionsMet(turning, crew()[0]));
+  assert(c.equipmentConditionsMet(turning, model('Spartan')));
+}
+
 async function test() {
+  updatedCardsRegression();
   await beastBoyRegression();
   await rankRegression();
   catalogRegression();

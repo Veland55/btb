@@ -1395,7 +1395,7 @@ const renderMiniCardsBuilder = nextFrame(() => {
 const searchBuilder = debounce(renderMiniCardsBuilder, 100);
 
 // ======================== ПОЛНАЯ КАРТОЧКА ========================
-function renderTraits(traits) {
+function renderTraits(traits, passiveTraits = []) {
   if (!traits || !traits.length) return '';
 
   const traitsArray = Array.isArray(traits) ? traits : [traits];
@@ -1405,7 +1405,7 @@ function renderTraits(traits) {
     // Спецтрейты помечаются иконкой {SPECIAL_ICON} сразу после названия:
     // либо она уже записана токеном в самом названии, либо дорисовываем её сами
     const baseText = traitText.replace(/\{S\}/g, "").replace(/\s+/g, " ").trim();
-    const suffix = (!baseText.includes("{SPECIAL_ICON}") && isSpecialTrait(traitText))
+    const suffix = (!baseText.includes("{SPECIAL_ICON}") && !passiveTraits.includes(traitText) && isSpecialTrait(traitText))
       ? " {SPECIAL_ICON}"
       : "";
     const content = replaceIcons(baseText + suffix);
@@ -1430,6 +1430,9 @@ function isSpecialTrait(trait) {
   const cleanTrait = getCleanName(trait).trim();
 
   // Проверяем в кэше специальных трейтов
+  // Genius и Detective Mode существуют в двух версиях. У специальной
+  // версии значок записан прямо в названии на карте.
+  if (window.compendium?.[trait] && window.compendium[trait + ' {SPECIAL_ICON}']) return false;
   if (specialTraitNames.has(cleanTrait)) return true;
 
   // Кэш сверяется по точному имени, а поиск по справочнику — нечёткий.
@@ -1558,7 +1561,7 @@ const buildFullCardHTML = model => {
 
   // Используем renderTraits для отображения трейтов плоским списком с маркером спецтрейтов
   const traitsHTML = model.traits?.length
-    ? `<div class="official-section yellow no-title"><div class="official-traits-list">${renderTraits(model.traits)}</div></div>`
+    ? `<div class="official-section yellow no-title"><div class="official-traits-list">${renderTraits(model.traits, model.passiveTraits)}</div></div>`
     : "";
 
   // Новый блок: equipment (только если есть в crewModel)

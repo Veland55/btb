@@ -123,6 +123,7 @@ function effectiveFactions(m) {
 }
 
 function pairIssue(a, b) {
+  if (a.traits.includes('Speedster') && b.traits.includes('Speedster')) return t('one_speedster');
   const rival = getRivals(a).find(f => effectiveFactions(b).includes(f))
     || getRivals(b).find(f => effectiveFactions(a).includes(f));
   const names = () => [a.name, b.name].sort().join(' / ');

@@ -80,7 +80,8 @@ const traitDescriptions = {
     "Automatic Guns": "Model gains the Instinctive Shooting trait.",
     "Autorepair (X)": "At the beginning of the Recount phase, this model rolls 1D6. On a result of (X)+ remove a Damage marker (any type) from this model.",
     "Aversion (X)": "This model cannot be included in the same crew as the specified model.",
-    "Arkham Asylum's Warden": "Other friendly models within 8\" and LoS with either the Arkham Asylum Dr. or Arkham Asylum Worker trait cannot be targeted by attacks. A model may take 2 Efforts to ignore this rule.",
+    "Arkham Asylum's Warden": "Other friendly models within 8” and LoS with either the Arkham Asylum Dr. or Arkham Asylum’s Worker trait cannot be targeted by attacks. A model may take 2 Efforts to ignore this rule.\nWhile Warden Sharp is in the crew, Henchmen with Name: Unknown may buy Arkham Asylum’s Worker (0–3, $100) to gain that keyword.",
+    "Arkham Asylum’s Worker": "Keyword.",
     
     //B
     
@@ -100,7 +101,7 @@ const traitDescriptions = {
     "Bat Family": "Keyword.",
     "Bat Hooks {SPECIAL_ICON}": "Choose one:\nTarget an enemy model within 8\" and make an Opposed Endurance roll; if successful, place that model in contact with this model.\nor\nPlace this model within 6\".",
     "Bat Beacon {SPECIAL_ICON}": "Target a Suspect within 6\". Place an Explosive Template centered over it and roll 2D6. All affected models with a Willpower value less than the result suffer Scared and Push (2) Statuses. If this model is affected, it may be placed anywhere within 4\" of its current position. This model ignores the Statuses caused by this trait. However, this model may not use this trait in two consecutive activations.",
-    "Bat Form {SPECIAL_ICON}": "Target a Suspect within 6\". Place an Explosive Template centered over it and roll 2D6. All affected models with a Willpower value less than the result suffer Scared and Push (2) Statuses. If this model is affected, it may be placed anywhere within 4\" of its current position. This model ignores the Statuses caused by this trait. However, this model may not use this trait in two consecutive activations.",
+    "Bat Form (Bat Beacon) {SPECIAL_ICON}": "Target a Suspect within 6\". Place an Explosive Template centered over it and roll 2D6. All affected models with a Willpower value less than the result suffer Scared and Push (2) Statuses. If this model is affected, it may be placed anywhere within 4\" of its current position. This model ignores the Statuses caused by this trait. However, this model may not use this trait in two consecutive activations.",
     "Bat-Lenses": "When this model or a friendly model with Alias: Batman (Robert Pattinson) reveals an enemy Suspect, you may look at your opponent's Objective hand.",
     "Bat-Signal {SPECIAL_ICON}": "One use only. This model can use this trait to place a friendly model (not KO or Knocked Down) with Alias: Batman in contact with itself. Until the end of that round, this model is considered Illuminated.",
     "Batclaw/Grapple Gun {SPECIAL_ICON}": "Once per round, this model gains +6” to its basic move distance, and can move in any direction (including vertically). When using this ability, the model can move over obstacles and Difficult Ground without penalty. However, the model cannot use this rule in two consecutive activations.\n\n*Some models list this trait as ‘Grapple Gun’, and others as ‘Batclaw’. The rules are the same in both instances - the distinction is just for fun!",
@@ -238,7 +239,7 @@ const traitDescriptions = {
     "Cooperative Fight Plan": "Models in a Teen Titans Team gain the Resilient trait while they are within 4” of two or more friendly models.\n\nResilient:  This model can reroll failed Endurance rolls.\n",
     "Cooperative Fighting": "Other friendly models that make a Close Combat attack against an enemy in contact with this model gain +1 to hit.",
     "Coordination  {SPECIAL_ICON}": "Target another friendly model within 8” of this model that share a keyword with this model, then, immediately perform an action with that model.",
-    "Queens Command {SPECIAL_ICON}": "Target another friendly model within 8” of this model that share a keyword with this model, then, immediately perform an action with that model.",
+    "Queen’s Command (Coordination) {SPECIAL_ICON}": "Target another friendly model within 8” of this model that share a keyword with this model, then, immediately perform an action with that model.",
     "Cop": "Keyword.",
     "Corrosive Blood": "When this model becomes a Casualty, all models in Contact must pass an Endurance roll of receive {BLOOD_ICON} Damage.",
     "Corrupt": "If this model is included your crew, you can recruit up to 3 models with Rank {RANK_HENCHMAN_ICON} with the Cop trait. Additional models in the crew with this trait have no further effect.",
@@ -304,7 +305,8 @@ const traitDescriptions = {
     "Detachable Arms": "This model may place or reveal a Suspect marker within 8” and LoS instead of in contact.",
     "Detective": "This model may place or reveal a Suspect marker within 3” and LoS instead of in contact.",
     "Detective Best Friend": "While this model is within 8\" and LoS of a friendly model with the Detective trait, it can count as being in the position of that model when making a Manipulate Action.",
-    "Detective Mode": "This model does ignores the rules of a Smoke event marker.",
+    "Detective Mode": "This model ignores the rules of a Smoke Event marker.",
+    "Detective Mode {SPECIAL_ICON}": "This model ignores the rules of a Smoke Event marker and gains 1 free Manipulate action this activation.",
     "Detonate {SPECIAL_ICON}": "Target a friendly Suspect marker within 8”. Center an Explosive template on that marker. Roll a Strength 3+ die against each model affected. On a success, the model suffers {BLOOD_ICON}{STUN_ICON}. Remove the Suspect marker.",
     "Devastating": "Attacks with this weapon roll two Strength dice. You must apply both results.",
     "Devastating Blow {SPECIAL_ICON}": "Once this trait is activated, this model gains a +1 Strength die roll bonus and Bleed 1 on its Melee Attack Actions until the end of the round.",
@@ -417,7 +419,7 @@ const traitDescriptions = {
     "Exposure": "For each additional successful hit after the first, the target suffers 1 additional damage marker (any type).",
     "Extended Limbs {SPECIAL_ICON}": "This model can perform Melee Attacks against models up to 3” away as if they were in contact.",
     "Extremely mutated": "This model cannot buy more than one item of Equipment.",
-    "Ejection System": "When this model ends a Movement Action, you may place a new friendly model with Alias: Batman Arkham Knight within 8\" and LoS and remove this model from the game. Transfer all Damage, Statuses, Audacity, and any Objectives that had targeted this model to the new model. No objectives may be scored as a result of this trait. This model counts as Alias: Batman Arkham Knight for the purpose of forming your Objective Deck.",
+    "Ejection System": "When this model ends a Movement Action, you may place a new friendly Batman (Arkham Knight) for the Batmobile or Joker (Arkham Asylum) for the Jokermobile within 8” and LoS and remove this model from the game. Transfer all Damage, Statuses, Audacity and any Objectives that targeted this model to the new model. No Objectives may be scored as a result of this trait. This model counts as the corresponding Alias when forming your Objective Deck.",
     
     //F
     
@@ -570,7 +572,7 @@ const traitDescriptions = {
     "I am Chaos {SPECIAL_ICON}": "Discard an Objective card at random. The opponent must show you their Objective card hand. For each enemy model within 8\" and LoS, choose one of those cards – the opponent must Discard it",
     "I Believe in Harvey Dent": "If this model is the Boss, friendly models with Rank {RANK_HENCHMAN_ICON} must roll a die or flip a coin at the start of their activation. If the result is even/heads, that model gains 1 free Effort until the end of the round. If the result is odd/tails, it suffers Enervating 1.",
     "I Bought this Place": "When a friendly model with Rank: {RANK_FREEAGENT_ICON} starts its activation, you may spend 1 Business Counter to allow that model to benefit from this model's Inspire trait as if it had Rank: {RANK_HENCHMAN_ICON}.",
-    "I Know What I’m Doing": "One use only. This model can ignore the result on the Paradox table. The Speed Power still fails.",
+    "I Know What I’m Doing": "Once per game, when your Speedforce deck becomes empty, you may choose not to gain the Speedforce cards chosen by your opponent.",
     "I Never Asked for This": "You cannot play Objective and Resource cards during a friendly models activation in any round that they score a natural double-1 for any roll. Ignore this rule if a friendly Robotman model is within 8” of that model.",
     "I See the Light {SPECIAL_ICON}": "Search your Objective deck for an Objective card named I See. Reveal it and add it to your hand.",
     "I Will Break You": "When you recruit this model, choose one of the following options:\n• Bane gains +3 Extra Venom Doses and may apply them to a friendly model within 4” during his activation.\n• Bane gains Exhaustive Planner and +1 Willpower.\n• Bane Gains Close Combat Master.",
@@ -874,7 +876,7 @@ const traitDescriptions = {
     "Plant": "Each Plant recruited to your crew grants you one friendly Suspect marker that may be placed anywhere on the board at the end of the Draw & Mulligan Objective Cards step of the pre-game sequence. Plants are not deployed as usual – instead, during a friendly model’s activation, you may place one of your Plants in contact with a friendly Suspect and then remove that Suspect.  Always are considered an activable model and inside the gaming area.\r\n\r\n• If a Plant gets Knocked Out, immediately remove it as a Casualty.\r\n• A plant may receive an Audacity marker even if it is not in play.\r\n• A Plant’s basic move distance cannot be increased by any means.\r\n• Plants have a 4” ‘action zone’ radius. Within that radius, Plants are able to attack in Melee (no line of sight or contact is needed), and may perform the Manipulate action.\r\n• Plants can only Manipulate to reveal Suspects. \r\n• Plants are immune to the Poison, Knocked Down, Hypnotize and Blind Statuses.\r\n• When a Plant is removed as a Casualty, it can be placed in play again in a subsequent round with its usual rules, removing all Damage and Statuses suffered previously.",
     "Planted Evidence": "Model gains the Evidence Tampering trait.",
     "Planning the Move": "All other friendly models with the Gotham City Siren rule in this model’s crew gain the Primary Target trait until the end of the game.",
-    "Play Nice!": "All friendly models with Rank {RANK_HENCHMAN_ICON} in this model’s crew gain the Bluff trait.",
+    "Play Nice!": "Friendly models with Rank {RANK_HENCHMAN_ICON} gain the Bluff trait. While this model is in the Gaming Area, friendly models with Harley’s Revenge are always treated as being within range of this model’s Inspire trait.",
     "Plead {SPECIAL_ICON}": "Choose one enemy model (not a Vehicle) within 4” and line of sight. The target must pass a Willpower roll or be unable to attack this model this round.",
     "Pleasant Surprise {SPECIAL_ICON}": "Search into your Objective deck for a copy of Take Back What Is Ours or Informant card.",
     "Plots Behind Plots": "Model gains the Shadow Training trait.",
@@ -890,6 +892,7 @@ const traitDescriptions = {
     "Pollution Hate": "This model cannot enter Sewers.",
     "Pop Dart": "If this model does not play any Objective cards during its activation, at the end of its activation you may look at the top 2 cards of your Objective deck. Discard 1 card of your choice, and put the other card back on the top of your Objective deck.",
     "Possessed": "When this model is the Boss you can recruit up to three models with Rank {RANK_HENCHMAN_ICON} with any Affiliation (as long as they don’t have the Bot or Cybernetic traits). Their Affiliation is assumed to be the same as this model. However, models hired in this way lose -1 Willpower and gain the Self-Discipline trait if they do not have it already.",
+    "Possessed (Arkham City)": "After models have been deployed, choose up to 4 enemy {RANK_HENCHMAN_ICON} without the Plant trait. Once per round, as a free action, target one of those models within 5” and LoS. It immediately suffers Hypnotized.",
     "Possession {SPECIAL_ICON}": "Target a model within 4” (not a Vehicle, or a model with the Bot trait). The target must take a Willpower roll with a -1 Willpower penalty. If it fails the roll, the target becomes Possessed! Remove this model (the ‘Possessor’ hereafter) from play – it cannot be activated while this trait is in effect, and it does not count for the purposes of Passes. However, the Possessed model is now controlled by you, rather than its own player. Treat it as a member of your crew (if the model has already activated this round, then you may award the model an Audacity marker in the following round). At the end of its next activation, the Possessed model must pass a Willpower roll (again with a -1 Willpower penalty) or continue being possessed. If the Possessed model passes the Willpower roll, the possession ends – see below. Alternatively, at the end of the Possessed model’s activation, immediately before the Willpower roll is taken, the Possessor may choose to end the possession.\n\n• When the possession ends, return the Possessor to play by placing it within 4” of the Possessed model. The Possessor cannot be activated this round; the model that was Possessed returns immediately to the control of its owning player.\n\n• If the Possessed model becomes KO or Casualty while possessed, then the possession ends as described above. However, as soon as the Possessor is placed on the board, assign {BLOOD_ICON}{BLOOD_ICON} Damage to its character card.",
     "Power Armor": "Enemy models roll 1 less attack dice when targeting this model. In addition, you can make Efforts to ignore up to 2 Damage markers received per Effort.",
     "Power Armor MKII": "This model is Immune to CRT. In addition, you can make Efforts to ignore up to 2 Damage markers received per Effort.",
@@ -1130,7 +1133,7 @@ const traitDescriptions = {
 
     //T
     
-    "Tachyon device": "In the Drain Speed Force sub-phase, if there aren’t any Speed Force markers in the Speed Force pool, this model adds up to 2 Speed Force markers to its own reserve.",
+    "Tachyon Device {SPECIAL_ICON}": "During this activation, this model may use one of its Speed Powers without drawing cards from the Speedforce deck. Count the number of cards drawn as the maximum allowed by that Speed Power.",
     "Tactical Approach": "During this model's activation you may discard 1 card from your hand to Move 4\" a friendly marker that is within 8\" of another friendly model.",
     "Tactical Gloves": "Gains Reinforced Gloves rule.",
     "Tactical Intervention": "When this model inflicts damage, draw the top 3 cards of your objective deck. Reveal 1  {OT_PROTECTION_ICON} type card and add it to your hand. Place the rest either on top or bottom of your Objective deck in any order.",
@@ -1162,7 +1165,7 @@ const traitDescriptions = {
     "The Cleaner": "When this model reveals an enemy Suspect, you may immediately draw 1 card from your Objective deck.",
     "The Crew {SPECIAL_ICON}": "All friendly models with this model’s Affiliation within 8” and in LoS with this model gain {MOV+2_ICON} Marker.",
     "The Dark Knight Returns": "Keyword.",
-    "Dark Knight": " If this model is the Boss, before the start of the game, choose another friendly model to be the Boss instead.",
+    "Dark Knight": "When this model uses the Arrest trait, it may immediately perform a free Manipulate action.",
     "The Devil You Know": "When this model casts a Spell, it may apply any Failure result to a friendly model instead of itself.",
     "The Don": "Model gains the Grand Strategist trait.",
     "The Dude": "Once per game, this model may ignore a rule targeting it.",
@@ -1190,7 +1193,7 @@ const traitDescriptions = {
     "The Tomorrow Knight": "At the start of this model's activation, you can search into your Objective deck for a copy of the None of You are Safe Objective card.",
     "The Untouchable": "If this model is your crew’s Boss, friendly models with Rank {RANK_HENCHMAN_ICON} using the Bodyguard trait to take a hit on its behalf do not need to make an Effort to do so. In addition, while this model is the Boss, all friendly models with Rank {RANK_HENCHMAN_ICON} gain the For the Family trait for the duration of the game.",
     "The Voices (Mental Disorder)": "During this model's activation, you may discard a card from your hand, then search your deck for another card with the same Type. Then shuffle your Objective deck.",
-    "The Wizard": "This model does not spend a Special Action when using the Good Aim special rule. In addition, once per game, at the start of the Raise the Plan phase, you may move this model up to 4”.",
+    "The Wizard": "This model may use Good Aim as a free action. While this model is in play, when this model or another friendly model with a weapon with Acceleration or with Acolyte in its Alias deals damage to an enemy model, it may instead inflict 1 {BLOOD_ICON} on the target and Set a Suspect within 6” of the target.",
     "The World’s Greatest Detective": "At the end of the Raise the Plan phase, you may choose one enemy model on the board (not a Vehicle). LoS is not required. The target model must immediately perform a Willpower roll. If it fails, you may force the opponent to activate the target model first.",
     "They're Cheap": "One use only. At the end of the Raise the Plan phase, you may activate this trait. For the remainder of the round, ranged attacks performed by friendly models spend no Ammo.",
     "Thief {SPECIAL_ICON}": "Once this trait is activated, for the rest of the round this model’s Melee Attacks gain Steal.",
@@ -1262,7 +1265,7 @@ const traitDescriptions = {
     //V
     
     "Vampire": "Enemy models roll 1 fewer attack die when targeting this model and when this model inflicts {BLOOD_ICON} with a Melee attack, remove 1 Damage marker.\r\nIn addition, at the start of this model's activation, if is it not within the area effect of a Light source it may remove 1 Damage marker.",
-    "Vampire Queen": "When recruiting this model, you can purchase The Turning equipment piece to other models in this crew.",
+    "Vampire Queen": "When recruiting this model, you may buy The Turning for other models in this crew.\nThe Turning (0–4, $200, 10 Rep): The model gains the Vampire rule.",
     "Vampire Reign": "Enemy models within 8\" suffer -1 to it's attack and defense dice rolls and may not use the Dodging rule.",
     "Vanish {SPECIAL_ICON}": "Perform an extra Attack action with this model’s EM Smoke Grenades (not affected by Rapid Fire), inflicting a single automatic hit. For the duration of this attack, the EM Smoke Grenades gain the Light special rule. If this model has not moved during its activation and is beneath the template when it makes this attack, this model may be placed anywhere within 4” of its current position. This model cannot move (or use the Grapple Gun/Batclaw Trait) for the remainder of its activation. This model ignores the Damage and ignores the rules of the Smoke event marker caused by its own EM Smoke Grenades. This use of this trait requires a magazine as usual but does not count as the model’s Attack Action.",
     "Vanguard Team": "This model places an additional Counter for the purpose of the Extermination Mission Objective cards. When Misunderstood Orders Objective card targets this model, it may Move 4\".",

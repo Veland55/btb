@@ -250,7 +250,7 @@ const equipmentByFaction = {
     { name: "Feline Stalk", fundingCost: 200, repCost: 0, maxPerCrew: 1, conditions: ["Selina Kyle"], targetModels: ["Selina Kyle"], effects: ["Model gains Tracking rule."] },
     // Vampire Queen (Batgirl Vampire Queen — faction Bat Family/GCPD): "When recruiting this model,
     // you can purchase The Turning equipment piece to other models in this crew."
-    { name: "The Turning", fundingCost: 200, repCost: 10, maxPerCrew: 4, conditions: ["Vampire Queen in crew"], effects: ["Model gains the Vampire rule."] },
+    { name: "The Turning", fundingCost: 200, repCost: 10, maxPerCrew: 4, conditions: ["Vampire Queen in crew", "Model has Vampire Queen trait cannot purchase"], effects: ["Model gains the Vampire rule."] },
     // Lucius's Inventions (трейт Upgrades у Lucius Fox): в компендиуме нет цены для этих 4 предметов —
     // указано $0 как временная заглушка, подставьте реальную стоимость, когда она будет известна.
     // Только один из группы может быть куплен/активен одновременно (см. group).
@@ -537,6 +537,7 @@ const equipmentByFaction = {
 // отряде, где модель нанята. Все бесплатны; из одной группы (group) в отряде —
 // не больше одной карты. Состав — по официальной базе Knight Models.
 const personalEquipment = [
+  { name: "Arkham Asylum’s Worker", fundingCost: 100, repCost: 0, maxPerCrew: 3, conditions: ["Warden Sharp"], targetModels: ["Henchman"], requiresUnknownName: true, effects: ["Model gains the Arkham Asylum’s Worker keyword."] },
   // Arsenal: "After deployment, this model may equip up to one Hands equipment card,
   // and one Back equipment card. These cards cannot be equipped in any other way" (269–273)
   { name: "Bastard Sword", fundingCost: 0, repCost: 0, maxPerCrew: 1, conditions: [], targetModels: ["Deathstroke (The Terminator)"], group: "Arsenal: Hands", weapon: { name: "Bastard Sword", damage: "🩸 🩸", rof: "-", ammo: "-", traits: "Sharp / Devastating" }, effects: ["Hands — Model gains the Devastating Blow trait.", "Bastard Sword: {BLOOD_ICON}{BLOOD_ICON} — Sharp / Devastating."] },
@@ -808,6 +809,7 @@ const models = [
     "rep": 130,
     "funding": 0,
     "rank": ["Leader"],
+    "objectiveAlias": "Joker (Arkham Asylum)",
     "faction": ["Joker"],
     "img": "img/JokermobileArkhamKnight.webp",
     "stats": {
@@ -830,7 +832,7 @@ const models = [
     ],
     "weapons": [
       {
-        "name": "Gomm Cannon",
+        "name": "60mm Cannon",
         "damage": "🩸🩸🩸🩸",
         "rof": 1,
         "ammo": 2,
@@ -900,7 +902,7 @@ const models = [
     "rep": 95,
     "funding": 0,
     "rank": ["Sidekick"],
-    "faction": ["Bat Family"],
+    "faction": ["Bat Family", "GCPD"],
     "img": "img/NightwingArkhamKnight.webp",
     "stats": {
       "Attack": 4,
@@ -966,7 +968,7 @@ const models = [
       "Elite Boss (Plants)",
       "Mortal Kiss",
       "Poison Immunity",
-      "Possessed",
+      "Possessed (Arkham City)",
       "Scientific"
     ]
   },
@@ -1260,6 +1262,7 @@ const models = [
     "rep": 160,
     "funding": 0,
     "rank": ["Leader"],
+    "objectiveAlias": "Batman (Arkham Knight)",
     "faction": ["Bat Family", "GCPD"],
     "img": "img/BatmobileArkhamKnight.webp",
     "stats": {
@@ -1282,7 +1285,7 @@ const models = [
     ],
     "weapons": [
       {
-        "name": "Gomm Cannon",
+        "name": "60mm Cannon",
         "damage": "🩸🩸🩸🩸",
         "rof": "1",
         "ammo": "2",
@@ -1368,12 +1371,12 @@ const models = [
       "Bat Family",
       "Batclaw",
       "Detective",
-      "Detective Mode",
+      "Detective Mode {SPECIAL_ICON}",
       "Disruptor",
       "Explosive Gel",
       "Sneak Attack",
       "Sneak Attack Takedown",
-      "Teamwork (2)(ALL)",
+      "Teamwork (2) (ALL)",
       "Total Vision"
     ],
     "weapons": [
@@ -1411,6 +1414,7 @@ const models = [
       "Willpower": 8,
       "Endurance": 8
     },
+    "passiveTraits": ["Mixed Combat Style"],
     "traits": [
       "Bat Cape",
       "Bat Family",
@@ -1418,7 +1422,7 @@ const models = [
       "Batclaw",
       "Counter Attack",
       "Detective",
-      "Detective Mode",
+      "Detective Mode {SPECIAL_ICON}",
       "Explosive Gel",
       "Mixed Combat Style",
       "Reinforced Gloves",
@@ -1445,7 +1449,7 @@ const models = [
   {
     "id": 10022,
     "name": "Miranda Tate",
-    "realname": "Tala Al Ghul",
+    "realname": "Talia al Ghul",
     "base": "30mm",
     "rep": 50,
     "funding": 0,
@@ -1512,14 +1516,14 @@ const models = [
     ],
     "weapons": [
       {
-        "name": "Bow Standard Arrows",
+        "name": "Bow (Standard Arrows)",
         "damage": "🩸🩸",
         "rof": 1,
         "ammo": 3,
         "traits": "Acceleration / Aim / Mechanical"
       },
       {
-        "name": "Bow Multi Arrows",
+        "name": "Bow (Multi Arrows)",
         "damage": "🩸🩸",
         "rof": 3,
         "ammo": 1,
@@ -1774,7 +1778,7 @@ const models = [
 },
 {
   "id": 10030,
-  "name": "Shadow Armored Assassin",
+  "name": "Shadows Armored Assassin",
   "realname": "Unknown",
   "base": "30mm",
   "rep": 32,
@@ -2201,6 +2205,7 @@ const models = [
     "Willpower": 6,
     "Endurance": 6
   },
+  "passiveTraits": ["Groundwork"],
   "traits": [
     "Bulletproof Vest",
     "Cop",
@@ -14045,7 +14050,7 @@ const models = [
   "id": 10356,
   "name": "Harley Quinn (KaBoom!)",
   "realname": "Dr. Harleen Frances Quinzel",
-  "base": "60mm",
+  "base": "40mm",
   "rep": 84,
   "funding": 0,
   "rank": ["Sidekick"],
@@ -14995,9 +15000,9 @@ const models = [
     },
     "traits": [
       "Bat Family",
-      "Bat Form",
+      "Bat Form (Bat Beacon)",
       "Batcape",
-      "Queens Command",
+      "Queen’s Command (Coordination)",
       "Detective",
       "Master of Stealth",
       "Protect Me!",
@@ -15918,7 +15923,7 @@ const models = [
     "base": "40mm",
     "rep": 65,
     "funding": 0,
-    "rank": ["Free Agent", "Sidekick"],
+    "rank": ["Sidekick", "Free Agent"],
     "faction": ["Court of Owls"],
     "img": "img/GraySon.webp",
     "stats": {
@@ -15941,7 +15946,7 @@ const models = [
     "weapons": [
       {
         "name": "Gray Son Sabre",
-        "damage": "🩸 🩸",
+        "damage": "🩸🩸",
         "rof": "-",
         "ammo": "-",
         "traits": "Sharp / Suggest / Red Dot"
@@ -22674,7 +22679,7 @@ const models = [
     "weapons": [
       {
         "name": "Derringer",
-        "damage": "🩸 🩸",
+        "damage": "🩸🩸",
         "rof": 3,
         "ammo": 2,
         "traits": "Firearm / Reload / S. Range / Small Caliber"
@@ -23814,11 +23819,11 @@ const models = [
     "name": "Reverse Flash (TV)",
     "realname": "Eobard Thawne",
     "base": "30mm",
-    "rep": 110,
+    "rep": 52,
     "funding": 0,
     "rank": ["Free Agent"],
-    "faction": ["Suicide Squad","Unknown"],
-    "rivals": ["GCPD","Bat Family","Joker","League of Shadows"],
+    "faction": ["Unknown"],
+    "rivals": ["Bat Family", "GCPD"],
     "eternal": true,
     "img": "img/ReverseFlashTV.webp",
     "stats": {
@@ -23832,14 +23837,29 @@ const models = [
     "traits": [
       "Dodge",
       "Fast (4)",
-      "Scientific",
-      "Tachyon device",
+      "Genius {SPECIAL_ICON}",
       "I Know What I’m Doing",
-      "Survivor",
-      "(Unique Speed Power) Kinetic Tornado"
+      "Metabolize Wounds (1)",
+      "Scientific",
+      "Speedster",
+      "Super Speed (2)",
+      "Tachyon Device"
     ],
     "weapons": [
-
+      {
+        "name": "Speed Attack",
+        "damage": "★",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Crushing / Fast Combo (1) / Overwhelming"
+      },
+      {
+        "name": "Kinetic Tornado",
+        "damage": "★★",
+        "rof": "-",
+        "ammo": "-",
+        "traits": "Expansive / Push (5) / Speed Attack (2)"
+      }
     ]
   },
   {
@@ -23990,6 +24010,7 @@ const models = [
     },
     "traits": [
       "Bodyguard",
+      "Drop It!",
       "Kevlar Vest",
       "Lantern",
       "Master Marksman",
@@ -25589,18 +25610,18 @@ const models = [
     "id": 10654,
     "name": "The Wizard",
     "realname": "Malcolm Merlyn",
-    "base": "30mm",
-    "rep": 110,
+    "base": "40mm",
+    "rep": 100,
     "funding": 0,
     "rank": ["Leader","Sidekick"],
     "faction": ["League of Shadows"],
     "eternal": true,
     "img": "img/TheWizard.webp",
     "stats": {
-      "Attack": 5,
+      "Attack": 4,
       "Defense": 4,
       "Strength": "4+",
-      "Movement": 11,
+      "Movement": 10,
       "Willpower": 8,
       "Endurance": 8
     },
@@ -26669,6 +26690,7 @@ window.models = models;
 // Сохранённые ростеры хранят имя модели, поэтому старые записи ищутся
 // через эту карту (см. restoreCrewFromSave в auth.js). Не удалять.
 const MODEL_RENAMES = {
+  "Shadow Armored Assassin": "Shadows Armored Assassin",
   "Chuckcles": "Chuckles",
   "Rastaclow": "Rastaclown",
   "Batman Bushi": "Batman (Bushi)",
