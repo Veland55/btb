@@ -30,12 +30,12 @@ const DATA_DIR = process.env.BMG_DATA_DIR || path.join(ROOT, 'data');
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || null;
 const TG_AUTH_DATE_TTL_MS = 24 * 3600 * 1000; // старше суток initData не принимаем
 
-const MAX_SAVES = 5;                            // лимит сохранений на пользователя
+const MAX_SAVES = 20;                            // лимит сохранений на пользователя
 // С запасом над текущими ~673 моделями в data.js — не тюнинг под точный
 // размер каталога, а просто потолок от намеренного злоупотребления запросами
 const MAX_COLLECTION = 2000;                    // лимит моделей в личной коллекции
 const MAX_BODY = 32 * 1024;                     // лимит тела запроса
-const MAX_SAVES_JSON = 20 * 1024;               // лимит суммарного размера сохранений
+const MAX_SAVES_JSON = MAX_SAVES * 4096;               // лимит суммарного размера сохранений
 const GAME_TTL_MS = 24 * 3600 * 1000;           // игры живут сутки
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;   // сессии — 30 дней
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;       // код восстановления пароля — 15 минут
@@ -591,7 +591,7 @@ function send(res, code, obj) {
   }, sendPlain);
 }
 
-function readBody(req) {
+function readBody(req, maxBytes = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0;
     let tooLarge = false;
@@ -602,7 +602,7 @@ function readBody(req) {
       // req.destroy() тут же рвал соединение — клиент получал голый connection
       // reset вместо HTTP 413 (curl: "Empty reply from server"), т.к. сокет
       // закрывался раньше, чем внешний catch успевал отправить ответ
-      if (size > MAX_BODY) { tooLarge = true; reject(new Error('too_large')); return; }
+      if (size > maxBytes) { tooLarge = true; reject(new Error('too_large')); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -1420,7 +1420,8 @@ async function handleApi(req, res, url) {
   }
 
   if (p === '/api/saves' && req.method === 'PUT') {
-    const { saves } = await readBody(req);
+    // До трёх байт UTF-8 на единицу UTF-16 плюс обёртка запроса.
+    const { saves } = await readBody(req, MAX_SAVES_JSON * 3 + 1024);
     if (!Array.isArray(saves)) return send(res, 400, { error: 'input' });
     if (saves.length > MAX_SAVES) return send(res, 400, { error: 'limit' });
     if (saves.length && !validSavesArray(saves)) return send(res, 400, { error: 'input' });

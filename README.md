@@ -24,7 +24,7 @@ This project helps players quickly build crews by checking all model hiring rule
 - **Раздел ИГРА** — обмен ростерами по коду, условия игры (Event/Encounter), счётчики WIL/END/KD/KO, очки побед (VP) и запись победителя партии
 - **Турниры** — организация мероприятий (адрес, даты, лимит мест + резерв), регистрация участников, подача двух ростеров по правилам Batmatch, туры со швейцарскими парами, таблица и победитель
 - **Статистика** — популярные банды, модели и боссы, рейтинг побед, лучшие игроки, география игроков и турниров
-- **Профили** — сохранения отрядов (до 5), страна игрока, доступ с любого устройства,
+- **Профили** — сохранения отрядов (до 20), страна игрока, доступ с любого устройства,
   смена пароля и его восстановление по коду на email
 - **Справочник (Compendium)** — поиск по трейтам, оружию и правилам
 - **PDF документы** — быстрый доступ к Rulebook, FAQ и Batmatch
@@ -40,7 +40,7 @@ This project helps players quickly build crews by checking all model hiring rule
 - **GAME section** — share rosters via a code, game conditions (Event/Encounter), WIL/END/KD/KO trackers, victory points (VP) and recording the game winner
 - **Tournaments** — organize events (address, dates, player limit + reserve slots), player registration, submitting two rosters per Batmatch rules, rounds with Swiss pairings, standings and a winner
 - **Statistics** — popular crews, models and bosses, win rating, top players, player and tournament geography
-- **Profiles** — crew saves (up to 5), player country, available from any device,
+- **Profiles** — crew saves (up to 20), player country, available from any device,
   password change and email-code recovery
 - **Compendium** — search traits, weapons, and rules
 - **PDF documents** — quick access to Rulebook, FAQ, and Batmatch
@@ -225,7 +225,7 @@ node server.js
 Сервер раздаёт статику приложения и предоставляет API:
 - **Профили** — регистрация/вход (пароли хранятся как scrypt-хэши с солью; имена
   уникальны без учёта регистра), страна игрока для статистики;
-- **Сохранения отрядов** — до 5 на пользователя, доступны с любого устройства;
+- **Сохранения отрядов** — до 20 на пользователя, доступны с любого устройства;
 - **Игровые комнаты** — обмен ростерами с оппонентом по 6-значному коду (живут 24 часа);
   результат партии (победитель + VP) сохраняется в постоянную таблицу побед;
 - **Турниры** — создание мероприятий, регистрация с резервными местами, туры со
@@ -261,7 +261,7 @@ node server.js
 The server serves the app's static files and provides an API:
 - **Profiles** — register/login (passwords stored as salted scrypt hashes; names are
   unique case-insensitively), player country for statistics;
-- **Crew saves** — up to 5 per user, available from any device;
+- **Crew saves** — up to 20 per user, available from any device;
 - **Game rooms** — share rosters with an opponent via a 6-character code (24h lifetime);
   the game result (winner + VP) is saved into a permanent wins table;
 - **Tournaments** — create events, registration with reserve slots, rounds with Swiss

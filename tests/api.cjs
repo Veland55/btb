@@ -28,6 +28,29 @@ async function test() {
   db.prepare('INSERT INTO saves VALUES (?, ?)').run('Tester', '[{"m":[]}]');
   assert.equal((await get('stats')).rosters, 1);
 
+  async function put(url, body, status = 200) {
+    const res = await fetch(base + '/api/' + url, {
+      method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    assert.equal(res.status, status, url);
+    return res.json();
+  }
+  const saves = Array.from({ length: 20 }, (_, i) => ({
+    n: 'Отряд ' + i, f: 'Joker', m: [['Joker (Absolute)', 'L']],
+    o: Array.from({ length: 52 }, (_, j) => ['objective-card-for-roster-test-' + j, 1])
+  }));
+  assert(JSON.stringify(saves).length > 32 * 1024);
+  await put('saves', { saves: saves.slice(0, 19) });
+  assert.deepEqual((await put('saves/item', { save: saves[19] })).saves, saves);
+  const extra = { ...saves[0], n: '21' };
+  assert.equal((await put('saves/item', { save: extra }, 400)).error, 'limit');
+  assert.equal((await put('saves', { saves: [...saves, extra] }, 400)).error, 'limit');
+  assert.deepEqual((await get('saves')).saves, saves);
+  saves[0].r = 350;
+  assert.deepEqual((await put('saves/item', { save: saves[0] })).saves, saves);
+  await put('saves', { saves });
+
   const feed = 'tournaments/feed';
   const before = await get(feed);
   assert.equal(before.tournaments.length, 0);
