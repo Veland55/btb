@@ -1219,6 +1219,20 @@ function crewInstanceOf(model) {
   return crew.find(m => sameModel(m, model)) || null;
 }
 
+function renderFormsHTML(model) {
+  const forms = linkedForms(model);
+  if (!forms.length) return '';
+  const buttons = forms.map(form => {
+    const label = beastBoyFormLabel(form);
+    return `<button type="button" title="${t(label)}" data-i18n-title="${label}"
+      onclick="event.stopPropagation(); showFullCard(modelsById.get(${form.id}))">
+      <img src="${form.img}" alt="" loading="lazy"><span data-i18n="${label}">${t(label)}</span>
+    </button>`;
+  }).join('');
+  return `<div class="model-forms" role="group" data-i18n-aria-label="forms" aria-label="${t('forms')}">
+    <span data-i18n="forms">${t('forms')}</span>${buttons}</div>`;
+}
+
 // Обёртка «карточка + панель апгрейдов снизу» — общая для билдера и просмотра ростера
 function wrapCardWithUpgrades(cardDiv, item, html) {
   const wrap = document.createElement("div");
@@ -1228,6 +1242,8 @@ function wrapCardWithUpgrades(cardDiv, item, html) {
   flap.className = "mini-upgrades-flap";
   flap.innerHTML = html ?? renderUpgradeFlapHTML(item, (item.instance && item.instance.equipment) || []);
   wrap.appendChild(flap);
+  const forms = renderFormsHTML(item);
+  if (forms) wrap.insertAdjacentHTML('beforeend', forms);
   return wrap;
 }
 
@@ -1324,6 +1340,8 @@ const searchView = debounce(renderMiniCardsView, 100);
 // Версия для билдера (с +/-)
 const renderMiniCardsBuilder = nextFrame(() => {
   const grid = $("modelsGridBuilder");
+  if (currentMode === 'builder' && sidePanelModel && beastBoyFormLabel(sidePanelModel)
+      && !crew.some(m => linkedForms(m).length)) closeBuilderCardPanel();
   // Берём конкретный экземпляр со снаряжением, включая одноимённые варианты.
   const renderArray = crew.map(m => ({
     ...m,
@@ -2235,7 +2253,9 @@ function exportRoster() {
   // Страница на каждую модель: карточка + расшифровка правил
   // Сам экземпляр отряда, а не поиск в models по имени: иначе печатался
   // другой вариант модели с тем же именем и снаряжение первой копии Horde
-  const pages = crew.map(m => {
+  // Только дополнительные страницы, без изменения сводки и состава.
+  const pages = crew.flatMap(m => [m, ...linkedForms(m).filter(form =>
+    !crew.some(member => member.id === form.id))]).map(m => {
     const rulesHTML = buildGlossaryHTML(m) + buildEquipmentGlossaryHTML(m);
     return `
     <section class="print-page">

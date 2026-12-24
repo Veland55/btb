@@ -208,13 +208,27 @@ function checkModelDependency(model) {
 
 // Трейты, помечающие модель как недоступную для прямого найма (только служебное появление
 // в игре — например, замена формы или автодобавление другой моделью)
-const UNRECRUITABLE_TRAITS = [
-  "Swarm",
-  "Kobra Swarm",
-  "Shapeshifting Gorilla Progress",
-  "Shapeshifting Hawk Progress",
-  "Shapeshifting Tiger Progress"
-];
+const UNRECRUITABLE_TRAITS = ["Swarm", "Kobra Swarm"];
+
+// Формы доступны через Human и не зависят от фракции или фильтра коллекции.
+const formLabels = new Map([
+  ['Shapeshifting Tiger Progress', 'form_tiger'],
+  ['Shapeshifting Gorilla Progress', 'form_gorilla'],
+  ['Shapeshifting Hawk Progress', 'form_hawk']
+]);
+const beastBoyForms = models.filter(beastBoyFormLabel);
+
+function beastBoyFormLabel(model) {
+  return formLabels.get(model.traits.find(tr => formLabels.has(tr)));
+}
+
+function linkedForms(model) {
+  return model?.traits.includes('Shapeshifting Human Progress') ? beastBoyForms : [];
+}
+
+function formHireError(model) {
+  if (beastBoyFormLabel(model)) return t('form_not_hireable', { name: model.name });
+}
 
 // Модели, которые не нанимаются, а появляются по ходу партии, и отличить их
 // по одному трейту нельзя. Этриган выставляется, когда Jason Blood проходит
@@ -222,7 +236,7 @@ const UNRECRUITABLE_TRAITS = [
 const UNRECRUITABLE_NAMES = ["The Demon"];
 
 function isUnrecruitable(model) {
-  if (UNRECRUITABLE_NAMES.includes(model.name)) return true;
+  if (beastBoyFormLabel(model) || UNRECRUITABLE_NAMES.includes(model.name)) return true;
   return model.traits && model.traits.some(t => UNRECRUITABLE_TRAITS.includes(t));
 }
 
@@ -403,6 +417,8 @@ function crewRuleIssues(list, boss, faction, rep) {
     }
   }
   for (let i = 0; i < list.length; i++) {
+    const formError = formHireError(list[i]);
+    if (formError) issues.push(formError);
     const dep = dependencyError(list[i], list, faction, boss);
     if (dep) issues.push(t(...dep));
     const issue = personalIssue(list[i], boss, faction);
@@ -534,6 +550,11 @@ function excludedByEquipment(model) {
 }
 
 function bmgCanAddModel(model) {
+  const formError = formHireError(model);
+  if (formError) {
+    showErrorToast(formError);
+    return false;
+  }
   const rank = model.rankUsed;
   if (!rank) {
     showErrorToast(t("rank_not_selected"));

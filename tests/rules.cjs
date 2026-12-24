@@ -179,7 +179,46 @@ async function rankRegression() {
   checkSave(jokers, [c.t('only_one_leader')]);
 }
 
+async function beastBoyRegression() {
+  const human = 'Beast Boy - Human (Teen Titans)';
+  const forms = ['Tiger', 'Gorilla', 'Hawk'].map(kind => model('Beast Boy - ' + kind + ' (Teen Titans)'));
+  for (const [faction, boss] of [['Bat Family', 'Robin (Teen Titans)'], ['Doom Patrol', 'The Chief']]) {
+    start(faction);
+    hire(boss);
+    const rep = run('getCrewTotalRep()'), funding = run('getCrewUsedFunding()');
+    hire(human);
+    const save = c.serializeCrew('Beast Boy');
+    assert.equal(save.m.length, 2);
+    c.restoreCrewFromSave(save);
+    assert.equal(run('getCrewTotalRep()'), rep + 50);
+    assert.equal(run('getCrewUsedFunding()'), funding);
+    assert.equal(c.tournamentRosterStats(save).issues.length, 0);
+    const html = c.renderFormsHTML(crew().find(m => m.name === human));
+    assert.equal((html.match(/<button/g) || []).length, 3);
+    for (const form of forms) {
+      assert(html.includes(form.img));
+      assert(!c.getFactionEligibleModels(faction).includes(form));
+      reject(form.name);
+      assert.equal(error, c.formHireError(form));
+    }
+    await drop(human, false);
+    assert.equal(crew().length, 1);
+    assert.equal(c.renderFormsHTML(crew()[0]), '');
+
+    const legacy = c.serializeCrew('invalid');
+    for (const form of forms) legacy.m.push([form.name, 'H', [], form.id]);
+    c.restoreCrewFromSave(legacy);
+    const warnings = run('crewRuleIssues(crew, BMG_BOSS, currentFaction, BMG_REP_LIMIT)');
+    const tournament = c.tournamentRosterStats(legacy);
+    for (const form of forms) {
+      assert(warnings.includes(c.formHireError(form)));
+      assert(tournament.issues.includes(c.formHireError(form)));
+    }
+  }
+}
+
 async function test() {
+  await beastBoyRegression();
   await rankRegression();
   catalogRegression();
   for (const name of ['Fright', 'Alexandra Kosov']) {

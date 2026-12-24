@@ -831,6 +831,7 @@ function rosterColumnHTML(player, titleKey, side) {
               ${trackCountersHTML(side, i, st)}
             </div>
             ${trackExtrasHTML(side, i, r.model, st, r.equipment)}
+            ${renderFormsHTML(r.model)}
           </div>
         </div>`;
       }).join('')}
