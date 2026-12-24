@@ -600,6 +600,16 @@ body.left-handed .trait-popup-close { right:auto; left:16px; }
    строки список из нескольких моделей выглядел как сломанный каталог,
    а не как "просто на всех денег не хватает" */
 .model-search-wrapper { padding:10px 12px 0; max-width:1500px; margin:0 auto; }
+.model-search-field { position:relative; }
+.model-search-input { padding-right:46px; min-height:44px; }
+.model-search-clear {
+  position:absolute; right:0; top:0; bottom:0; width:44px; padding:0;
+  border:0; border-radius:var(--radius-md); color:var(--ink); font: bold 20px/1 sans-serif;
+  background:radial-gradient(circle, var(--gold) 11px, transparent 12px);
+}
+.model-search-clear:hover { background-color:var(--tint); }
+.model-search-clear:focus-visible { outline-offset:-3px; }
+.model-search-input:placeholder-shown + .model-search-clear { display:none; }
 .collection-filter-label {
   display:flex; align-items:center; gap:8px; color:#ccc; font-size:13px;
   margin-top:8px; cursor:pointer; user-select:none;

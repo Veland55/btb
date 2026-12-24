@@ -12,6 +12,12 @@ let cardsSearchQuery = '';
 let builderSearchQuery = '';
 let builderCollectionFilterOn = false; // билдер: показывать только модели из личной коллекции (см. auth.js)
 const searchNames = new Map(models.map(m => [m.id, [m.name, m.realname || '', ...affiliationKeywords(m.traits, 'Bat Family')].join('\n').toLowerCase()]));
+function clearModelSearch(input) {
+  input.value = '';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus({ preventScroll: true });
+}
+
 function modelSearch(query) {
   const q = query.trim().toLowerCase();
   return m => !q || searchNames.get(m.id).includes(q);
