@@ -274,7 +274,26 @@ function bmgFundingLimit() {
 }
 
 function bmgRankCount(rank, list = crew) {
-  return list.filter(m => m.rankUsed === rank).length;
+  // Считаем занятые слоты, сохраняя ранг каждой модели для карт и снаряжения.
+  const ranked = list.filter(m => m.rankUsed === rank);
+  if (rank === 'Leader') {
+    const jokers = ranked.filter(m => m.traits.includes('Three Jokers')).length;
+    return ranked.length - Math.max(0, jokers - 1);
+  }
+  if (ranked.length < 2) return ranked.length;
+  const paired = new Set();
+  for (const m of ranked) {
+    if (paired.has(m)) continue;
+    const target = m.traits.find(tr => tr.startsWith('Duo ('))?.slice(5, -1);
+    if (!target) continue;
+    const partner = ranked.find(other => other !== m && !paired.has(other) &&
+      modelMatchesCharacter(other, target));
+    if (partner) {
+      paired.add(m);
+      paired.add(partner);
+    }
+  }
+  return ranked.length - paired.size / 2;
 }
 
 function rankLimit(rank, list = crew, faction = currentFaction, rep = BMG_REP_LIMIT) {
@@ -290,28 +309,52 @@ function rankLimit(rank, list = crew, faction = currentFaction, rep = BMG_REP_LI
 }
 
 function rankHasFreeSlot(rank, model) {
-  const list = [...crew, model];
-  if (bmgRankCount(rank) >= rankLimit(rank, list)) return false;
-  return !cobbConflict(list, model, rank) || cobbConflict(crew);
+  const list = [...crew, { ...model, rankUsed: rank }];
+  if (bmgRankCount(rank, list) > rankLimit(rank, list)) return false;
+  return !cobbConflict(list) || cobbConflict(crew);
 }
 
 function hasFreeRankSlot(model) {
   return availableRanksFor(model).some(rank => rankHasFreeSlot(rank, model));
 }
 
-function cobbConflict(list, candidate, rank) {
+function cobbConflict(list) {
   return list.some(m => m.traits.includes('Batman Lives')) &&
     list.some(m => modelMatchesCharacter(m, 'William Cobb')) &&
-    list.some(m => (m === candidate ? rank : m.rankUsed) === 'Free Agent' && !getFactions(m).includes('Bane'));
+    list.some(m => m.rankUsed === 'Free Agent' && !getFactions(m).includes('Bane'));
 }
 
 function quotaIssues(list, faction, rep) {
   const issues = [];
-  for (const [rank, key] of [['Free Agent', 'fa_limit_exceeded'], ['Vehicle', 'vehicle_limit_exceeded']]) {
+  const limits = [
+    ['Leader', 'only_one_leader'],
+    ['Sidekick', bmgRankCount('Leader', list) ? 'max_1_sidekick_with_leader' : 'max_2_sidekick'],
+    ['Free Agent', 'fa_limit_exceeded'],
+    ['Vehicle', 'vehicle_limit_exceeded']
+  ];
+  for (const [rank, key] of limits) {
     const max = rankLimit(rank, list, faction, rep);
     const excess = bmgRankCount(rank, list) - max;
-    if (excess > 0) issues.push({ key, excess, message: t(key) + ' (' + max + ')',
-      models: list.filter(m => m.rankUsed === rank) });
+    if (excess <= 0) continue;
+    const message = rank === 'Leader' || rank === 'Sidekick' ? t(key) : t(key) + ' (' + max + ')';
+    issues.push({ key, excess, message, models: list.filter(m => m.rankUsed === rank) });
+  }
+  // Лимиты копий действуют и в командах без стандартных ограничений рангов.
+  const copies = new Map();
+  for (const m of list) {
+    if (m.rankUsed !== 'Henchman') continue;
+    const horde = m.traits.includes('Horde');
+    const minion = m.traits.find(tr => /^Minion \(\d+\)$/.test(tr));
+    if (!horde && !minion) continue;
+    const max = horde ? 4 : Number(minion.slice(8, -1));
+    if (!copies.has(m.name)) copies.set(m.name, { max, horde, models: [] });
+    copies.get(m.name).models.push(m);
+  }
+  for (const [name, { max, horde, models }] of copies) {
+    if (models.length > max) issues.push({
+      key: 'copies:' + name, excess: models.length - max, models,
+      message: horde ? t('horde_limit_exceeded') : t('minion_limit_exceeded', { type: max })
+    });
   }
   const counts = new Map();
   const bosses = new Set();
@@ -592,22 +635,14 @@ function bmgCanAddModel(model) {
     if (rank === "Henchman") {
       const isHorde = model.traits.includes("Horde");
       const isMinion = model.traits.some(t => t.startsWith("Minion"));
-      if (isHorde) {
-        // Horde: "This model can be recruited up to four times in a crew, regardless of its Name."
-        const sameNameCount = crew.filter(x => x.name === model.name && x.rankUsed === "Henchman").length;
-        if (sameNameCount >= 4) {
-          showErrorToast(t("horde_limit_exceeded"));
-          return false;
-        }
-      } else if (!isMinion) {
+      if (!isHorde && !isMinion) {
         const sameNameCount = crew.filter(x => x.name === model.name && x.rankUsed === "Henchman").length;
         if (sameNameCount >= 1 + (modifiers.extraDuplicates || 0)) {
           showErrorToast(t("henchman_limit_exceeded"));
           return false;
         }
       }
-      // Проверка Veteran и Minion. Elite здесь не проверяется — общий цикл
-      // трейтов ниже делает это для моделей ЛЮБОГО ранга (и любой фракции).
+      // Лимиты Elite, Minion и Horde проверяет quotaIssues для всех фракций.
       // ВАЖНО: параметр цикла не "t" — иначе он затеняет глобальную функцию перевода t()
       // и alert(t("...")) внутри падает с TypeError ("t is not a function")
       let veteranExceeded = false;
@@ -623,27 +658,6 @@ function bmgCanAddModel(model) {
         }
       });
       if (veteranExceeded) return false;
-
-      // Minion (X): "This model can be hired up to X times in a crew, regardless
-      // of its Name" — лимит X относится к ЭТОЙ конкретной модели (по имени), это
-      // расширение обычного лимита "1 Henchman с одинаковым именем" (как у Horde
-      // с фиксированным X=4), а не общий пул на несколько разных моделей с одним X
-      // (в отличие от Elite (Type) / Veteran (Type), где лимит именно по типу).
-      let minionExceeded = false;
-      model.traits.forEach(modelTrait => {
-        const minionMatch = modelTrait.match(/^Minion \((.+)\)$/);
-        if (minionMatch) {
-          const x = minionMatch[1].trim();
-          const parsedX = parseInt(x, 10);
-          const limit = isNaN(parsedX) ? 1 + (modifiers.extraMinions[x] || 0) : parsedX;
-          const count = crew.filter(m => m.name === model.name && m.rankUsed === "Henchman").length;
-          if (count >= limit) {
-            showErrorToast(t("minion_limit_exceeded", { type: x }));
-            minionExceeded = true;
-          }
-        }
-      });
-      if (minionExceeded) return false;
     }
   }
 
@@ -726,8 +740,7 @@ function calculateModifiers() {
   const mods = {
     extraFunding: fundingBonus(crew, BMG_BOSS),
     extraDuplicates: 0,
-    extraVeterans: {},
-    extraMinions: {}
+    extraVeterans: {}
   };
 
   crew.forEach(m => {
@@ -736,12 +749,6 @@ function calculateModifiers() {
       if (veteranBossMatch) {
         const type = veteranBossMatch[1];
         mods.extraVeterans[type] = (mods.extraVeterans[type] || 0) + 1;
-      }
-
-      const minionBossMatch = t.match(/^Minion Boss \((.+)\)$/);
-      if (minionBossMatch) {
-        const type = minionBossMatch[1];
-        mods.extraMinions[type] = (mods.extraMinions[type] || 0) + 1;
       }
     });
   });

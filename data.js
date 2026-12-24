@@ -21222,7 +21222,7 @@ const models = [
     "traits": [
       "Brutal",
       "Criminal",
-      "Elite Boss (Gangsters)",
+      "Elite Boss (Gangster)",
       "Mob {SPECIAL_ICON}",
       "No Mercy!!!",
       "Order {SPECIAL_ICON}",

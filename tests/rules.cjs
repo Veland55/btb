@@ -105,7 +105,82 @@ function catalogRegression() {
   }
 }
 
+async function rankRegression() {
+  const issues = () => run('crewRuleIssues(crew, BMG_BOSS, currentFaction, BMG_REP_LIMIT)');
+  const checkSave = (save, expected) => {
+    c.restoreCrewFromSave(save);
+    assert.deepEqual([...issues()], expected);
+    assert.deepEqual([...c.tournamentRosterStats(save).issues], expected);
+  };
+  const fa = 'Free Agent', peacemaker = 'Peacemaker (John Cena)';
+  for (const [faction, boss, a, b, rank] of [
+    ['Two-Face', 'Two-Face', 'Sugar', 'Spice', 'Sidekick'],
+    ['Suicide Squad', 'Amanda Waller (Viola Davis)', 'Vigilante', peacemaker, fa]
+  ]) {
+    for (const [first, second] of [[a, b], [b, a]]) {
+      start(faction);
+      hire(boss);
+      hire(first, rank);
+      assert(c.rankHasFreeSlot(rank, model(second)));
+      hire(second, rank);
+      assert.equal(c.bmgRankCount(rank), 1);
+      checkSave(c.serializeCrew('duo'), []);
+      await drop(first, false);
+      assert.equal(c.bmgRankCount(rank), 1);
+      hire(first, rank);
+    }
+  }
+
+  start('Suicide Squad');
+  hire('Amanda Waller (Viola Davis)');
+  hire('Vigilante');
+  hire(peacemaker, 'Sidekick');
+  reject('Rick Flag (Infiltration)');
+  reject('Captain Boomerang (Suicide Squad)');
+  const invalid = c.serializeCrew('two sidekicks');
+  invalid.m.push(['Rick Flag (Infiltration)', 'S', [], 10445]);
+  checkSave(invalid, [c.t('max_1_sidekick_with_leader')]);
+
+  start('Suicide Squad');
+  hire('Amanda Waller (Viola Davis)');
+  hire('Vigilante');
+  hire(peacemaker, fa);
+  reject('Captain Boomerang (Suicide Squad)');
+  hire('Harley Quinn (Bombshell)');
+  hire('Captain Boomerang (Suicide Squad)');
+  assert.equal(c.bmgRankCount(fa), 2);
+
+  start('Organized Crime', true);
+  c.addModelWithRank(c.models.find(m => m.id === 10543), 'Leader');
+  assert.equal(crew()[0].name, 'Black Mask');
+  hire('Showtime');
+  hire('Vipera');
+  checkSave(c.serializeCrew('gangsters'), []);
+
+  for (const [name, max] of [['Infected Who Laughs', 6], ['Robin Who Laughs', 4]]) {
+    start('Batman Who Laughs');
+    hire('The Batman Who Laughs');
+    for (let i = 0; i < max; i++) hire(name);
+    reject(name);
+    const message = error;
+    const save = c.serializeCrew('copies');
+    save.m.push(save.m[0]);
+    checkSave(save, [message]);
+    await drop(name, false);
+    assert.equal(issues().length, 0);
+  }
+
+  start('Joker');
+  hire('Joker (The Criminal)');
+  assert.equal(crew().length, 3);
+  const jokers = c.serializeCrew('jokers');
+  checkSave(jokers, []);
+  jokers.m.push(['Joker (Absolute)', 'L', [], 10243]);
+  checkSave(jokers, [c.t('only_one_leader')]);
+}
+
 async function test() {
+  await rankRegression();
   catalogRegression();
   for (const name of ['Fright', 'Alexandra Kosov']) {
     const m = model(name);
