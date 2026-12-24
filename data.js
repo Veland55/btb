@@ -15275,7 +15275,7 @@ const models = [
   "funding": 0,
   "rank": ["Leader"],
   "faction": ["Scarecrow"],
-  "img": "img/ScarecrowAbsolute.webp",
+  "img": "img/ScarecrowAbsolute-v2.webp",
   "stats": {
     "Attack": 3,
     "Defense": 3,
